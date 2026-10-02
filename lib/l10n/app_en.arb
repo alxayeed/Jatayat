@@ -76,6 +76,7 @@
   "checkForUpdates": "Check for Updates",
   "about": "About",
   "version": "Version",
+  "patch": "Patch",
   "upToDate": "You're up to date!",
   "appDescription": "Jatayat helps you find official bus fares & route details easily.",
   "loadingGazette": "Loading Gazette Reference...",

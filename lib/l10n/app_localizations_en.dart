@@ -233,6 +233,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get version => 'Version';
 
   @override
+  String get patch => 'Patch';
+
+  @override
   String get upToDate => 'You\'re up to date!';
 
   @override

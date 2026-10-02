@@ -58,6 +58,7 @@ dependencies:
   firebase_crashlytics: ^5.2.4
   firebase_analytics: ^12.4.3
   firebase_messaging: ^16.4.1
+  shorebird_code_push: ^2.0.7
 
 dev_dependencies:
   flutter_test:

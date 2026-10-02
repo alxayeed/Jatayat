@@ -234,6 +234,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get version => 'ভার্সন';
 
   @override
+  String get patch => 'প্যাচ';
+
+  @override
   String get upToDate => 'আপনার অ্যাপ আপ টু ডেট!';
 
   @override

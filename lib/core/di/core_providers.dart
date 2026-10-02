@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../database/local_database.dart';
 import '../database/database_sync_service.dart';
+import '../services/patch_info_service.dart';
 
 // ==========================================
 // CORE SYSTEM & INFRASTRUCTURE PROVIDERS
@@ -22,3 +23,11 @@ final databaseSyncServiceProvider = Provider<DatabaseSyncService>((ref) {
   );
 });
 
+final patchInfoReaderProvider = Provider<PatchInfoReader>((ref) {
+  return ShorebirdPatchInfoReader();
+});
+
+/// The installed Shorebird patch number, or null when running the base release.
+final currentPatchNumberProvider = FutureProvider<int?>((ref) {
+  return ref.watch(patchInfoReaderProvider).currentPatchNumber();
+});

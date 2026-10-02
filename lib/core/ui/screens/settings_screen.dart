@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../di/core_providers.dart';
+import '../../utils/version_label.dart';
 import '../widgets/app_switch_button.dart';
 import '../widgets/custom_app_bar.dart';
 
@@ -114,8 +115,14 @@ class SettingsScreen extends ConsumerWidget {
                     FutureBuilder<PackageInfo>(
                       future: PackageInfo.fromPlatform(),
                       builder: (context, snapshot) {
+                        final patch = ref.watch(currentPatchNumberProvider).value;
                         final versionText = snapshot.hasData
-                            ? '${snapshot.data!.version}+${snapshot.data!.buildNumber}'
+                            ? versionLabel(
+                                version: snapshot.data!.version,
+                                build: snapshot.data!.buildNumber,
+                                patch: patch,
+                                patchWord: l10n.patch,
+                              )
                             : '...';
                         return _buildInfoTile(
                           context,

@@ -536,6 +536,12 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get version;
 
+  /// No description provided for @patch.
+  ///
+  /// In en, this message translates to:
+  /// **'Patch'**
+  String get patch;
+
   /// No description provided for @upToDate.
   ///
   /// In en, this message translates to:
