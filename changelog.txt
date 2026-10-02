@@ -1,9 +1,10 @@
-1.1.0+21 patch 1
+1.1.1+22
 [02/10/2026]
 - UPDATE: Hide View Proof, BRTA Link and page reference for routes without a PDF
 - UPDATE: Local sync handles several active revisions (hidden feature)
 - UPDATE: Guard against a crash when leaving the fare search screen
 - ADD: Patch number shown in Settings
+- Built with Shorebird (baseline for future patches)
 
 1.1.0+21
 [08/8/2026]
