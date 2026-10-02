@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'local_database.dart';
+import 'revision_watermark.dart';
 
 class DatabaseSyncService {
   final SupabaseClient _supabase;
@@ -33,20 +34,21 @@ class DatabaseSyncService {
     try {
       developer.log('🔄 Checking database sync status...', name: 'SyncService');
       
-      // 1. Fetch the remote active revision data_updated_at
-      final activeRevision = await _supabase
+      // 1. Fetch the remote active revisions (several can be active at once,
+      //    e.g. Dhaka and CTG on different revisions)
+      final activeRevisions = await _supabase
           .from('revisions')
           .select('id, data_updated_at')
-          .eq('is_active', true)
-          .maybeSingle();
+          .eq('is_active', true);
 
-      if (activeRevision == null) {
+      if (activeRevisions.isEmpty) {
         developer.log('⚠️ No active revision found on remote database.', name: 'SyncService');
         return false;
       }
 
-      final String remoteRevisionId = activeRevision['id'] as String;
-      final String remoteDataUpdatedAt = activeRevision['data_updated_at'] as String;
+      final watermark = RevisionWatermark.from(activeRevisions);
+      final String remoteRevisionId = watermark.revisionKey;
+      final String remoteDataUpdatedAt = watermark.dataUpdatedAt;
 
       // 2. Read local settings
       final String? localRevisionId = await _localDB.getSetting('last_synced_revision_id');

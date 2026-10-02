@@ -45,8 +45,8 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
           d.issued_date
         FROM routes r
         JOIN revisions rev ON r.revision_id = rev.id
-        JOIN documents d ON r.document_id = d.id
-        WHERE r.is_active = 1 AND rev.is_active = 1 AND d.is_active = 1
+        LEFT JOIN documents d ON r.document_id = d.id
+        WHERE r.is_active = 1 AND rev.is_active = 1 AND (d.id IS NULL OR d.is_active = 1)
         ORDER BY r.route_code ASC
       ''');
 
@@ -93,8 +93,8 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
           d.issued_date
         FROM routes r
         JOIN revisions rev ON r.revision_id = rev.id
-        JOIN documents d ON r.document_id = d.id
-        WHERE (r.is_active = 1 AND rev.is_active = 1 AND d.is_active = 1)
+        LEFT JOIN documents d ON r.document_id = d.id
+        WHERE (r.is_active = 1 AND rev.is_active = 1 AND (d.id IS NULL OR d.is_active = 1))
           AND (r.route_code LIKE ? OR r.name_bn LIKE ? OR r.name_en LIKE ?)
         ORDER BY r.route_code ASC
       ''', ['%$query%', '%$query%', '%$query%']);
@@ -143,8 +143,8 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
           d.issued_date
         FROM routes r
         JOIN revisions rev ON r.revision_id = rev.id
-        JOIN documents d ON r.document_id = d.id
-        WHERE r.id = ? AND r.is_active = 1 AND rev.is_active = 1 AND d.is_active = 1
+        LEFT JOIN documents d ON r.document_id = d.id
+        WHERE r.id = ? AND r.is_active = 1 AND rev.is_active = 1 AND (d.id IS NULL OR d.is_active = 1)
         LIMIT 1
       ''', [routeId]);
 

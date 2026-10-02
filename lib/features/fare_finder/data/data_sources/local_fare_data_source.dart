@@ -148,10 +148,10 @@ class LocalFareDataSourceImpl implements FareRemoteDataSource {
         FROM fares f
         JOIN routes r ON f.route_id = r.id
         JOIN revisions rev ON f.revision_id = rev.id
-        JOIN documents d ON r.document_id = d.id
+        LEFT JOIN documents d ON r.document_id = d.id
         JOIN stops s1 ON f.from_stop_id = s1.id
         JOIN stops s2 ON f.to_stop_id = s2.id
-        WHERE (rev.is_active = 1 AND f.is_active = 1 AND r.is_active = 1 AND d.is_active = 1 AND s1.is_active = 1 AND s2.is_active = 1)
+        WHERE (rev.is_active = 1 AND f.is_active = 1 AND r.is_active = 1 AND (d.id IS NULL OR d.is_active = 1) AND s1.is_active = 1 AND s2.is_active = 1)
           AND (
             (f.from_stop_id = ? AND f.to_stop_id = ?)
             OR (f.from_stop_id = ? AND f.to_stop_id = ?)

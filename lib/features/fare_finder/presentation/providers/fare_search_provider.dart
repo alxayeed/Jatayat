@@ -286,6 +286,7 @@ class FareSearchNotifier extends StateNotifier<FareSearchState> {
   }
 
   void clearSuggestions() {
+    if (!mounted) return;
     state = state.copyWith(
       originSuggestions: [],
       destinationSuggestions: [],

@@ -13,6 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../bookmarks/presentation/providers/bookmarks_provider.dart';
 import '../../../route_explorer/presentation/providers/route_explorer_provider.dart';
 import '../../domain/entities/fair_result_entity/fare_result_entity.dart';
+import '../../domain/entities/fair_result_entity/fare_result_proof.dart';
 import '../providers/fare_search_provider.dart';
 
 class FareDetailsScreen extends ConsumerWidget {
@@ -146,11 +147,12 @@ class FareDetailsScreen extends ConsumerWidget {
                               fare.routeCode,
                               theme,
                             ),
-                            _buildMiniStat(
-                              l10n.reference,
-                              '${l10n.page} ${fare.pdfPage ?? '-'}',
-                              theme,
-                            ),
+                            if (fare.hasPageReference)
+                              _buildMiniStat(
+                                l10n.reference,
+                                '${l10n.page} ${fare.pdfPage}',
+                                theme,
+                              ),
                           ],
                         ),
                         const SizedBox(height: 24),
@@ -194,71 +196,81 @@ class FareDetailsScreen extends ConsumerWidget {
                   const SizedBox(height: 24),
                   _buildOfficialNotes(l10n, theme),
                   const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildActionButton(
-                          l10n.viewProof,
-                          Icons.picture_as_pdf_rounded,
-                          isDark ? Colors.white : theme.colorScheme.primary,
-                          theme,
-                          () => context.push(
-                            AppRoutes.pdfViewer,
-                            extra: {
-                              'url': fare.pdfUrl,
-                              'page': fare.pdfPage,
-                              'title': '${fare.routeCode} - ${l10n.fareList}',
-                              'origin': displayOriginName,
-                              'destination': displayDestName,
-                            },
+                  if (fare.hasAnyReference)
+                    Row(
+                      children: [
+                        if (fare.hasProof)
+                          Expanded(
+                            child: _buildActionButton(
+                              l10n.viewProof,
+                              Icons.picture_as_pdf_rounded,
+                              isDark ? Colors.white : theme.colorScheme.primary,
+                              theme,
+                              () => context.push(
+                                AppRoutes.pdfViewer,
+                                extra: {
+                                  'url': fare.pdfUrl,
+                                  'page': fare.pdfPage,
+                                  'title':
+                                      '${fare.routeCode} - ${l10n.fareList}',
+                                  'origin': displayOriginName,
+                                  'destination': displayDestName,
+                                },
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildActionButton(
-                          l10n.brtaLink,
-                          Icons.cloud_download_rounded,
-                          // Swapped icon to fit a document view action better
-                          isDark
-                              ? Colors.white70
-                              : theme.colorScheme.onSurfaceVariant,
-                          theme,
-                          () async {
-                            if (fare.btrcUrl != null &&
-                                fare.btrcUrl!.isNotEmpty) {
-                              final uri = Uri.parse(fare.btrcUrl!);
-                              if (await canLaunchUrl(uri)) {
-                                await launchUrl(uri, mode: LaunchMode.externalApplication);
-                              } else {
-                                if (context.mounted) {
+                        if (fare.hasProof && fare.hasBrtaLink)
+                          const SizedBox(width: 12),
+                        if (fare.hasBrtaLink)
+                          Expanded(
+                            child: _buildActionButton(
+                              l10n.brtaLink,
+                              Icons.cloud_download_rounded,
+                              // Swapped icon to fit a document view action better
+                              isDark
+                                  ? Colors.white70
+                                  : theme.colorScheme.onSurfaceVariant,
+                              theme,
+                              () async {
+                                if (fare.btrcUrl != null &&
+                                    fare.btrcUrl!.isNotEmpty) {
+                                  final uri = Uri.parse(fare.btrcUrl!);
+                                  if (await canLaunchUrl(uri)) {
+                                    await launchUrl(
+                                      uri,
+                                      mode: LaunchMode.externalApplication,
+                                    );
+                                  } else {
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            isBn
+                                                ? 'লিঙ্কটি খোলা সম্ভব হয়নি'
+                                                : 'Could not launch link',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
                                         isBn
-                                            ? 'লিঙ্কটি খোলা সম্ভব হয়নি'
-                                            : 'Could not launch link',
+                                            ? 'কোন লিংক পাওয়া যায়নি'
+                                            : 'No link available',
                                       ),
                                     ),
                                   );
                                 }
-                              }
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    isBn
-                                        ? 'কোন লিংক পাওয়া যায়নি'
-                                        : 'No link available',
-                                  ),
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
                   const SizedBox(height: 40),
                 ],
               ),
