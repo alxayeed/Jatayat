@@ -56,7 +56,7 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
     final cached = RoutePolylineLoader.shared.getCached(pts);
     if (cached != null) {
       _snappedPolyline = cached;
-    } else if (pts.length >= 2 && pts.length <= 60) {
+    } else if (pts.length >= 2 && pts.length <= 80) {
       _loadRoadPolyline(pts);
     }
   }

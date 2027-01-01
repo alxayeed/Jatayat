@@ -239,6 +239,7 @@ class FareDetailsScreen extends ConsumerWidget {
                       final markers = mappedStops
                           .map(
                             (s) => MapStopMarker(
+                              stopId: s.stopId,
                               name: isBn ? s.nameBn : (s.nameEn ?? s.nameBn),
                               point: GeoPoint(s.lat!, s.lng!),
                               cumulativeKm: s.cumulativeDistanceKm,
@@ -275,6 +276,8 @@ class FareDetailsScreen extends ConsumerWidget {
                                   '$displayOriginName → $displayDestName (${l10n.currencySign}${fare.fareAmount.toInt()})',
                               polylinePoints: pts,
                               stops: markers,
+                              startStopId: displayOriginId,
+                              endStopId: displayDestId,
                             ),
                           ),
                         ),

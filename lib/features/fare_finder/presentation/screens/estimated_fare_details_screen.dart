@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/geo/geo_point.dart';
+import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/routing/route_geometry.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
 import '../../../../core/ui/widgets/route_timeline.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../route_explorer/domain/entities/bus_route/bus_route.dart';
+import '../../../route_explorer/presentation/providers/route_explorer_provider.dart';
 import '../../domain/entities/estimated_fare_result.dart';
 import '../../domain/entities/fair_result_entity/fare_result_entity.dart';
 import '../../domain/entities/stop_entity/stop_location.dart';
@@ -19,21 +23,38 @@ import 'route_map_screen.dart';
 /// Mirrors `FareDetailsScreen` cleanly:
 /// 1. Compact result card with route code, route name, distance & formula.
 /// 2. Official BRTA bracketing fares as proof (tappable for PDF proof).
-/// 3. Real zoomed-out MapLibre preview framed strictly to the trip segment.
-/// 4. Segment stop timeline (distinguishing official checkpoints vs local stops).
+/// 3. Real zoomed-out MapLibre preview framed strictly to the trip segment,
+///    expanding to the full official route with the travelled path highlighted.
+/// 4. Full official route stop timeline highlighting the travelled segment.
 /// 5. Statutory rate & disclaimer notes at the bottom.
-class EstimatedFareDetailsScreen extends StatelessWidget {
+class EstimatedFareDetailsScreen extends ConsumerWidget {
   final EstimatedFareResult estimate;
 
   const EstimatedFareDetailsScreen({super.key, required this.estimate});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isBn = l10n.localeName == 'bn';
     final isDark = theme.brightness == Brightness.dark;
     final accentColor = isDark ? AppColors.tertiaryFixed : AppColors.tertiary;
+    final showUnofficial = ref.watch(
+      settingsProvider.select((s) => s.showUnofficialStops),
+    );
+    final routeId = estimate.matchedRouteId;
+    final routeDetailsAsync = routeId != null
+        ? ref.watch(routeDetailsProvider(routeId))
+        : null;
+    final fullRoute = routeDetailsAsync?.value;
+    final visibleFullStops = fullRoute != null
+        ? _visibleFullStops(
+            fullRoute.stops,
+            showUnofficial: showUnofficial,
+            originId: estimate.origin.id,
+            destId: estimate.destination.id,
+          )
+        : const <RouteStop>[];
 
     final originName = isBn
         ? estimate.origin.nameBn
@@ -46,49 +67,101 @@ class EstimatedFareDetailsScreen extends StatelessWidget {
         ? '${l10n.currencySign}${estimate.minEstimate}–${estimate.maxEstimate}'
         : '~${l10n.currencySign}${estimate.estimatedFare}';
 
-    final previewPoints = _resolvePoints();
+    final mappedFullStops = visibleFullStops
+        .where(
+          (s) =>
+              s.lat != null &&
+              s.lng != null &&
+              GeoPoint(s.lat!, s.lng!).isValid,
+        )
+        .toList(growable: false);
+
+    // Keep the compact preview framed strictly around the boarded segment,
+    // while passing the full official route to the expanded map.
+    final fullStartIdx =
+        mappedFullStops.indexWhere((s) => s.stopId == estimate.origin.id);
+    final fullEndIdx =
+        mappedFullStops.indexWhere((s) => s.stopId == estimate.destination.id);
+    final hasFullSegment =
+        fullStartIdx != -1 && fullEndIdx != -1 && fullStartIdx != fullEndIdx;
+    final previewFullStops = hasFullSegment
+        ? (fullStartIdx < fullEndIdx
+            ? mappedFullStops.sublist(fullStartIdx, fullEndIdx + 1)
+            : mappedFullStops.sublist(fullEndIdx, fullStartIdx + 1))
+        : mappedFullStops;
+    final useFullRouteMap = mappedFullStops.length >= 2;
+
+    final previewPoints = useFullRouteMap
+        ? previewFullStops.map((s) => GeoPoint(s.lat!, s.lng!)).toList()
+        : _resolvePoints();
     final mappedSegmentStops = estimate.segmentStops
         .where((s) => s.hasCoordinates)
         .toList();
-    final markers = mappedSegmentStops.length >= 2
-        ? mappedSegmentStops
+    final expandPolylinePoints = useFullRouteMap
+        ? mappedFullStops.map((s) => GeoPoint(s.lat!, s.lng!)).toList()
+        : previewPoints;
+    final markers = useFullRouteMap
+        ? mappedFullStops
             .map(
               (s) => MapStopMarker(
+                stopId: s.stopId,
                 name: isBn ? s.nameBn : (s.nameEn ?? s.nameBn),
                 point: GeoPoint(s.lat!, s.lng!),
                 cumulativeKm: s.cumulativeDistanceKm,
-                isVerified: s.isCoordVerified,
+                isVerified: s.coordConfidence == 'verified' ||
+                    s.coordConfidence == 'auto_matched',
                 isOfficial: s.isOfficial,
                 hasOfficialFare: s.hasOfficialFare,
               ),
             )
             .toList()
-        : (previewPoints.length >= 2
-            ? [
-                MapStopMarker(
-                  name: originName,
-                  point: previewPoints.first,
-                  cumulativeKm: 0.0,
-                  isVerified: estimate.origin.isCoordVerified,
-                  isOfficial: estimate.origin.isOfficial,
-                ),
-                MapStopMarker(
-                  name: destName,
-                  point: previewPoints.last,
-                  cumulativeKm: estimate.distanceKm,
-                  isVerified: estimate.destination.isCoordVerified,
-                  isOfficial: estimate.destination.isOfficial,
-                ),
-              ]
-            : const <MapStopMarker>[]);
-    final firstOfficial = estimate.swapSegmentEndpoints
+        : (mappedSegmentStops.length >= 2
+            ? mappedSegmentStops
+                .map(
+                  (s) => MapStopMarker(
+                    stopId: s.stopId,
+                    name: isBn ? s.nameBn : (s.nameEn ?? s.nameBn),
+                    point: GeoPoint(s.lat!, s.lng!),
+                    cumulativeKm: s.cumulativeDistanceKm,
+                    isVerified: s.isCoordVerified,
+                    isOfficial: s.isOfficial,
+                    hasOfficialFare: s.hasOfficialFare,
+                  ),
+                )
+                .toList()
+            : (previewPoints.length >= 2
+                ? [
+                    MapStopMarker(
+                      stopId: estimate.origin.id,
+                      name: originName,
+                      point: previewPoints.first,
+                      cumulativeKm: 0.0,
+                      isVerified: estimate.origin.isCoordVerified,
+                      isOfficial: estimate.origin.isOfficial,
+                    ),
+                    MapStopMarker(
+                      stopId: estimate.destination.id,
+                      name: destName,
+                      point: previewPoints.last,
+                      cumulativeKm: estimate.distanceKm,
+                      isVerified: estimate.destination.isCoordVerified,
+                      isOfficial: estimate.destination.isOfficial,
+                    ),
+                  ]
+                : const <MapStopMarker>[]));
+
+    final swapEndpoints = hasFullSegment
+        ? fullStartIdx > fullEndIdx
+        : estimate.swapSegmentEndpoints;
+    final firstOfficial = swapEndpoints
         ? estimate.destination.isOfficial
         : estimate.origin.isOfficial;
-    final lastOfficial = estimate.swapSegmentEndpoints
+    final lastOfficial = swapEndpoints
         ? estimate.origin.isOfficial
         : estimate.destination.isOfficial;
-    final previewOfficialFlags =
-        mappedSegmentStops.length == previewPoints.length
+    final previewOfficialFlags = useFullRouteMap
+        ? previewFullStops.map((s) => s.isOfficial).toList()
+        : (mappedSegmentStops.length == previewPoints.length
             ? mappedSegmentStops.map((s) => s.isOfficial).toList()
             : (previewPoints.length >= 2
                 ? [
@@ -96,11 +169,24 @@ class EstimatedFareDetailsScreen extends StatelessWidget {
                     ...List.filled(previewPoints.length - 2, true),
                     lastOfficial,
                   ]
-                : null);
-    final previewOfficialFareFlags =
-        mappedSegmentStops.length == previewPoints.length
+                : null));
+    final previewOfficialFareFlags = useFullRouteMap
+        ? previewFullStops.map((s) => s.hasOfficialFare).toList()
+        : (mappedSegmentStops.length == previewPoints.length
             ? mappedSegmentStops.map((s) => s.hasOfficialFare).toList()
-            : null;
+            : null);
+    final previewUnofficialCount = useFullRouteMap
+        ? previewFullStops.where((s) => !s.isOfficial).length
+        : estimate.segmentStops.where((s) => !s.isOfficial).length;
+    final previewStopCount = useFullRouteMap
+        ? previewFullStops.length
+        : estimate.segmentStops.length;
+
+    final List<dynamic> timelineStops =
+        visibleFullStops.length >= 2 ? visibleFullStops : estimate.segmentStops;
+    final matchedRouteLabel = isBn
+        ? (estimate.matchedRouteNameBn ?? '')
+        : (estimate.matchedRouteNameEn ?? estimate.matchedRouteNameBn ?? '');
 
     final outer = estimate.bracketingOuterFare;
     final inner = estimate.bracketingInnerFare;
@@ -207,9 +293,7 @@ class EstimatedFareDetailsScreen extends StatelessWidget {
                         if (estimate.hasRouteContext) ...[
                           const SizedBox(height: 6),
                           Text(
-                            isBn
-                                ? (estimate.matchedRouteNameBn ?? '')
-                                : (estimate.matchedRouteNameEn ?? estimate.matchedRouteNameBn ?? ''),
+                            matchedRouteLabel,
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontFamily: isBn ? 'HindSiliguri' : null,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -286,16 +370,14 @@ class EstimatedFareDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 22),
                     RouteMapPreviewCard(
                       points: previewPoints,
-                      swapEndpoints: estimate.swapSegmentEndpoints,
+                      swapEndpoints: swapEndpoints,
                       officialFlags: previewOfficialFlags,
                       officialFareFlags: previewOfficialFareFlags,
-                      approxStopCount: estimate.segmentStops
-                          .where((s) => !s.isOfficial)
-                          .length,
+                      approxStopCount: previewUnofficialCount,
                       summaryText: estimate.hasRouteContext
                           ? (isBn
-                              ? '${estimate.segmentStops.length}টি স্টপ • ${estimate.matchedRouteCode}'
-                              : '${estimate.segmentStops.length} stops • ${estimate.matchedRouteCode}')
+                              ? '$previewStopCountটি স্টপ • ${estimate.matchedRouteCode}'
+                              : '$previewStopCount stops • ${estimate.matchedRouteCode}')
                           : (estimate.isOfflineEstimate
                               ? (isBn ? 'অফলাইন রুট প্রিভিউ' : 'Offline route preview')
                               : (isBn ? 'সড়ক রুট প্রিভিউ' : 'Road route preview')),
@@ -307,21 +389,56 @@ class EstimatedFareDetailsScreen extends StatelessWidget {
                           title: estimate.hasRouteContext
                               ? '${estimate.matchedRouteCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}'
                               : '$originName → $destName',
-                          subtitle: '$heroPrice • ${estimate.distanceKm.toStringAsFixed(1)} ${l10n.km}',
-                          polylinePoints: previewPoints,
+                          subtitle: '$originName → $destName ($heroPrice • ${estimate.distanceKm.toStringAsFixed(1)} ${l10n.km})',
+                          polylinePoints: expandPolylinePoints,
                           stops: markers,
-                          steps: estimate.routeGeometry?.steps ?? const [],
+                          steps: useFullRouteMap
+                              ? const []
+                              : (estimate.routeGeometry?.steps ?? const []),
                           isOfflineEstimate: estimate.isOfflineEstimate,
+                          startStopId: useFullRouteMap ? estimate.origin.id : null,
+                          endStopId: useFullRouteMap ? estimate.destination.id : null,
                         ),
                       ),
                     ),
                   ],
-                  if (estimate.segmentStops.length >= 2) ...[
+                  if (timelineStops.length >= 2) ...[
                     const SizedBox(height: 22),
-                    Text(l10n.routeStoppages, style: theme.textTheme.titleMedium),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.routeStoppages, style: theme.textTheme.titleMedium),
+                              if (estimate.hasRouteContext) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  matchedRouteLabel.isNotEmpty
+                                      ? '${estimate.matchedRouteCode} • $matchedRouteLabel'
+                                      : estimate.matchedRouteCode!,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    fontFamily: isBn ? 'HindSiliguri' : null,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (routeId != null && estimate.matchedRouteCode != null)
+                          TextButton(
+                            onPressed: () => context.push(
+                              '${AppRoutes.routeDetails}/$routeId?code=${estimate.matchedRouteCode}',
+                            ),
+                            child: Text(isBn ? 'পুরো রুট →' : 'View full route →'),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     RouteTimeline(
-                      stops: estimate.segmentStops,
+                      stops: timelineStops,
                       startStopId: estimate.origin.id,
                       endStopId: estimate.destination.id,
                     ),
@@ -366,6 +483,18 @@ class EstimatedFareDetailsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  List<RouteStop> _visibleFullStops(
+    List<RouteStop> fullStops, {
+    required bool showUnofficial,
+    required String originId,
+    required String destId,
+  }) {
+    if (showUnofficial) return fullStops;
+    return fullStops
+        .where((s) => s.isOfficial || s.stopId == originId || s.stopId == destId)
+        .toList(growable: false);
   }
 
   String _sourceLabel(bool isBn) {

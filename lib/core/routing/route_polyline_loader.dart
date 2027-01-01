@@ -28,9 +28,9 @@ class RoutePolylineLoader {
     return _cache[_cacheKey(stopPoints)];
   }
 
-  /// Resolves a road-snapped polyline for [stopPoints]. When a sequence has
-  /// many stops (>20), samples evenly while always keeping start & end stops
-  /// so OSRM requests stay fast and compact.
+  /// Resolves a road-snapped polyline for [stopPoints]. Keeps all waypoints up
+  /// to 80 stops so turning stops (e.g. `Purobi` before Mirpur-11.5 U-turn) are
+  /// never skipped; samples evenly only for extreme sequences beyond 80 points.
   Future<List<GeoPoint>> loadRoadPolyline(List<GeoPoint> stopPoints) async {
     if (stopPoints.length < 2) return stopPoints;
 
@@ -38,7 +38,7 @@ class RoutePolylineLoader {
     final cached = _cache[key];
     if (cached != null) return cached;
 
-    final sampled = _samplePoints(stopPoints, maxCount: 20);
+    final sampled = _samplePoints(stopPoints, maxCount: 80);
     try {
       final geometry = await _engine.calculateRoute(
         sampled.first,

@@ -15,6 +15,7 @@ import '../../../../l10n/app_localizations.dart';
 
 /// Marker metadata passed into [RouteMapScreen].
 class MapStopMarker {
+  final String? stopId;
   final String name;
   final GeoPoint point;
   final double cumulativeKm;
@@ -23,6 +24,7 @@ class MapStopMarker {
   final bool hasOfficialFare;
 
   const MapStopMarker({
+    this.stopId,
     required this.name,
     required this.point,
     required this.cumulativeKm,
@@ -30,6 +32,76 @@ class MapStopMarker {
     this.isOfficial = true,
     this.hasOfficialFare = true,
   });
+}
+
+/// Resolved slice of a full-route polyline and stop list representing the
+/// commuter's travelled path between two stops.
+class TravelledRouteSegment {
+  final List<GeoPoint> polyline;
+  final int stopStartIndex;
+  final int stopEndIndex;
+  final bool swapEndpoints;
+
+  const TravelledRouteSegment({
+    required this.polyline,
+    required this.stopStartIndex,
+    required this.stopEndIndex,
+    required this.swapEndpoints,
+  });
+
+  int get stopCount => stopEndIndex - stopStartIndex + 1;
+
+  bool containsStopIndex(int index) =>
+      index >= stopStartIndex && index <= stopEndIndex;
+}
+
+/// Computes the travelled sub-polyline along [fullPolyline] between
+/// [startStopId] and [endStopId] inside [stops].
+///
+/// Returns `null` when either stop is missing, identical, or already spans the
+/// entire route.
+TravelledRouteSegment? resolveTravelledSegment({
+  required List<GeoPoint> fullPolyline,
+  required List<MapStopMarker> stops,
+  required String? startStopId,
+  required String? endStopId,
+}) {
+  if (fullPolyline.length < 2 ||
+      stops.length < 2 ||
+      startStopId == null ||
+      endStopId == null ||
+      startStopId == endStopId) {
+    return null;
+  }
+
+  final rawStart = stops.indexWhere((s) => s.stopId == startStopId);
+  final rawEnd = stops.indexWhere((s) => s.stopId == endStopId);
+  if (rawStart == -1 || rawEnd == -1 || rawStart == rawEnd) return null;
+
+  final swapEndpoints = rawStart > rawEnd;
+  final stopStart = swapEndpoints ? rawEnd : rawStart;
+  final stopEnd = swapEndpoints ? rawStart : rawEnd;
+  if (stopStart == 0 && stopEnd == stops.length - 1) return null;
+
+  final startSnap = snapToPolyline(stops[stopStart].point, fullPolyline);
+  final remaining = fullPolyline.sublist(startSnap.segmentIndex);
+  final endSnapLocal = snapToPolyline(stops[stopEnd].point, remaining);
+  final endSegment = startSnap.segmentIndex + endSnapLocal.segmentIndex;
+
+  final sliced = <GeoPoint>[startSnap.snappedPoint];
+  if (endSegment >= startSnap.segmentIndex + 1) {
+    for (var i = startSnap.segmentIndex + 1; i <= endSegment; i++) {
+      sliced.add(fullPolyline[i]);
+    }
+  }
+  sliced.add(endSnapLocal.snappedPoint);
+
+  return TravelledRouteSegment(
+    polyline: sliced,
+    stopStartIndex: stopStart,
+    stopEndIndex: stopEnd,
+    swapEndpoints: swapEndpoints,
+  );
 }
 
 /// Typed navigation payload for [RouteMapScreen].
@@ -40,6 +112,8 @@ class RouteMapArgs {
   final List<MapStopMarker> stops;
   final List<RouteStep> steps;
   final bool isOfflineEstimate;
+  final String? startStopId;
+  final String? endStopId;
 
   const RouteMapArgs({
     required this.title,
@@ -48,6 +122,8 @@ class RouteMapArgs {
     required this.stops,
     this.steps = const [],
     this.isOfflineEstimate = false,
+    this.startStopId,
+    this.endStopId,
   });
 }
 
@@ -91,7 +167,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     final cached = RoutePolylineLoader.shared.getCached(raw);
     if (cached != null) {
       _snappedPolyline = cached;
-    } else if (raw.length >= 2 && raw.length <= 60) {
+    } else if (raw.length >= 2 && raw.length <= 80) {
       _loadRoadPolyline(raw);
     }
   }
@@ -130,50 +206,111 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     await controller.clearCircles();
 
     final pts = _activePoints;
+    final stops = _activeStops;
+    final segment = resolveTravelledSegment(
+      fullPolyline: pts,
+      stops: stops,
+      startStopId: widget.args.startStopId,
+      endStopId: widget.args.endStopId,
+    );
+
     if (pts.length >= 2) {
-      final geometry = pts.map((p) => LatLng(p.lat, p.lng)).toList();
-      await controller.addLine(
-        LineOptions(
-          geometry: geometry,
-          lineColor: '#00330A',
-          lineWidth: 9.0,
-          lineOpacity: 0.36,
-          lineJoin: 'round',
-        ),
-      );
-      await controller.addLine(
-        LineOptions(
-          geometry: geometry,
-          lineColor: '#0F7B2D',
-          lineWidth: 5.5,
-          lineOpacity: 0.98,
-          lineJoin: 'round',
-        ),
-      );
+      final fullGeometry = pts.map((p) => LatLng(p.lat, p.lng)).toList();
+      if (segment != null) {
+        // Draw the complete official route muted underneath so commuters can
+        // verify the bus's exact route while focusing on their travelled path.
+        await controller.addLine(
+          LineOptions(
+            geometry: fullGeometry,
+            lineColor: '#6E7F73',
+            lineWidth: 4.5,
+            lineOpacity: 0.55,
+            lineJoin: 'round',
+          ),
+        );
+        final segGeometry =
+            segment.polyline.map((p) => LatLng(p.lat, p.lng)).toList();
+        await controller.addLine(
+          LineOptions(
+            geometry: segGeometry,
+            lineColor: '#00330A',
+            lineWidth: 9.0,
+            lineOpacity: 0.36,
+            lineJoin: 'round',
+          ),
+        );
+        await controller.addLine(
+          LineOptions(
+            geometry: segGeometry,
+            lineColor: '#0F7B2D',
+            lineWidth: 5.5,
+            lineOpacity: 0.98,
+            lineJoin: 'round',
+          ),
+        );
+      } else {
+        await controller.addLine(
+          LineOptions(
+            geometry: fullGeometry,
+            lineColor: '#00330A',
+            lineWidth: 9.0,
+            lineOpacity: 0.36,
+            lineJoin: 'round',
+          ),
+        );
+        await controller.addLine(
+          LineOptions(
+            geometry: fullGeometry,
+            lineColor: '#0F7B2D',
+            lineWidth: 5.5,
+            lineOpacity: 0.98,
+            lineJoin: 'round',
+          ),
+        );
+      }
     }
 
-    final stops = _activeStops;
     for (var i = 0; i < stops.length; i++) {
       final stop = stops[i];
-      final isEndpoint = i == 0 || i == stops.length - 1;
+      final isTerminal = i == 0 || i == stops.length - 1;
+      final isInSegment = segment == null || segment.containsStopIndex(i);
+      final isStartStop = segment != null
+          ? stop.stopId == widget.args.startStopId
+          : i == 0;
+      final isEndStop = segment != null
+          ? stop.stopId == widget.args.endStopId
+          : i == stops.length - 1;
+      final isTripEndpoint = isStartStop || isEndStop;
       final isUnofficial = !stop.isOfficial;
       final isOfficialEst = stop.isOfficial && !stop.hasOfficialFare;
-      final color = isEndpoint
-          ? (i == 0 ? '#0F7B2D' : '#D93025')
-          : (isUnofficial
-              ? '#FFD600'
-              : (isOfficialEst ? '#FFFFFF' : '#0F7B2D'));
-      final strokeColor = isEndpoint
+
+      final color = isTripEndpoint
+          ? (isStartStop ? '#0F7B2D' : '#D93025')
+          : (!isInSegment
+              ? '#9AA69E'
+              : (isUnofficial
+                  ? '#FFD600'
+                  : (isOfficialEst ? '#FFFFFF' : '#0F7B2D')));
+      final strokeColor = isTripEndpoint
           ? (isUnofficial ? '#FFD600' : '#FFFFFF')
-          : (isUnofficial ? '#8B6F00' : (isOfficialEst ? '#0F7B2D' : '#FFFFFF'));
+          : (!isInSegment
+              ? '#FFFFFF'
+              : (isUnofficial
+                  ? '#8B6F00'
+                  : (isOfficialEst ? '#0F7B2D' : '#FFFFFF')));
+      final radius = isTripEndpoint
+          ? 8.5
+          : (!isInSegment
+              ? (isTerminal ? 5.5 : 4.2)
+              : (isUnofficial ? 6.0 : 5.5));
 
       await controller.addCircle(
         CircleOptions(
           geometry: LatLng(stop.point.lat, stop.point.lng),
-          circleRadius: isEndpoint ? 8.0 : (isUnofficial ? 6.0 : 5.5),
+          circleRadius: radius,
           circleColor: color,
           circleStrokeColor: strokeColor,
-          circleStrokeWidth: isEndpoint ? 2.8 : 2.0,
+          circleStrokeWidth: isTripEndpoint ? 2.8 : (isInSegment ? 2.0 : 1.5),
         ),
       );
     }
@@ -307,6 +444,12 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     final theme = Theme.of(context);
     final isBn = l10n.localeName == 'bn';
     final stops = _activeStops;
+    final segment = resolveTravelledSegment(
+      fullPolyline: _activePoints,
+      stops: stops,
+      startStopId: widget.args.startStopId,
+      endStopId: widget.args.endStopId,
+    );
     final initialPoint = _activePoints.isNotEmpty
         ? _activePoints.first
         : const GeoPoint(23.7574, 90.3899);
@@ -431,6 +574,15 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                             style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ],
+                        if (segment != null) ...[
+                          const SizedBox(width: 8),
+                          const _LegendDot(color: Color(0xFF9AA69E)),
+                          const SizedBox(width: 4),
+                          Text(
+                            isBn ? 'পুরো রুট' : 'Full route',
+                            style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -527,7 +679,11 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                                           : '${remainingKm.toStringAsFixed(1)} ${l10n.km} left • $remainingStops ${remainingStops == 1 ? 'stop' : 'stops'} remaining'))
                                   : (widget.args.isOfflineEstimate
                                       ? (isBn ? 'অফলাইন আনুমানিক পথ' : 'Offline approximate path')
-                                      : (isBn ? '${stops.length}টি স্টপেজ' : '${stops.length} stops on route')),
+                                      : (segment != null
+                                          ? (isBn
+                                              ? '${segment.stopCount}টি স্টপেজ চিহ্নিত • মোট ${stops.length}টি'
+                                              : '${segment.stopCount} of ${stops.length} stops highlighted')
+                                          : (isBn ? '${stops.length}টি স্টপেজ' : '${stops.length} stops on route'))),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),

@@ -60,16 +60,28 @@ void main() {
     expect(loader.getCached(input), isNull);
   });
 
-  test('samples sequences over 20 points while keeping endpoints', () async {
+  test('preserves all stops for 35-stop routes without dropping turns', () async {
     final fake = _FakeRouteEngine();
     final loader = RoutePolylineLoader(engine: fake);
     final input = List.generate(
-      30,
+      35,
       (i) => GeoPoint(23.7 + i * 0.01, 90.3 + i * 0.005),
     );
 
     await loader.loadRoadPolyline(input);
-    expect(fake.lastOrdered?.length, 20);
+    expect(fake.lastOrdered, input);
+  });
+
+  test('samples extreme sequences over 80 points while keeping endpoints', () async {
+    final fake = _FakeRouteEngine();
+    final loader = RoutePolylineLoader(engine: fake);
+    final input = List.generate(
+      100,
+      (i) => GeoPoint(23.7 + i * 0.01, 90.3 + i * 0.005),
+    );
+
+    await loader.loadRoadPolyline(input);
+    expect(fake.lastOrdered?.length, 80);
     expect(fake.lastOrdered?.first, input.first);
     expect(fake.lastOrdered?.last, input.last);
   });
