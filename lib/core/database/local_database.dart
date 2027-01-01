@@ -20,7 +20,7 @@ class LocalDatabase {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 5,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -57,11 +57,14 @@ class LocalDatabase {
         name_en TEXT,
         lat REAL,
         lng REAL,
+        coord_confidence TEXT,
+        coord_source TEXT,
         search_terms TEXT,
         region TEXT,
         route_codes TEXT,
         aliases_bn TEXT,
-        is_active INTEGER
+        is_active INTEGER,
+        is_official INTEGER NOT NULL DEFAULT 1
       )
     ''');
 
@@ -137,6 +140,49 @@ class LocalDatabase {
         data_updated_at TEXT
       )
     ''');
+    await _createRoutePolylinesTable(db);
+    await _createIndexes(db);
+  }
+
+  Future<void> _createRoutePolylinesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS route_polylines (
+        cache_key TEXT PRIMARY KEY,
+        encoded_polyline TEXT NOT NULL,
+        distance_km REAL NOT NULL,
+        duration_seconds INTEGER,
+        source TEXT NOT NULL,
+        steps_json TEXT,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+  }
+
+  Future<void> _createIndexes(Database db) async {
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_stops_coords ON stops (lat, lng)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_stops_region_active ON stops (region, is_active)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_stops_active_official ON stops (region, is_active, is_official)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_route_stops_route_seq ON route_stops (route_id, sequence_order)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_route_stops_stop_id ON route_stops (stop_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_fares_from_to ON fares (from_stop_id, to_stop_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_fares_route_id ON fares (route_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_routes_active_region ON routes (is_active, region)',
+    );
   }
 
   Future _upgradeDB(Database db, int oldVersion, int newVersion) async {
@@ -150,6 +196,21 @@ class LocalDatabase {
     }
     if (oldVersion < 3) {
       await _createLocalFirstTables(db);
+      return;
+    }
+    if (oldVersion < 4) {
+      await db.execute('ALTER TABLE stops ADD COLUMN coord_confidence TEXT');
+      await db.execute('ALTER TABLE stops ADD COLUMN coord_source TEXT');
+      await _createRoutePolylinesTable(db);
+      await _createIndexes(db);
+    }
+    if (oldVersion < 5) {
+      await db.execute(
+        'ALTER TABLE stops ADD COLUMN is_official INTEGER NOT NULL DEFAULT 1',
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_stops_active_official ON stops (region, is_active, is_official)',
+      );
     }
   }
 

@@ -3,11 +3,30 @@ import '../../../../core/database/local_database.dart';
 import '../models/fare_result_model/fare_result_model.dart';
 import '../models/stop_model/stop_model.dart';
 import 'fare_data_source.dart';
+import 'spatial_fare_local_data_source.dart';
 
 class LocalFareDataSourceImpl implements FareRemoteDataSource {
   final LocalDatabase _localDB;
 
   LocalFareDataSourceImpl({required LocalDatabase localDB}) : _localDB = localDB;
+
+  static const _stopColumns =
+      'id, name_bn, name_en, lat, lng, coord_confidence, coord_source, search_terms, aliases_bn, is_official';
+
+  StopModel _mapStopRow(Map<String, dynamic> row) {
+    return StopModel(
+      id: row['id'] as String,
+      nameBn: (row['name_bn'] as String?) ?? '',
+      nameEn: row['name_en'] as String?,
+      lat: (row['lat'] as num?)?.toDouble(),
+      lng: (row['lng'] as num?)?.toDouble(),
+      coordConfidence: row['coord_confidence'] as String?,
+      coordSource: row['coord_source'] as String?,
+      searchTerms: row['search_terms'] as String?,
+      aliasesBn: decodeSqliteStringList(row['aliases_bn']),
+      isOfficial: row['is_official'] != 0 && row['is_official'] != false,
+    );
+  }
 
   @override
   Future<List<StopModel>> searchStops(String query, {String? region}) async {
@@ -20,36 +39,43 @@ class LocalFareDataSourceImpl implements FareRemoteDataSource {
       final List<Map<String, dynamic>> results;
       if (query.isEmpty) {
         if (region != null) {
-          results = await db.query(
-            'stops',
-            columns: ['id', 'name_bn', 'name_en'],
-            where: 'is_active = 1 AND region = ?',
-            whereArgs: [region],
+          results = await db.rawQuery(
+            'SELECT $_stopColumns FROM stops WHERE is_active = 1 AND region = ?',
+            [region],
           );
         } else {
-          results = await db.query(
-            'stops',
-            columns: ['id', 'name_bn', 'name_en'],
-            where: 'is_active = 1',
+          results = await db.rawQuery(
+            'SELECT $_stopColumns FROM stops WHERE is_active = 1',
           );
         }
       } else {
+        final pattern = '%$query%';
         if (region != null) {
           results = await db.rawQuery('''
-            SELECT id, name_bn, name_en FROM stops
+            SELECT $_stopColumns FROM stops
             WHERE is_active = 1 AND region = ?
-              AND (name_en LIKE ? OR name_bn LIKE ?)
-          ''', [region, '%$query%', '%$query%']);
+              AND (
+                name_en LIKE ?
+                OR name_bn LIKE ?
+                OR aliases_bn LIKE ?
+                OR search_terms LIKE ?
+              )
+          ''', [region, pattern, pattern, pattern, pattern]);
         } else {
           results = await db.rawQuery('''
-            SELECT id, name_bn, name_en FROM stops
+            SELECT $_stopColumns FROM stops
             WHERE is_active = 1
-              AND (name_en LIKE ? OR name_bn LIKE ?)
-          ''', ['%$query%', '%$query%']);
+              AND (
+                name_en LIKE ?
+                OR name_bn LIKE ?
+                OR aliases_bn LIKE ?
+                OR search_terms LIKE ?
+              )
+          ''', [pattern, pattern, pattern, pattern]);
         }
       }
 
-      final List<StopModel> stops = results.map((json) => StopModel.fromJson(json)).toList();
+      final List<StopModel> stops = results.map(_mapStopRow).toList();
 
       stopwatch.stop();
       developer.log(
@@ -79,9 +105,16 @@ class LocalFareDataSourceImpl implements FareRemoteDataSource {
 
       final List<Map<String, dynamic>> results = await db.rawQuery('''
         SELECT DISTINCT
-          rs2.stop_id AS destination_id,
-          s2.name_bn AS destination_name_bn,
-          s2.name_en AS destination_name_en
+          rs2.stop_id AS id,
+          s2.name_bn,
+          s2.name_en,
+          s2.lat,
+          s2.lng,
+          s2.coord_confidence,
+          s2.coord_source,
+          s2.search_terms,
+          s2.aliases_bn,
+          s2.is_official
         FROM route_stops rs1
         JOIN route_stops rs2 ON rs1.route_id = rs2.route_id
         JOIN stops s2 ON rs2.stop_id = s2.id
@@ -90,13 +123,7 @@ class LocalFareDataSourceImpl implements FareRemoteDataSource {
           AND r.is_active = 1 AND s2.is_active = 1 AND rs1.is_active = 1 AND rs2.is_active = 1
       ''', [originId]);
 
-      final List<StopModel> stops = results.map((row) {
-        return StopModel(
-          id: row['destination_id'] as String,
-          nameBn: row['destination_name_bn'] as String,
-          nameEn: row['destination_name_en'] as String?,
-        );
-      }).toList();
+      final List<StopModel> stops = results.map(_mapStopRow).toList();
 
       stopwatch.stop();
       developer.log(

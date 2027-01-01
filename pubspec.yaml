@@ -59,6 +59,8 @@ dependencies:
   firebase_analytics: ^12.4.3
   firebase_messaging: ^16.4.1
   shorebird_code_push: ^2.0.7
+  maplibre_gl: ^0.28.2
+  geolocator: ^14.2.0
 
 dev_dependencies:
   flutter_test:

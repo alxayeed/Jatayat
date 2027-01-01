@@ -85,12 +85,16 @@ void main() async {
   final savedRegion = await LocalDatabase.instance.getSetting(
     'selected_region',
   );
+  final savedShowUnofficial = await LocalDatabase.instance.getSetting(
+    'show_unofficial_stops',
+  );
   setInitialSettings(
     SettingsState(
       themeMode: SettingsNotifier.themeModeFromString(savedTheme),
       locale: savedLocale != null ? Locale(savedLocale) : const Locale('en'),
       hasSeenOnboarding: savedOnboarding == 'true',
       selectedRegion: TransitRegion.fromValue(savedRegion),
+      showUnofficialStops: savedShowUnofficial != 'false',
     ),
   );
 

@@ -15,6 +15,10 @@ _RouteStopModel _$RouteStopModelFromJson(Map<String, dynamic> json) =>
       nameEn: json['name_en'] as String?,
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),
+      coordConfidence: json['coord_confidence'] as String?,
+      coordSource: json['coord_source'] as String?,
+      isOfficial: json['is_official'] as bool? ?? true,
+      hasOfficialFare: json['has_official_fare'] as bool? ?? true,
     );
 
 Map<String, dynamic> _$RouteStopModelToJson(_RouteStopModel instance) =>
@@ -26,6 +30,10 @@ Map<String, dynamic> _$RouteStopModelToJson(_RouteStopModel instance) =>
       'name_en': instance.nameEn,
       'lat': instance.lat,
       'lng': instance.lng,
+      'coord_confidence': instance.coordConfidence,
+      'coord_source': instance.coordSource,
+      'is_official': instance.isOfficial,
+      'has_official_fare': instance.hasOfficialFare,
     };
 
 _BusRouteModel _$BusRouteModelFromJson(Map<String, dynamic> json) =>
@@ -36,6 +44,8 @@ _BusRouteModel _$BusRouteModelFromJson(Map<String, dynamic> json) =>
       nameEn: json['name_en'] as String?,
       totalDistanceKm: (json['total_distance_km'] as num).toDouble(),
       totalStops: (json['total_stops'] as num).toInt(),
+      officialStopCount: (json['official_stop_count'] as num?)?.toInt(),
+      unofficialStopCount: (json['unofficial_stop_count'] as num?)?.toInt(),
       region: json['region'] as String,
       pdfPageNumber: (json['pdf_page_number'] as num?)?.toInt(),
       pdfUrl: json['pdf_url'] as String?,
@@ -60,6 +70,8 @@ Map<String, dynamic> _$BusRouteModelToJson(_BusRouteModel instance) =>
       'name_en': instance.nameEn,
       'total_distance_km': instance.totalDistanceKm,
       'total_stops': instance.totalStops,
+      'official_stop_count': instance.officialStopCount,
+      'unofficial_stop_count': instance.unofficialStopCount,
       'region': instance.region,
       'pdf_page_number': instance.pdfPageNumber,
       'pdf_url': instance.pdfUrl,

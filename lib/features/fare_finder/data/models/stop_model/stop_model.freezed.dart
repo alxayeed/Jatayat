@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$StopModel {
 
- String get id; String get nameBn; String? get nameEn;
+ String get id; String get nameBn; String? get nameEn; double? get lat; double? get lng; String? get coordConfidence; String? get coordSource; String? get searchTerms; List<String> get aliasesBn; bool get isOfficial;
 /// Create a copy of StopModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $StopModelCopyWith<StopModel> get copyWith => _$StopModelCopyWithImpl<StopModel>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StopModel&&(identical(other.id, id) || other.id == id)&&(identical(other.nameBn, nameBn) || other.nameBn == nameBn)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StopModel&&(identical(other.id, id) || other.id == id)&&(identical(other.nameBn, nameBn) || other.nameBn == nameBn)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.coordConfidence, coordConfidence) || other.coordConfidence == coordConfidence)&&(identical(other.coordSource, coordSource) || other.coordSource == coordSource)&&(identical(other.searchTerms, searchTerms) || other.searchTerms == searchTerms)&&const DeepCollectionEquality().equals(other.aliasesBn, aliasesBn)&&(identical(other.isOfficial, isOfficial) || other.isOfficial == isOfficial));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,nameBn,nameEn);
+int get hashCode => Object.hash(runtimeType,id,nameBn,nameEn,lat,lng,coordConfidence,coordSource,searchTerms,const DeepCollectionEquality().hash(aliasesBn),isOfficial);
 
 @override
 String toString() {
-  return 'StopModel(id: $id, nameBn: $nameBn, nameEn: $nameEn)';
+  return 'StopModel(id: $id, nameBn: $nameBn, nameEn: $nameEn, lat: $lat, lng: $lng, coordConfidence: $coordConfidence, coordSource: $coordSource, searchTerms: $searchTerms, aliasesBn: $aliasesBn, isOfficial: $isOfficial)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $StopModelCopyWith<$Res>  {
   factory $StopModelCopyWith(StopModel value, $Res Function(StopModel) _then) = _$StopModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String nameBn, String? nameEn
+ String id, String nameBn, String? nameEn, double? lat, double? lng, String? coordConfidence, String? coordSource, String? searchTerms, List<String> aliasesBn, bool isOfficial
 });
 
 
@@ -65,12 +65,19 @@ class _$StopModelCopyWithImpl<$Res>
 
 /// Create a copy of StopModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameBn = null,Object? nameEn = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameBn = null,Object? nameEn = freezed,Object? lat = freezed,Object? lng = freezed,Object? coordConfidence = freezed,Object? coordSource = freezed,Object? searchTerms = freezed,Object? aliasesBn = null,Object? isOfficial = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nameBn: null == nameBn ? _self.nameBn : nameBn // ignore: cast_nullable_to_non_nullable
 as String,nameEn: freezed == nameEn ? _self.nameEn : nameEn // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,lat: freezed == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
+as double?,lng: freezed == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
+as double?,coordConfidence: freezed == coordConfidence ? _self.coordConfidence : coordConfidence // ignore: cast_nullable_to_non_nullable
+as String?,coordSource: freezed == coordSource ? _self.coordSource : coordSource // ignore: cast_nullable_to_non_nullable
+as String?,searchTerms: freezed == searchTerms ? _self.searchTerms : searchTerms // ignore: cast_nullable_to_non_nullable
+as String?,aliasesBn: null == aliasesBn ? _self.aliasesBn : aliasesBn // ignore: cast_nullable_to_non_nullable
+as List<String>,isOfficial: null == isOfficial ? _self.isOfficial : isOfficial // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -155,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String nameBn,  String? nameEn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String nameBn,  String? nameEn,  double? lat,  double? lng,  String? coordConfidence,  String? coordSource,  String? searchTerms,  List<String> aliasesBn,  bool isOfficial)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StopModel() when $default != null:
-return $default(_that.id,_that.nameBn,_that.nameEn);case _:
+return $default(_that.id,_that.nameBn,_that.nameEn,_that.lat,_that.lng,_that.coordConfidence,_that.coordSource,_that.searchTerms,_that.aliasesBn,_that.isOfficial);case _:
   return orElse();
 
 }
@@ -176,10 +183,10 @@ return $default(_that.id,_that.nameBn,_that.nameEn);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String nameBn,  String? nameEn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String nameBn,  String? nameEn,  double? lat,  double? lng,  String? coordConfidence,  String? coordSource,  String? searchTerms,  List<String> aliasesBn,  bool isOfficial)  $default,) {final _that = this;
 switch (_that) {
 case _StopModel():
-return $default(_that.id,_that.nameBn,_that.nameEn);case _:
+return $default(_that.id,_that.nameBn,_that.nameEn,_that.lat,_that.lng,_that.coordConfidence,_that.coordSource,_that.searchTerms,_that.aliasesBn,_that.isOfficial);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +203,10 @@ return $default(_that.id,_that.nameBn,_that.nameEn);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String nameBn,  String? nameEn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String nameBn,  String? nameEn,  double? lat,  double? lng,  String? coordConfidence,  String? coordSource,  String? searchTerms,  List<String> aliasesBn,  bool isOfficial)?  $default,) {final _that = this;
 switch (_that) {
 case _StopModel() when $default != null:
-return $default(_that.id,_that.nameBn,_that.nameEn);case _:
+return $default(_that.id,_that.nameBn,_that.nameEn,_that.lat,_that.lng,_that.coordConfidence,_that.coordSource,_that.searchTerms,_that.aliasesBn,_that.isOfficial);case _:
   return null;
 
 }
@@ -211,12 +218,25 @@ return $default(_that.id,_that.nameBn,_that.nameEn);case _:
 
 @JsonSerializable(fieldRename: FieldRename.snake)
 class _StopModel extends StopModel {
-  const _StopModel({required this.id, required this.nameBn, this.nameEn}): super._();
+  const _StopModel({required this.id, required this.nameBn, this.nameEn, this.lat, this.lng, this.coordConfidence, this.coordSource, this.searchTerms, final  List<String> aliasesBn = const [], this.isOfficial = true}): _aliasesBn = aliasesBn,super._();
   factory _StopModel.fromJson(Map<String, dynamic> json) => _$StopModelFromJson(json);
 
 @override final  String id;
 @override final  String nameBn;
 @override final  String? nameEn;
+@override final  double? lat;
+@override final  double? lng;
+@override final  String? coordConfidence;
+@override final  String? coordSource;
+@override final  String? searchTerms;
+ final  List<String> _aliasesBn;
+@override@JsonKey() List<String> get aliasesBn {
+  if (_aliasesBn is EqualUnmodifiableListView) return _aliasesBn;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_aliasesBn);
+}
+
+@override@JsonKey() final  bool isOfficial;
 
 /// Create a copy of StopModel
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +251,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StopModel&&(identical(other.id, id) || other.id == id)&&(identical(other.nameBn, nameBn) || other.nameBn == nameBn)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _StopModel&&(identical(other.id, id) || other.id == id)&&(identical(other.nameBn, nameBn) || other.nameBn == nameBn)&&(identical(other.nameEn, nameEn) || other.nameEn == nameEn)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.coordConfidence, coordConfidence) || other.coordConfidence == coordConfidence)&&(identical(other.coordSource, coordSource) || other.coordSource == coordSource)&&(identical(other.searchTerms, searchTerms) || other.searchTerms == searchTerms)&&const DeepCollectionEquality().equals(other._aliasesBn, _aliasesBn)&&(identical(other.isOfficial, isOfficial) || other.isOfficial == isOfficial));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,nameBn,nameEn);
+int get hashCode => Object.hash(runtimeType,id,nameBn,nameEn,lat,lng,coordConfidence,coordSource,searchTerms,const DeepCollectionEquality().hash(_aliasesBn),isOfficial);
 
 @override
 String toString() {
-  return 'StopModel(id: $id, nameBn: $nameBn, nameEn: $nameEn)';
+  return 'StopModel(id: $id, nameBn: $nameBn, nameEn: $nameEn, lat: $lat, lng: $lng, coordConfidence: $coordConfidence, coordSource: $coordSource, searchTerms: $searchTerms, aliasesBn: $aliasesBn, isOfficial: $isOfficial)';
 }
 
 
@@ -251,7 +271,7 @@ abstract mixin class _$StopModelCopyWith<$Res> implements $StopModelCopyWith<$Re
   factory _$StopModelCopyWith(_StopModel value, $Res Function(_StopModel) _then) = __$StopModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String nameBn, String? nameEn
+ String id, String nameBn, String? nameEn, double? lat, double? lng, String? coordConfidence, String? coordSource, String? searchTerms, List<String> aliasesBn, bool isOfficial
 });
 
 
@@ -268,12 +288,19 @@ class __$StopModelCopyWithImpl<$Res>
 
 /// Create a copy of StopModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameBn = null,Object? nameEn = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameBn = null,Object? nameEn = freezed,Object? lat = freezed,Object? lng = freezed,Object? coordConfidence = freezed,Object? coordSource = freezed,Object? searchTerms = freezed,Object? aliasesBn = null,Object? isOfficial = null,}) {
   return _then(_StopModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nameBn: null == nameBn ? _self.nameBn : nameBn // ignore: cast_nullable_to_non_nullable
 as String,nameEn: freezed == nameEn ? _self.nameEn : nameEn // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,lat: freezed == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
+as double?,lng: freezed == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
+as double?,coordConfidence: freezed == coordConfidence ? _self.coordConfidence : coordConfidence // ignore: cast_nullable_to_non_nullable
+as String?,coordSource: freezed == coordSource ? _self.coordSource : coordSource // ignore: cast_nullable_to_non_nullable
+as String?,searchTerms: freezed == searchTerms ? _self.searchTerms : searchTerms // ignore: cast_nullable_to_non_nullable
+as String?,aliasesBn: null == aliasesBn ? _self._aliasesBn : aliasesBn // ignore: cast_nullable_to_non_nullable
+as List<String>,isOfficial: null == isOfficial ? _self.isOfficial : isOfficial // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

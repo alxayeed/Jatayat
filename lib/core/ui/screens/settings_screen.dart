@@ -47,6 +47,8 @@ class SettingsScreen extends ConsumerWidget {
                   ], label: l10n.appearance),
                   const SizedBox(height: 24),
                   _buildSettingsGroup(context, [
+                    const _UnofficialStopsToggle(),
+                    _buildDivider(context),
                     _buildTappableTile(
                       context,
                       icon: Icons.privacy_tip_outlined,
@@ -349,6 +351,70 @@ class _LanguageToggle extends ConsumerWidget {
         AppSwitchOption(value: const Locale('bn'), label: l10n.langBangla),
       ],
       onSelected: notifier.setLocale,
+    );
+  }
+}
+
+class _UnofficialStopsToggle extends ConsumerWidget {
+  const _UnofficialStopsToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final isBn = ref.watch(settingsProvider).locale.languageCode == 'bn';
+    final showUnofficial = ref.watch(
+      settingsProvider.select((s) => s.showUnofficialStops),
+    );
+    final notifier = ref.read(settingsProvider.notifier);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? cs.surfaceContainerHigh
+                  : cs.primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.pin_drop_outlined,
+              size: 20,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? cs.onSurfaceVariant
+                  : cs.primary,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isBn ? 'আনঅফিশিয়াল স্টপ দেখান' : 'Show unofficial stops',
+                  style: tt.titleSmall?.copyWith(color: cs.onSurface),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isBn
+                      ? 'পিডিএফে নেই এমন জনপ্রিয় স্টপ অন্তর্ভুক্ত করুন'
+                      : 'Include stops not listed in official BRTA PDFs',
+                  style: tt.labelSmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch.adaptive(
+            value: showUnofficial,
+            onChanged: notifier.setShowUnofficialStops,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,0 +1,652 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../../../core/config/map_config.dart';
+import '../../../../core/geo/geo_math.dart';
+import '../../../../core/geo/geo_point.dart';
+import '../../../../core/geo/location_helper.dart';
+import '../../../../core/routing/route_geometry.dart';
+import '../../../../core/routing/route_polyline_loader.dart';
+import '../../../../core/styles/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
+
+/// Marker metadata passed into [RouteMapScreen].
+class MapStopMarker {
+  final String name;
+  final GeoPoint point;
+  final double cumulativeKm;
+  final bool isVerified;
+  final bool isOfficial;
+  final bool hasOfficialFare;
+
+  const MapStopMarker({
+    required this.name,
+    required this.point,
+    required this.cumulativeKm,
+    this.isVerified = true,
+    this.isOfficial = true,
+    this.hasOfficialFare = true,
+  });
+}
+
+/// Typed navigation payload for [RouteMapScreen].
+class RouteMapArgs {
+  final String title;
+  final String subtitle;
+  final List<GeoPoint> polylinePoints;
+  final List<MapStopMarker> stops;
+  final List<RouteStep> steps;
+  final bool isOfflineEstimate;
+
+  const RouteMapArgs({
+    required this.title,
+    required this.subtitle,
+    required this.polylinePoints,
+    required this.stops,
+    this.steps = const [],
+    this.isOfflineEstimate = false,
+  });
+}
+
+/// Dedicated full-screen MapLibre route view with optional passenger-first
+/// live GPS tracking (Layer A) and collapsible turn-by-turn steps (Layer B).
+class RouteMapScreen extends StatefulWidget {
+  final RouteMapArgs args;
+
+  const RouteMapScreen({super.key, required this.args});
+
+  @override
+  State<RouteMapScreen> createState() => _RouteMapScreenState();
+}
+
+class _RouteMapScreenState extends State<RouteMapScreen> {
+  MapLibreMapController? _controller;
+  StreamSubscription<Position>? _positionSub;
+
+  bool _isReversed = false;
+  bool _isTracking = false;
+  bool _showSteps = false;
+  bool _styleLoaded = false;
+  String? _trackingError;
+  PolylineSnapResult? _snap;
+  int _nextStopIndex = 1;
+  List<GeoPoint>? _snappedPolyline;
+
+  List<GeoPoint> get _basePoints =>
+      _snappedPolyline ?? widget.args.polylinePoints;
+
+  List<GeoPoint> get _activePoints =>
+      _isReversed ? _basePoints.reversed.toList() : _basePoints;
+
+  List<MapStopMarker> get _activeStops =>
+      _isReversed ? widget.args.stops.reversed.toList() : widget.args.stops;
+
+  @override
+  void initState() {
+    super.initState();
+    final raw = widget.args.polylinePoints;
+    final cached = RoutePolylineLoader.shared.getCached(raw);
+    if (cached != null) {
+      _snappedPolyline = cached;
+    } else if (raw.length >= 2 && raw.length <= 60) {
+      _loadRoadPolyline(raw);
+    }
+  }
+
+  Future<void> _loadRoadPolyline(List<GeoPoint> stopPoints) async {
+    final road = await RoutePolylineLoader.shared.loadRoadPolyline(stopPoints);
+    if (!mounted || identical(road, stopPoints)) return;
+    _snappedPolyline = road;
+    if (_styleLoaded) {
+      await _redrawOverlay();
+    }
+  }
+
+  @override
+  void dispose() {
+    _positionSub?.cancel();
+    _controller = null;
+    super.dispose();
+  }
+
+  Future<void> _onMapCreated(MapLibreMapController controller) async {
+    _controller = controller;
+  }
+
+  Future<void> _onStyleLoaded() async {
+    _styleLoaded = true;
+    await _redrawOverlay();
+    await _fitRouteBounds();
+  }
+
+  Future<void> _redrawOverlay() async {
+    final controller = _controller;
+    if (controller == null) return;
+
+    await controller.clearLines();
+    await controller.clearCircles();
+
+    final pts = _activePoints;
+    if (pts.length >= 2) {
+      final geometry = pts.map((p) => LatLng(p.lat, p.lng)).toList();
+      await controller.addLine(
+        LineOptions(
+          geometry: geometry,
+          lineColor: '#00330A',
+          lineWidth: 9.0,
+          lineOpacity: 0.36,
+          lineJoin: 'round',
+        ),
+      );
+      await controller.addLine(
+        LineOptions(
+          geometry: geometry,
+          lineColor: '#0F7B2D',
+          lineWidth: 5.5,
+          lineOpacity: 0.98,
+          lineJoin: 'round',
+        ),
+      );
+    }
+
+    final stops = _activeStops;
+    for (var i = 0; i < stops.length; i++) {
+      final stop = stops[i];
+      final isEndpoint = i == 0 || i == stops.length - 1;
+      final isUnofficial = !stop.isOfficial;
+      final isOfficialEst = stop.isOfficial && !stop.hasOfficialFare;
+      final color = isEndpoint
+          ? (i == 0 ? '#0F7B2D' : '#D93025')
+          : (isUnofficial
+              ? '#FFD600'
+              : (isOfficialEst ? '#FFFFFF' : '#0F7B2D'));
+      final strokeColor = isEndpoint
+          ? (isUnofficial ? '#FFD600' : '#FFFFFF')
+          : (isUnofficial ? '#8B6F00' : (isOfficialEst ? '#0F7B2D' : '#FFFFFF'));
+
+      await controller.addCircle(
+        CircleOptions(
+          geometry: LatLng(stop.point.lat, stop.point.lng),
+          circleRadius: isEndpoint ? 8.0 : (isUnofficial ? 6.0 : 5.5),
+          circleColor: color,
+          circleStrokeColor: strokeColor,
+          circleStrokeWidth: isEndpoint ? 2.8 : 2.0,
+        ),
+      );
+    }
+  }
+
+  Future<void> _fitRouteBounds() async {
+    final controller = _controller;
+    final pts = _activePoints;
+    if (controller == null || pts.isEmpty) return;
+
+    if (pts.length == 1) {
+      await controller.animateCamera(
+        CameraUpdate.newLatLngZoom(LatLng(pts.first.lat, pts.first.lng), 14),
+      );
+      return;
+    }
+
+    var minLat = pts.first.lat;
+    var maxLat = pts.first.lat;
+    var minLng = pts.first.lng;
+    var maxLng = pts.first.lng;
+    for (final p in pts) {
+      if (p.lat < minLat) minLat = p.lat;
+      if (p.lat > maxLat) maxLat = p.lat;
+      if (p.lng < minLng) minLng = p.lng;
+      if (p.lng > maxLng) maxLng = p.lng;
+    }
+
+    await controller.animateCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(
+          southwest: LatLng(minLat, minLng),
+          northeast: LatLng(maxLat, maxLng),
+        ),
+        left: 48,
+        right: 48,
+        top: 64,
+        bottom: 64,
+      ),
+    );
+  }
+
+  Future<void> _flipDirection() async {
+    setState(() {
+      _isReversed = !_isReversed;
+      _nextStopIndex = 1;
+      _snap = null;
+    });
+    await _redrawOverlay();
+  }
+
+  Future<void> _toggleLiveTracking() async {
+    if (_isTracking) {
+      await _positionSub?.cancel();
+      _positionSub = null;
+      if (mounted) {
+        setState(() {
+          _isTracking = false;
+          _trackingError = null;
+        });
+      }
+      return;
+    }
+
+    final permissionFailure = await ensureLocationPermission();
+    if (!mounted) return;
+    if (permissionFailure != null) {
+      final isBn = Localizations.localeOf(context).languageCode == 'bn';
+      setState(
+        () => _trackingError = locationFailureMessage(permissionFailure, isBn: isBn),
+      );
+      return;
+    }
+
+    // Trigger native Play Services location resolution dialog when GPS is off.
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      final fix = await requestCurrentLocation();
+      if (!mounted) return;
+      if (fix.failure != null) {
+        final isBn = Localizations.localeOf(context).languageCode == 'bn';
+        setState(
+          () => _trackingError = locationFailureMessage(fix.failure!, isBn: isBn),
+        );
+        return;
+      }
+    }
+
+    setState(() {
+      _isTracking = true;
+      _trackingError = null;
+    });
+
+    _positionSub = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 15,
+      ),
+    ).listen((pos) {
+      if (!mounted) return;
+      final userPt = GeoPoint(pos.latitude, pos.longitude);
+      final pts = _activePoints;
+      if (pts.length < 2) return;
+
+      final snap = snapToPolyline(userPt, pts);
+      final totalKm = polylineLengthKm(pts);
+      final traveledKm = totalKm * snap.progressFraction;
+      final stops = _activeStops;
+
+      var nextIdx = stops.length - 1;
+      for (var i = 0; i < stops.length; i++) {
+        final stopDist = _isReversed
+            ? (stops.first.cumulativeKm - stops[i].cumulativeKm).abs()
+            : (stops[i].cumulativeKm - stops.first.cumulativeKm).abs();
+        if (stopDist > traveledKm + 0.08) {
+          nextIdx = i;
+          break;
+        }
+      }
+
+      setState(() {
+        _snap = snap;
+        _nextStopIndex = nextIdx.clamp(0, stops.isEmpty ? 0 : stops.length - 1);
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isBn = l10n.localeName == 'bn';
+    final stops = _activeStops;
+    final initialPoint = _activePoints.isNotEmpty
+        ? _activePoints.first
+        : const GeoPoint(23.7574, 90.3899);
+
+    final remainingStops = stops.isEmpty
+        ? 0
+        : (stops.length - 1 - _nextStopIndex).clamp(0, stops.length);
+    final isDropOffNext = _isTracking && stops.length >= 2 && remainingStops == 0;
+    final nextStopName = stops.isNotEmpty ? stops[_nextStopIndex].name : '';
+    final routeSpanKm = stops.length >= 2
+        ? (stops.last.cumulativeKm - stops.first.cumulativeKm).abs()
+        : 0.0;
+    final remainingKm = _snap == null
+        ? 0.0
+        : (routeSpanKm > 0
+            ? (1.0 - _snap!.progressFraction.clamp(0.0, 1.0)) * routeSpanKm
+            : _snap!.remainingDistanceKm);
+
+    final contentColor =
+        theme.appBarTheme.foregroundColor ?? theme.colorScheme.onSurface;
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: theme.iconTheme.copyWith(color: contentColor),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/icon/transparent_app_logo.png',
+              width: 32,
+              height: 32,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                widget.args.title,
+                style: theme.appBarTheme.titleTextStyle?.copyWith(
+                  fontSize: 18,
+                  color: contentColor,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: isBn ? 'দিক পরিবর্তন' : 'Reverse direction',
+            icon: const Icon(Icons.swap_vert_rounded),
+            onPressed: _flipDirection,
+          ),
+          IconButton(
+            tooltip: isBn ? 'পুরো রুট দেখুন' : 'Fit route',
+            icon: const Icon(Icons.fit_screen_rounded),
+            onPressed: _fitRouteBounds,
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                MapLibreMap(
+                  styleString: resolveMapStyleString(),
+                  initialCameraPosition: CameraPosition(
+                    target: LatLng(initialPoint.lat, initialPoint.lng),
+                    zoom: 12.5,
+                  ),
+                  myLocationEnabled: _isTracking,
+                  myLocationTrackingMode: _isTracking
+                      ? MyLocationTrackingMode.tracking
+                      : MyLocationTrackingMode.none,
+                  onMapCreated: _onMapCreated,
+                  onStyleLoadedCallback: _onStyleLoaded,
+                ),
+                Positioned(
+                  left: 12,
+                  top: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: theme.colorScheme.outlineVariant),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const _LegendDot(color: AppColors.success),
+                        const SizedBox(width: 4),
+                        Text(
+                          isBn ? 'অফিসিয়াল' : 'Official',
+                          style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        if (_activeStops.any((s) => s.isOfficial && !s.hasOfficialFare)) ...[
+                          const SizedBox(width: 8),
+                          const _LegendDot(
+                            color: Colors.white,
+                            borderColor: AppColors.success,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            isBn ? 'আনু.' : 'Est.',
+                            style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                        if (_activeStops.any((s) => !s.isOfficial)) ...[
+                          const SizedBox(width: 8),
+                          const _LegendDot(
+                            color: AppColors.accentYellow,
+                            borderColor: AppColors.tertiary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            isBn ? 'আনঅফিশিয়াল (পিডিএফে নেই)' : 'Unofficial (not in PDF)',
+                            style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLowest,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              border: Border(
+                top: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 14,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isDropOffNext)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.tertiaryFixed,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.notifications_active_rounded,
+                              size: 16, color: AppColors.onTertiaryFixed),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              isBn
+                                  ? 'প্রস্তুত হোন! পরের স্টপেজই আপনার গন্তব্য।'
+                                  : 'Get ready! Next stop is your drop-off.',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: AppColors.onTertiaryFixed,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (_trackingError != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _trackingError!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _isTracking && nextStopName.isNotEmpty
+                                  ? (isBn ? 'পরবর্তী: $nextStopName' : 'Next: $nextStopName')
+                                  : widget.args.subtitle,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontFamily: isBn ? 'HindSiliguri' : null,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _isTracking && _snap != null
+                                  ? (remainingStops == 0
+                                      ? (isBn
+                                          ? '${remainingKm.toStringAsFixed(1)} ${l10n.km} বাকি • গন্তব্য আসছে'
+                                          : '${remainingKm.toStringAsFixed(1)} ${l10n.km} left • Drop-off is next')
+                                      : (isBn
+                                          ? '${remainingKm.toStringAsFixed(1)} ${l10n.km} বাকি • $remainingStopsটি স্টপ বাকি'
+                                          : '${remainingKm.toStringAsFixed(1)} ${l10n.km} left • $remainingStops ${remainingStops == 1 ? 'stop' : 'stops'} remaining'))
+                                  : (widget.args.isOfflineEstimate
+                                      ? (isBn ? 'অফলাইন আনুমানিক পথ' : 'Offline approximate path')
+                                      : (isBn ? '${stops.length}টি স্টপেজ' : '${stops.length} stops on route')),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.icon(
+                        onPressed: _toggleLiveTracking,
+                        icon: Icon(
+                          _isTracking ? Icons.stop_rounded : Icons.my_location_rounded,
+                          size: 18,
+                        ),
+                        label: Text(
+                          _isTracking
+                              ? (isBn ? 'থামান' : 'Stop')
+                              : (isBn ? 'ট্র্যাক' : 'Track'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_isTracking && _snap != null) ...[
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        value: _snap!.progressFraction.clamp(0.03, 1.0),
+                        minHeight: 6,
+                      ),
+                    ),
+                  ],
+                  if (widget.args.steps.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    InkWell(
+                      onTap: () => setState(() => _showSteps = !_showSteps),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              isBn ? 'ঐচ্ছিক সড়ক নির্দেশনা' : 'Optional road directions',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Icon(
+                              _showSteps ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                              size: 18,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_showSteps)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 150),
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: widget.args.steps.length,
+                          separatorBuilder: (_, _) =>
+                              Divider(height: 1, color: theme.colorScheme.outlineVariant),
+                          itemBuilder: (_, i) {
+                            final step = widget.args.steps[i];
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      step.instruction,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${step.distanceKm.toStringAsFixed(1)} ${l10n.km}',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  final Color? borderColor;
+  const _LegendDot({required this.color, this.borderColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 9,
+      height: 9,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: borderColor != null
+            ? Border.all(color: borderColor!, width: 1.4)
+            : null,
+      ),
+    );
+  }
+}

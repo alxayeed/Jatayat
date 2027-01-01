@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jatayat — Fare-First Mockup (Supporting Map & Hybrid Estimates)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Work+Sans:ital,wght@0,700;0,900;1,900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --primary: #00450D;
+    --on-primary: #FFFFFF;
+    --primary-container: #1B5E20;
+    --on-primary-container: #B7F0B1;
+    --secondary-container: #CAE8C2;
+    --on-secondary-container: #0C2009;
+    --tertiary: #8B6F00;
+    --tertiary-fixed: #FFE170;
+    --bg: #F7FBF1;
+    --surface: #F7FBF1;
+    --surface-low: #F2F5EC;
+    --surface-lowest: #FFFFFF;
+    --surface-variant: #E0E4DB;
+    --on-surface: #191D17;
+    --on-surface-variant: #41493E;
+    --outline: #717A6D;
+    --outline-variant: #C0C9BB;
+    --error: #BA1A1A;
+    --error-container: #FFDAD6;
+    --est-bg: #FFF9E3;
+    --est-border: #E5C143;
+    --est-text: #6B5300;
+    --map-land: #EAF2E3;
+    --map-park: #D3E6C6;
+    --map-water: #C4DFEE;
+    --map-road: #FFFFFF;
+    --map-road-major: #FDEEB8;
+    --map-road-stroke: #D5DCCE;
+    --map-label: #4C5A48;
+    --page-bg: #E8EDE3;
+    --page-card: #FFFFFF;
+    --shadow: 0 18px 48px rgba(0, 45, 10, 0.13);
+  }
+
+  [data-theme="dark"] {
+    --primary: #7CD97D;
+    --on-primary: #062109;
+    --primary-container: #1B5E20;
+    --on-primary-container: #B7F0B1;
+    --secondary-container: #2A3C26;
+    --on-secondary-container: #CAE8C2;
+    --tertiary: #FFE170;
+    --tertiary-fixed: #5A4700;
+    --bg: #111318;
+    --surface: #1A1C22;
+    --surface-low: #1E2028;
+    --surface-lowest: #16181E;
+    --surface-variant: #252830;
+    --on-surface: #E2E2E9;
+    --on-surface-variant: #9A9DB0;
+    --outline: #6B6E7B;
+    --outline-variant: #2E3038;
+    --error: #FFB4AB;
+    --error-container: #690005;
+    --est-bg: #272212;
+    --est-border: #8B6F00;
+    --est-text: #FFE170;
+    --map-land: #1B201C;
+    --map-park: #213023;
+    --map-water: #1A2B38;
+    --map-road: #2B3038;
+    --map-road-major: #443E29;
+    --map-road-stroke: #22262C;
+    --map-label: #9CA89A;
+    --page-bg: #0C0E12;
+    --page-card: #16181E;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--page-bg);
+    color: var(--on-surface);
+    min-height: 100vh;
+    transition: background .25s ease, color .25s ease;
+  }
+
+  body.bn-mode { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+
+  /* ── Top Showcase Controls ─────────────────────────────────────── */
+  .studio-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    background: var(--page-card);
+    border-bottom: 1px solid var(--outline-variant);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .studio-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-mark {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+  }
+
+  .pill-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .seg {
+    display: inline-flex;
+    background: var(--surface-variant);
+    padding: 3px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--on-surface-variant);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+
+  .seg button.active { background: var(--primary); color: var(--on-primary); }
+  .seg button.active-warn { background: #8B6F00; color: #fff; }
+
+  /* ── Layout ───────────────────────────────────────────────────── */
+  .workspace {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  .philosophy-banner {
+    max-width: 940px;
+    margin: 0 auto 20px;
+    background: var(--page-card);
+    border: 1px solid var(--outline-variant);
+    border-left: 5px solid var(--primary);
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--on-surface-variant);
+  }
+
+  .philosophy-banner strong { color: var(--on-surface); }
+
+  .screen-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .screen-tab {
+    border: 1.5px solid var(--outline-variant);
+    background: var(--page-card);
+    color: var(--on-surface-variant);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .screen-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .phones-stage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 26px;
+  }
+
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .phone-wrap.hidden { display: none; }
+
+  .phone-caption {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .phone-caption .num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  .phone-caption .opt {
+    font-size: 9.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-variant);
+    color: var(--on-surface-variant);
+    text-transform: none;
+  }
+
+  /* ── Phone Frame ──────────────────────────────────────────────── */
+  .phone {
+    width: 364px;
+    height: 752px;
+    background: var(--bg);
+    border-radius: 40px;
+    border: 9px solid #1E211D;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .status-bar {
+    height: 28px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--on-surface);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .net-badge {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .net-online { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .net-offline { background: var(--est-bg); color: var(--est-text); border: 1px solid var(--est-border); }
+
+  .app-bar {
+    height: 50px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .app-bar-left { display: flex; align-items: center; gap: 10px; }
+  .app-bar-title { font-size: 16.5px; font-weight: 800; color: var(--on-surface); }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-low);
+    color: var(--on-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 16px 20px;
+    scrollbar-width: thin;
+  }
+
+  /* ── Bottom Navigation ────────────────────────────────────────── */
+  .bottom-nav {
+    height: 68px;
+    background: var(--surface);
+    border-top: 0.5px solid var(--outline-variant);
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--outline);
+    padding: 6px 12px;
+    border-radius: 14px;
+  }
+
+  .nav-item.active { color: var(--primary); background: var(--secondary-container); }
+  .nav-item svg { width: 20px; height: 20px; }
+
+  /* ── Reusable Core Components ─────────────────────────────────── */
+  .home-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .home-title {
+    font-family: 'Work Sans', 'Hind Siliguri', sans-serif;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+  }
+
+  .region-pill {
+    display: inline-flex;
+    background: var(--surface-variant);
+    padding: 3px;
+    border-radius: 999px;
+  }
+
+  .region-pill span {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--on-surface-variant);
+  }
+
+  .region-pill span.active { background: var(--primary); color: var(--on-primary); }
+
+  .home-sub {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+  }
+
+  .search-card {
+    margin-top: 14px;
+    background: var(--surface-low);
+    border-radius: 28px;
+    padding: 12px;
+    border: 1px solid var(--outline-variant);
+  }
+
+  .input-box {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--surface-lowest);
+    border: 1px solid var(--outline-variant);
+    border-radius: 18px;
+    padding: 10px 10px 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .dot-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .icon-from { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .icon-to { background: var(--error-container); color: var(--error); }
+
+  .input-meta { flex: 1; min-width: 0; }
+  .input-lbl { font-size: 9px; font-weight: 800; letter-spacing: 1px; color: var(--primary); }
+  .input-val { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .input-sub { font-size: 10.5px; color: var(--outline); }
+
+  .tiny-helper-btn {
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-low);
+    color: var(--primary);
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .primary-btn {
+    width: 100%;
+    border: none;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 13px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .helper-link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding: 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+  }
+
+  .helper-link-row button {
+    border: none;
+    background: none;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .disclaimer-box {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--surface-low);
+    border: 1px solid var(--outline-variant);
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--on-surface-variant);
+  }
+
+  .disclaimer-box .h {
+    font-weight: 800;
+    color: var(--on-surface);
+    margin-bottom: 4px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .badge-official { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .badge-estimated { background: var(--est-bg); color: var(--est-text); border: 1px solid var(--est-border); }
+  .badge-route { background: var(--primary-container); color: var(--on-primary-container); border-radius: 8px; }
+
+  /* ── Fare Verdict Card (THE STAR) ─────────────────────────────── */
+  .collapsed-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: 20px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .case-toggle {
+    display: flex;
+    background: var(--surface-variant);
+    padding: 3px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+
+  .case-toggle button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--on-surface-variant);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 7px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .case-toggle button.active {
+    background: var(--surface-lowest);
+    color: var(--on-surface);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .verdict-card {
+    background: var(--surface-lowest);
+    border-radius: 24px;
+    padding: 16px;
+    border: 1.5px solid var(--outline-variant);
+    margin-bottom: 12px;
+  }
+
+  .verdict-card.official { border-color: rgba(46, 125, 50, 0.45); }
+  .verdict-card.estimated {
+    border-color: var(--est-border);
+    background: linear-gradient(180deg, var(--est-bg) 0%, var(--surface-lowest) 36%);
+  }
+
+  .verdict-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin: 10px 0 12px;
+  }
+
+  .verdict-amount {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 44px;
+    line-height: 0.95;
+    color: var(--primary);
+  }
+
+  .verdict-amount.est { color: var(--est-text); }
+
+  .verdict-trip {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--on-surface);
+    margin-bottom: 10px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 0;
+    border-top: 1px solid var(--outline-variant);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .stat-v { font-size: 13px; font-weight: 800; color: var(--on-surface); }
+  .stat-l { font-size: 9.5px; color: var(--on-surface-variant); margin-top: 1px; }
+
+  .math-strip {
+    margin-top: 10px;
+    background: var(--surface-low);
+    border-radius: 11px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .ref-block {
+    margin-top: 12px;
+    background: var(--surface-low);
+    border-radius: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--outline-variant);
+  }
+
+  .ref-head {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+
+  .ref-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-top: 1px solid var(--outline-variant);
+    font-size: 11.5px;
+    gap: 6px;
+  }
+
+  .ref-item:first-of-type { border-top: none; padding-top: 2px; }
+  .ref-item .name { font-weight: 700; color: var(--on-surface); }
+  .ref-item .meta { font-size: 10px; color: var(--on-surface-variant); }
+  .ref-item .amt { font-weight: 900; font-size: 14px; color: var(--primary); }
+
+  .card-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn-outline, .btn-tonal {
+    flex: 1;
+    border-radius: 13px;
+    padding: 9px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .btn-outline { background: transparent; border: 1.5px solid var(--outline-variant); color: var(--on-surface); }
+  .btn-tonal { background: var(--secondary-container); border: 1.5px solid transparent; color: var(--on-secondary-container); }
+
+  .subtle-map-link {
+    width: 100%;
+    margin-top: 8px;
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 6px;
+  }
+
+  /* ── Fare Details Compact Map Preview Card ────────────────────── */
+  .compact-map-card {
+    margin-top: 14px;
+    border-radius: 22px;
+    border: 1px solid var(--outline-variant);
+    overflow: hidden;
+    background: var(--surface-lowest);
+  }
+
+  .compact-map-wrap {
+    height: 136px;
+    position: relative;
+    background: var(--map-land);
+  }
+
+  .compact-map-wrap svg { width: 100%; height: 100%; display: block; }
+
+  .map-expand-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-lowest);
+    color: var(--on-surface);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  }
+
+  .compact-map-foot {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+    border-top: 1px solid var(--outline-variant);
+  }
+
+  .compact-map-foot button {
+    border: none;
+    background: none;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* ── Existing-style RouteTimeline ─────────────────────────────── */
+  .timeline {
+    margin-top: 10px;
+    background: var(--surface-lowest);
+    border: 1px solid var(--outline-variant);
+    border-radius: 20px;
+    padding: 8px 12px;
+  }
+
+  .tl-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 2px;
+    font-size: 12px;
+  }
+
+  .tl-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    background: var(--surface-lowest);
+    flex-shrink: 0;
+  }
+
+  .tl-dot.start { background: #2E7D32; border-color: #2E7D32; }
+  .tl-dot.end { background: #BA1A1A; border-color: #BA1A1A; }
+  .tl-dot.approx { border-color: #D49B00; background: var(--est-bg); }
+  .tl-name { flex: 1; font-weight: 700; color: var(--on-surface); }
+  .tl-km { font-size: 10.5px; font-weight: 700; color: var(--outline); }
+
+  /* ── Offline Fallback Overlay ─────────────────────────────────── */
+  .offline-map-note {
+    position: absolute;
+    inset: 0;
+    background: var(--surface-low);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--est-text);
+    border: 1px dashed var(--est-border);
+    z-index: 4;
+  }
+
+  [data-net="offline"] .offline-map-note { display: flex; }
+  [data-net="offline"] .only-online { display: none !important; }
+  [data-net="online"] .only-offline { display: none !important; }
+
+  /* ── Optional Full Map & Stop Tracker (Screen 4) ──────────────── */
+  .full-map-area {
+    height: 365px;
+    position: relative;
+    background: var(--map-land);
+    flex-shrink: 0;
+  }
+
+  .full-map-area svg { width: 100%; height: 100%; display: block; }
+
+  .map-fab-col {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 6;
+  }
+
+  .map-fab {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-lowest);
+    color: var(--on-surface);
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+
+  .map-legend {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: var(--surface-lowest);
+    border: 1px solid var(--outline-variant);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 6;
+  }
+
+  .sheet {
+    flex: 1;
+    background: var(--surface-lowest);
+    border-radius: 24px 24px 0 0;
+    margin-top: -16px;
+    position: relative;
+    z-index: 8;
+    padding: 8px 16px 16px;
+    overflow-y: auto;
+    border-top: 1px solid var(--outline-variant);
+  }
+
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--outline-variant);
+    margin: 0 auto 10px;
+  }
+
+  .dropoff-alert {
+    display: none;
+    background: linear-gradient(90deg, #FFE170 0%, #FFD600 100%);
+    color: #221B00;
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .dropoff-alert.show { display: flex; }
+
+  .trip-strip {
+    background: var(--surface-low);
+    border: 1px solid var(--outline-variant);
+    border-radius: 16px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+
+  .trip-strip-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+  }
+
+  .trip-strip-main {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--on-surface);
+    margin: 3px 0 6px;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--surface-variant);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 99px;
+    transition: width .3s ease;
+  }
+
+  .sim-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+    margin-bottom: 10px;
+  }
+
+  .sim-row input { flex: 1; accent-color: var(--primary); }
+
+  .steps-link {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--outline-variant);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .steps-drawer {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--surface-low);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .steps-drawer.open { display: block; }
+
+  .puck-pulse {
+    animation: puckRing 1.8s ease-out infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  @keyframes puckRing {
+    0% { transform: scale(0.75); opacity: 0.7; }
+    100% { transform: scale(2.0); opacity: 0; }
+  }
+
+  /* ── Picker pin ───────────────────────────────────────────────── */
+  .center-pin {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+    text-align: center;
+    z-index: 5;
+  }
+
+  .pin-head {
+    width: 22px;
+    height: 22px;
+    border-radius: 50% 50% 50% 0;
+    background: #BA1A1A;
+    border: 3px solid #fff;
+    transform: rotate(-45deg);
+    margin: 0 auto;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+  }
+
+  /* ── Bottom Notes ─────────────────────────────────────────────── */
+  .notes-grid {
+    max-width: 1140px;
+    margin: 36px auto 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .note-card {
+    background: var(--page-card);
+    border: 1px solid var(--outline-variant);
+    border-radius: 18px;
+    padding: 16px 18px;
+  }
+
+  .note-card h3 { font-size: 13.5px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+  .note-card ul { padding-left: 18px; font-size: 12px; line-height: 1.55; color: var(--on-surface-variant); }
+  .note-card li { margin-bottom: 5px; }
+</style>
+</head>
+<body data-theme="light" data-lang="en" data-net="online">
+
+<header class="studio-bar">
+  <div class="studio-title">
+    <span class="brand-mark">Jatayat</span>
+    <span class="pill-tag">v2 Mockup — Fare First, Map Second</span>
+  </div>
+
+  <div class="controls">
+    <div class="seg">
+      <button id="btnLight" class="active" onclick="setTheme('light')">Light</button>
+      <button id="btnDark" onclick="setTheme('dark')">Dark</button>
+    </div>
+    <div class="seg">
+      <button id="btnEn" class="active" onclick="setLang('en')">EN</button>
+      <button id="btnBn" onclick="setLang('bn')">বাংলা</button>
+    </div>
+    <div class="seg">
+      <button id="btnOnline" class="active" onclick="setNet('online')">Online</button>
+      <button id="btnOffline" onclick="setNet('offline')">Offline</button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace">
+  <div class="philosophy-banner">
+    <strong>Core Principle:</strong> Jatayat stays a <strong>fast, trusted BRTA fare verifier</strong> — not a Google Maps clone. The main flow is <strong>Search → Fair Fare Verdict + Official Proof</strong>. The map only appears as a <strong>compact supporting card</strong> (or when the user taps <em>Expand Map / Track Stops / Pick on Map</em>).
+  </div>
+
+  <div class="screen-tabs">
+    <button class="screen-tab active" onclick="filterScreens('all', this)">All Screens</button>
+    <button class="screen-tab" onclick="filterScreens('s1', this)">1. Home (Fare Search)</button>
+    <button class="screen-tab" onclick="filterScreens('s2', this)">2. Fare Results (Simple)</button>
+    <button class="screen-tab" onclick="filterScreens('s3', this)">3. Details + Proof & Mini Map</button>
+    <button class="screen-tab" onclick="filterScreens('s4', this)">4. Full Map & Live Stop Alert</button>
+    <button class="screen-tab" onclick="filterScreens('s5', this)">5. Pick Stop on Map</button>
+  </div>
+
+  <div class="phones-stage">
+
+    <!-- ══ SCREEN 1: HOME (CLEAN, FARE-FIRST) ═════════════════════ -->
+    <div class="phone-wrap" data-screen="s1">
+      <div class="phone-caption"><span class="num">1</span> <span>Home — Search Fares</span></div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>12:57</span>
+          <span><span class="net-badge net-online only-online">ONLINE</span><span class="net-badge net-offline only-offline">OFFLINE</span></span>
+        </div>
+        <div class="app-bar">
+          <div class="brand-mark" style="font-size:21px;" data-i18n="appName">Jatayat</div>
+          <button class="icon-btn">⚙</button>
+        </div>
+        <div class="screen-body">
+          <div class="home-top-row">
+            <div class="home-title" data-i18n="homeTitle">Where to?</div>
+            <div class="region-pill">
+              <span class="active" data-i18n="dhaka">Dhaka</span>
+              <span data-i18n="ctg">CTG</span>
+            </div>
+          </div>
+          <div class="home-sub" data-i18n="homeSub">Find official bus fares & route details</div>
+
+          <div class="search-card">
+            <div class="input-box">
+              <span class="dot-icon icon-from">◎</span>
+              <div class="input-meta">
+                <div class="input-lbl" data-i18n="from">FROM</div>
+                <div class="input-val" data-i18n="stopFarmgate">Farmgate</div>
+                <div class="input-sub" data-i18n="fromSub">Searches EN, বাংলা & aliases</div>
+              </div>
+              <button class="tiny-helper-btn" title="Nearest stop (GPS)" onclick="alert('Detected nearest stop: Farmgate (180m)')">⌖</button>
+              <button class="tiny-helper-btn" title="Pick on map" onclick="filterScreens('s5', document.querySelectorAll('.screen-tab')[5])">🗺</button>
+            </div>
+
+            <div class="input-box">
+              <span class="dot-icon icon-to">📍</span>
+              <div class="input-meta">
+                <div class="input-lbl" data-i18n="to">TO</div>
+                <div class="input-val" data-i18n="stopHouseBuilding">Uttara House Building</div>
+                <div class="input-sub" data-i18n="toSub">Any stop, landmark or map pin</div>
+              </div>
+              <button class="tiny-helper-btn" title="Pick on map" onclick="filterScreens('s5', document.querySelectorAll('.screen-tab')[5])">🗺</button>
+            </div>
+
+            <button class="primary-btn" onclick="filterScreens('s2', document.querySelectorAll('.screen-tab')[2])">
+              <span>🔍</span><span data-i18n="seeFare">See Fare</span>
+            </button>
+          </div>
+
+          <div class="helper-link-row">
+            <span data-i18n="nearHint">Nearest stop: Farmgate (180m)</span>
+            <button onclick="filterScreens('s5', document.querySelectorAll('.screen-tab')[5])" data-i18n="pickOnMap">Pick on map</button>
+          </div>
+
+          <div class="disclaimer-box">
+            <div class="h">⚖ <span data-i18n="discH">Official Gazette First</span></div>
+            <span data-i18n="discB">Jatayat always shows the exact BRTA gazette fare when available. If a stop is missing from the chart, you'll see a rate-based estimate alongside nearby official gazette fares for reference.</span>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg><span data-i18n="navHome">Home</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10z"/></svg><span data-i18n="navRoutes">Routes</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg><span data-i18n="navCharts">Charts</span></div>
+          <div class="nav-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7a2 2 0 00-2 2v16l7-3 7 3V5a2 2 0 00-2-2z"/></svg><span data-i18n="navBookmarks">Bookmarks</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SCREEN 2: FARE VERDICT (THE STAR OF JATAYAT) ═══════════ -->
+    <div class="phone-wrap" data-screen="s2">
+      <div class="phone-caption"><span class="num">2</span> <span>Fare Verdict (Core Experience)</span></div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>12:57</span>
+          <span><span class="net-badge net-online only-online">ONLINE</span><span class="net-badge net-offline only-offline">OFFLINE</span></span>
+        </div>
+        <div class="app-bar">
+          <div class="app-bar-left">
+            <button class="icon-btn" onclick="filterScreens('s1', document.querySelectorAll('.screen-tab')[1])">←</button>
+            <span class="app-bar-title" data-i18n="fareResultTitle">Fare Result</span>
+          </div>
+          <span class="badge badge-official">৳2.42/km</span>
+        </div>
+        <div class="screen-body">
+          <div class="collapsed-summary">
+            <span>🚌</span>
+            <span style="flex:1;" id="s2Summary">Farmgate ➤ House Building</span>
+            <button class="icon-btn" style="width:26px;height:26px;font-size:12px;" onclick="filterScreens('s1', document.querySelectorAll('.screen-tab')[1])">✎</button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;">
+            <span style="font-size:13px;font-weight:800;" data-i18n="allRoutesLbl">Matching Fares</span>
+            <span style="font-size:11.5px;font-weight:800;color:var(--primary);">2 results</span>
+          </div>
+
+          <!-- CARD 1: CLEAN, SIMPLE ESTIMATED CARD (matches FareCard rhythm) -->
+          <div class="verdict-card estimated" style="cursor:pointer;" onclick="filterScreens('s3', document.querySelectorAll('.screen-tab')[3])">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-estimated">⚠ <span data-i18n="estShort">Estimated</span></span>
+              <span class="badge-route">A112</span>
+            </div>
+
+            <div class="verdict-trip" style="margin:10px 0 8px;" data-i18n="estTrip">Farmgate ➔ House Building</div>
+
+            <div class="stats-grid" style="align-items:end;">
+              <div>
+                <div class="stat-v only-online">13.8 km</div>
+                <div class="stat-v only-offline">~14.2 km</div>
+                <div class="stat-l" data-i18n="distLbl">Distance</div>
+              </div>
+              <div style="text-align:center;">
+                <div class="stat-v">৳33.40</div>
+                <div class="stat-l" data-i18n="calcLbl">Calculated</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="verdict-amount est only-online" style="font-size:28px;">~৳34</div>
+                <div class="verdict-amount est only-offline" style="font-size:24px;">৳32–37</div>
+                <div class="stat-l" style="color:var(--est-text);font-weight:800;" data-i18n="estShort">Estimated</div>
+              </div>
+            </div>
+
+            <div style="margin-top:9px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:var(--on-surface-variant);">
+              <span data-i18n="missingHint">Not in gazette</span>
+              <span style="color:var(--primary);" data-i18n="tapDetails">Proof & map →</span>
+            </div>
+          </div>
+
+          <!-- CARD 2: CLEAN, SIMPLE OFFICIAL CARD (matches existing FareCard) -->
+          <div class="verdict-card official" style="cursor:pointer;" onclick="filterScreens('s3', document.querySelectorAll('.screen-tab')[3])">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="badge badge-official">✓ <span data-i18n="offShort">Official</span></span>
+              <span class="badge-route">A112</span>
+            </div>
+
+            <div class="verdict-trip" style="margin:10px 0 8px;" data-i18n="offTrip">Farmgate ➔ Azampur</div>
+
+            <div class="stats-grid" style="align-items:end;">
+              <div>
+                <div class="stat-v">12.9 km</div>
+                <div class="stat-l" data-i18n="distLbl">Distance</div>
+              </div>
+              <div style="text-align:center;">
+                <div class="stat-v">৳31.22</div>
+                <div class="stat-l" data-i18n="calcLbl">Calculated</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="verdict-amount" style="font-size:28px;">৳31</div>
+                <div class="stat-l" style="color:var(--primary);font-weight:800;" data-i18n="offShort">Official</div>
+              </div>
+            </div>
+
+            <div style="margin-top:9px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:var(--on-surface-variant);">
+              <span>Motijheel — Abdullahpur</span>
+              <span style="color:var(--primary);" data-i18n="tapDetails">Proof & map →</span>
+            </div>
+          </div>
+
+          <div class="disclaimer-box" style="margin-top:10px;">
+            <span data-i18n="resultNote">Tap any card for official gazette proof, formula breakdown, stops & map.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SCREEN 3: FARE DETAILS (PROOF + MINI MAP CARD) ═════════ -->
+    <div class="phone-wrap" data-screen="s3">
+      <div class="phone-caption"><span class="num">3</span> <span>Fare Details + Mini Map Card</span></div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>12:57</span>
+          <span><span class="net-badge net-online only-online">ONLINE</span><span class="net-badge net-offline only-offline">OFFLINE</span></span>
+        </div>
+        <div class="app-bar">
+          <div class="app-bar-left">
+            <button class="icon-btn" onclick="filterScreens('s2', document.querySelectorAll('.screen-tab')[2])">←</button>
+            <span class="app-bar-title" data-i18n="fareDetailsTitle">Fare Details</span>
+          </div>
+          <button class="icon-btn">🔖</button>
+        </div>
+
+        <div class="screen-body">
+          <div style="font-size:11.5px;font-weight:800;color:var(--primary);">Rate: ৳2.42 / km • Route total: 24.5 km</div>
+          <div style="font-size:16.5px;font-weight:800;margin:4px 0 12px;" data-i18n="routeTitle">A112: Motijheel — Abdullahpur</div>
+
+          <!-- Existing-style Fare Summary Card -->
+          <div class="verdict-card estimated" style="padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge badge-estimated">⚠ Estimated</span>
+              <span style="font-size:12px;font-weight:800;color:var(--on-surface-variant);">13.8 km</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;">
+              <span style="font-size:12.5px;font-weight:700;">Farmgate ➔ House Building</span>
+              <span style="font-family:'Work Sans',sans-serif;font-weight:900;font-style:italic;font-size:26px;color:var(--est-text);">~৳34</span>
+            </div>
+            <div class="math-strip" style="margin-top:8px;">
+              <span>13.8 km × ৳2.42 = ৳33.40</span>
+              <strong style="color:var(--on-surface);">Min ৳10</strong>
+            </div>
+
+            <!-- Nearby Official Gazette Proof now lives cleanly in Details -->
+            <div class="ref-block" style="margin-top:10px;">
+              <div class="ref-head">✓ <span data-i18n="nearbyRefs">Nearby Official Gazette Proof</span></div>
+              <div class="ref-item">
+                <div>
+                  <div class="name" data-i18n="ref1">Farmgate ➔ Uttara (Azampur)</div>
+                  <div class="meta">A112 • 12.9 km • Page 4</div>
+                </div>
+                <div class="amt">৳31</div>
+              </div>
+              <div class="ref-item">
+                <div>
+                  <div class="name" data-i18n="ref2">Shahbagh ➔ Abdullahpur</div>
+                  <div class="meta">A130 • 16.4 km • Page 9</div>
+                </div>
+                <div class="amt">৳40</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Proof Actions FIRST (before map!) -->
+          <div class="card-btns" style="margin-top:0;">
+            <button class="btn-tonal">📄 View Proof PDF</button>
+            <button class="btn-outline">↗ BRTA Link</button>
+          </div>
+
+          <!-- COMPACT Supporting Map Card (NOT half the screen) -->
+          <div class="compact-map-card">
+            <div class="compact-map-wrap">
+              <svg viewBox="0 0 332 136" xmlns="http://www.w3.org/2000/svg">
+                <rect width="332" height="136" fill="var(--map-land)"/>
+                <path d="M220,18 Q285,12 315,58 Q265,78 215,52 Z" fill="var(--map-water)"/>
+                <g stroke="var(--map-road)" stroke-width="4" fill="none">
+                  <path d="M0,45 L332,38"/><path d="M0,98 L332,90"/>
+                  <path d="M90,0 L78,136"/><path d="M240,0 L228,136"/>
+                </g>
+                <!-- Horizontal-ish stylized route preview -->
+                <path d="M36,96 C95,88 152,66 218,52 C258,44 282,38 298,32" stroke="#00450D" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                <circle cx="36" cy="96" r="6" fill="#2E7D32" stroke="#fff" stroke-width="2"/>
+                <circle cx="102" cy="81" r="4" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/>
+                <circle cx="164" cy="64" r="4.5" fill="#D49B00" stroke="#fff" stroke-width="1.5"/>
+                <circle cx="226" cy="50" r="4" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/>
+                <circle cx="298" cy="32" r="6" fill="#BA1A1A" stroke="#fff" stroke-width="2"/>
+                <text x="36" y="114" font-size="9" font-weight="800" fill="var(--on-surface)" text-anchor="middle">Farmgate</text>
+                <text x="164" y="80" font-size="8.5" font-weight="700" fill="var(--on-surface-variant)" text-anchor="middle">Mohakhali</text>
+                <text x="292" y="21" font-size="9" font-weight="800" fill="#BA1A1A" text-anchor="end">House Bldg</text>
+              </svg>
+              <button class="map-expand-btn" onclick="filterScreens('s4', document.querySelectorAll('.screen-tab')[4])">⤢ Expand Map</button>
+              <div class="offline-map-note">Offline — Map tiles hidden. Cached stops & distances remain below.</div>
+            </div>
+            <div class="compact-map-foot">
+              <span>6 stops along A112 • 1 approx pin</span>
+              <button onclick="filterScreens('s4', document.querySelectorAll('.screen-tab')[4])">Track stops →</button>
+            </div>
+          </div>
+
+          <!-- Existing RouteTimeline widget reused -->
+          <div style="font-size:13px;font-weight:800;margin-top:16px;" data-i18n="stopsHdr">Route Stops</div>
+          <div class="timeline">
+            <div class="tl-item"><span class="tl-dot start"></span><span class="tl-name">Farmgate</span><span class="tl-km">0.0 km</span></div>
+            <div class="tl-item"><span class="tl-dot"></span><span class="tl-name">Bijoy Sarani</span><span class="tl-km">1.9 km</span></div>
+            <div class="tl-item"><span class="tl-dot approx"></span><span class="tl-name">Mohakhali <span style="color:#D49B00;font-size:10px;">(approx)</span></span><span class="tl-km">4.6 km</span></div>
+            <div class="tl-item"><span class="tl-dot"></span><span class="tl-name">Banani</span><span class="tl-km">6.8 km</span></div>
+            <div class="tl-item"><span class="tl-dot"></span><span class="tl-name">Airport</span><span class="tl-km">11.2 km</span></div>
+            <div class="tl-item"><span class="tl-dot end"></span><span class="tl-name">Uttara House Building</span><span class="tl-km">13.8 km</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SCREEN 4: OPTIONAL FULL MAP & DROP-OFF TRACKER ═════════ -->
+    <div class="phone-wrap" data-screen="s4">
+      <div class="phone-caption"><span class="num">4</span> <span>Route Map & Stop Alert</span> <span class="opt">On-demand</span></div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>12:58</span>
+          <span><span class="net-badge net-online only-online">ONLINE</span><span class="net-badge net-offline only-offline">OFFLINE</span></span>
+        </div>
+        <div class="app-bar">
+          <div class="app-bar-left">
+            <button class="icon-btn" onclick="filterScreens('s3', document.querySelectorAll('.screen-tab')[3])">←</button>
+            <div>
+              <div class="app-bar-title" style="font-size:15px;">A112 • Route Map</div>
+              <div style="font-size:10px;color:var(--on-surface-variant);font-weight:700;">Farmgate → House Building (~৳34)</div>
+            </div>
+          </div>
+          <button class="icon-btn" title="Flip direction" onclick="flipLiveDir()">⇄</button>
+        </div>
+
+        <div class="full-map-area">
+          <svg viewBox="0 0 364 365" xmlns="http://www.w3.org/2000/svg">
+            <rect width="364" height="365" fill="var(--map-land)"/>
+            <path d="M265,30 Q335,28 348,100 Q296,120 258,92 Z" fill="var(--map-water)"/>
+            <path d="M20,140 Q82,120 102,190 Q58,225 18,195 Z" fill="var(--map-park)"/>
+            <g stroke="var(--map-road)" stroke-width="5" fill="none">
+              <path d="M0,78 L364,70"/><path d="M0,175 L364,170"/><path d="M0,268 L364,274"/>
+              <path d="M88,0 L70,365"/><path d="M276,0 L260,365"/>
+            </g>
+            <!-- Route line -->
+            <path d="M168,318 C176,262 186,208 198,158 C210,112 222,72 234,38"
+                  stroke="#00450D" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="168" cy="318" r="7" fill="#2E7D32" stroke="#fff" stroke-width="2"/>
+            <circle cx="180" cy="252" r="5.5" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="192" cy="192" r="6" fill="#D49B00" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="206" cy="134" r="5.5" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="220" cy="82" r="5.5" fill="#2E7D32" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="234" cy="38" r="7.5" fill="#BA1A1A" stroke="#fff" stroke-width="2"/>
+
+            <text x="180" y="321" font-size="9.5" font-weight="800" fill="var(--on-surface)">Farmgate</text>
+            <text x="192" y="255" font-size="9" font-weight="700" fill="var(--on-surface)">Bijoy Sarani</text>
+            <text x="204" y="195" font-size="9" font-weight="700" fill="var(--on-surface)">Mohakhali</text>
+            <text x="150" y="137" font-size="9" font-weight="700" fill="var(--on-surface)">Banani</text>
+            <text x="232" y="85" font-size="9" font-weight="700" fill="var(--on-surface)">Airport</text>
+            <text x="142" y="41" font-size="9.5" font-weight="800" fill="#BA1A1A">House Bldg</text>
+
+            <g id="livePuck" transform="translate(180,252)">
+              <circle class="puck-pulse" r="14" fill="#1E88E5"/>
+              <circle r="8" fill="#1E88E5" stroke="#fff" stroke-width="2.5"/>
+            </g>
+          </svg>
+
+          <div class="map-legend">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#2E7D32;display:inline-block;"></i> Verified</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#D49B00;display:inline-block;"></i> Approx</span>
+          </div>
+          <div class="map-fab-col">
+            <button class="map-fab" title="Center on me">⌖</button>
+            <button class="map-fab" title="Fit route">⤢</button>
+          </div>
+          <div class="offline-map-note">Offline — Map tiles hidden. GPS stop countdown below still works!</div>
+        </div>
+
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+
+          <div class="dropoff-alert" id="dropoffAlert">
+            <span>🔔</span>
+            <span>Get ready! Next stop is House Building</span>
+          </div>
+
+          <div class="trip-strip">
+            <div class="trip-strip-top">
+              <span>Next stop</span>
+              <span id="stopsLeftTxt">4 stops left</span>
+            </div>
+            <div class="trip-strip-main" id="nextStopName">Mohakhali</div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:24%;"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--on-surface-variant);">
+              <span id="distLeftTxt">11.9 km left</span>
+              <span id="etaTxt">~27 min</span>
+            </div>
+          </div>
+
+          <div class="sim-row">
+            <span>Simulate:</span>
+            <input type="range" id="tripSlider" min="0" max="5" step="1" value="1" oninput="updateLiveTrip(Number(this.value))" />
+            <button class="tiny-helper-btn" id="playBtn" onclick="toggleAutoPlay()">▶</button>
+          </div>
+
+          <button class="steps-link" onclick="toggleSteps()">
+            <span>🧭 Optional road directions</span>
+            <span id="stepsChev">▸</span>
+          </button>
+          <div class="steps-drawer" id="stepsDrawer">
+            <div class="only-online">
+              • Continue north on Airport Rd (2.4 km)<br/>
+              • Stay on surface lane at Banani (800 m)<br/>
+              • Arrive near Uttara House Building
+            </div>
+            <div class="only-offline" style="color:var(--est-text);font-weight:700;">
+              Paused offline — stop countdown & drop-off alert stay active.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SCREEN 5: QUICK MAP PICKER (OPTIONAL HELPER) ═══════════ -->
+    <div class="phone-wrap" data-screen="s5">
+      <div class="phone-caption"><span class="num">5</span> <span>Pick Stop on Map</span> <span class="opt">Modal helper</span></div>
+      <div class="phone">
+        <div class="status-bar">
+          <span>12:57</span>
+          <span><span class="net-badge net-online only-online">ONLINE</span><span class="net-badge net-offline only-offline">OFFLINE</span></span>
+        </div>
+        <div class="app-bar">
+          <div class="app-bar-left">
+            <button class="icon-btn" onclick="filterScreens('s1', document.querySelectorAll('.screen-tab')[1])">✕</button>
+            <span class="app-bar-title" style="font-size:15.5px;">Pick Starting Point</span>
+          </div>
+        </div>
+        <div class="full-map-area" style="height:495px;">
+          <svg viewBox="0 0 364 495" xmlns="http://www.w3.org/2000/svg">
+            <rect width="364" height="495" fill="var(--map-land)"/>
+            <path d="M225,50 Q310,42 338,130 Q296,175 240,145 Z" fill="var(--map-water)"/>
+            <path d="M30,220 Q105,190 132,270 Q88,320 35,285 Z" fill="var(--map-park)"/>
+            <g stroke="var(--map-road)" stroke-width="5" fill="none">
+              <path d="M0,100 L364,132"/><path d="M0,210 L364,190"/><path d="M0,310 L364,295"/>
+              <path d="M88,0 L112,495"/><path d="M262,0 L238,495"/>
+            </g>
+            <path d="M162,495 C172,390 182,300 188,230 C194,155 205,78 218,0"
+                  stroke="var(--map-road-stroke)" stroke-width="18" fill="none"/>
+            <path d="M162,495 C172,390 182,300 188,230 C194,155 205,78 218,0"
+                  stroke="var(--map-road-major)" stroke-width="12" fill="none"/>
+            <circle cx="186" cy="264" r="9" fill="#2E7D32" stroke="#fff" stroke-width="2.5"/>
+            <text x="199" y="268" font-size="10.5" font-weight="800" fill="var(--on-surface)">Farmgate (180m)</text>
+            <circle cx="195" cy="158" r="7" fill="#2E7D32" stroke="#fff" stroke-width="2"/>
+            <text x="206" y="162" font-size="9.5" font-weight="700" fill="var(--on-surface-variant)">Bijoy Sarani</text>
+            <line x1="182" y1="238" x2="186" y2="264" stroke="#2E7D32" stroke-width="2" stroke-dasharray="4 3"/>
+          </svg>
+          <div class="center-pin"><div class="pin-head"></div></div>
+          <div class="offline-map-note">Offline — Use the searchable stop list instead.</div>
+        </div>
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--secondary-container);color:var(--on-secondary-container);padding:10px 12px;border-radius:14px;margin-bottom:10px;">
+            <div>
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Nearest official stop</div>
+              <div style="font-size:14px;font-weight:800;">Farmgate • 180m</div>
+            </div>
+            <span class="badge" style="background:#fff;color:#00450D;">✓ Official</span>
+          </div>
+          <div class="card-btns" style="margin-top:0;">
+            <button class="btn-outline" onclick="filterScreens('s2', document.querySelectorAll('.screen-tab')[2])">Use exact pin</button>
+            <button class="primary-btn" style="flex:1.4;margin:0;padding:10px;" onclick="filterScreens('s2', document.querySelectorAll('.screen-tab')[2])">Use Farmgate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <section class="notes-grid">
+    <div class="note-card">
+      <h3>What Changed From v2 → v3</h3>
+      <ul>
+        <li><strong>Screen 2 (Results) simplified:</strong> Removed the heavy nested gazette-proof box, formula bar, and extra buttons. Each card matches your clean existing <code>FareCard</code> rhythm — just <strong>Badge + Route + Distance / Calculated / Fare</strong>.</li>
+        <li><strong>Gazette proof moved into Screen 3 (Details):</strong> Formula breakdown and <em>Nearby Official Gazette Proof</em> live cleanly right inside Details, above the PDF/BRTA buttons and compact 136px map card.</li>
+        <li><strong>Screen 3 mini map kept as-is:</strong> Already has the <strong>⤢ Expand Map</strong> button opening the dedicated full-screen <strong>Screen 4 (Map View & Stop Alert)</strong>.</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3>Reusing Your Real Flutter Widgets & Theme</h3>
+      <ul>
+        <li>During implementation, we'll reuse <code>CustomAppBar</code>, <code>AppSwitchButton</code>, <code>AppSearchableDropdown</code>, <code>RouteTimeline</code>, <code>ReferenceActionButton</code>, and <code>AppColors</code>/<code>AppTextStyles</code> directly — so it feels 100% native to Jatayat.</li>
+        <li>Toggle <strong>Stop Missing (Hybrid)</strong> vs <strong>Exact Gazette Match</strong> on Screen 2 to see both states.</li>
+        <li>Once you approve this direction, we'll inspect the live Supabase schema vs local DB and kick off Phase 1 (DB v4 migration + coordinate pipeline).</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+  const stops = [
+    { name: 'Farmgate', nameBn: 'ফার্মগেট', km: 0.0, x: 168, y: 318 },
+    { name: 'Bijoy Sarani', nameBn: 'বিজয় সরণি', km: 1.9, x: 180, y: 252 },
+    { name: 'Mohakhali', nameBn: 'মহাখালী', km: 4.6, x: 192, y: 192 },
+    { name: 'Banani', nameBn: 'বনানী', km: 6.8, x: 206, y: 134 },
+    { name: 'Airport', nameBn: 'বিমানবন্দর', km: 11.2, x: 220, y: 82 },
+    { name: 'House Building', nameBn: 'হাউজ বিল্ডিং', km: 13.8, x: 234, y: 38 },
+  ];
+
+  const i18n = {
+    en: {
+      appName: 'Jatayat', homeTitle: 'Where to?', dhaka: 'Dhaka', ctg: 'CTG',
+      homeSub: 'Find official bus fares & route details', from: 'FROM', to: 'TO',
+      stopFarmgate: 'Farmgate', stopHouseBuilding: 'Uttara House Building',
+      fromSub: 'Searches EN, বাংলা & aliases', toSub: 'Any stop, landmark or map pin',
+      seeFare: 'See Fare', nearHint: 'Nearest stop: Farmgate (180m)', pickOnMap: 'Pick on map',
+      discH: 'Official Gazette First',
+      discB: "Jatayat always shows the exact BRTA gazette fare when available. If a stop is missing from the chart, you'll see a rate-based estimate alongside nearby official gazette fares for reference.",
+      navHome: 'Home', navRoutes: 'Routes', navCharts: 'Charts', navBookmarks: 'Bookmarks',
+      fareResultTitle: 'Fare Result', estBadge: 'Estimated • Not in Gazette',
+      estPay: 'Estimated fair fare', estTrip: 'Farmgate ➔ House Building',
+      offBadge: 'Official BRTA Gazette', offPay: 'Maximum legal fare', offTrip: 'Farmgate ➔ Azampur',
+      distLbl: 'Distance', rateLbl: 'Rate / km', minLbl: 'Min Fare', calcLbl: 'Calculated',
+      nearbyRefs: 'Nearby Official Gazette Proof',
+      ref1: 'Farmgate ➔ Uttara (Azampur)', ref2: 'Shahbagh ➔ Abdullahpur',
+      detailsBtn: 'Details & Stops', proofBtn: 'Nearby PDF', viewProofPdf: 'View Proof PDF',
+      fareDetailsTitle: 'Fare Details', routeTitle: 'A112: Motijheel — Abdullahpur', stopsHdr: 'Route Stops',
+      allRoutesLbl: 'Matching Fares', estShort: 'Estimated', offShort: 'Official',
+      missingHint: 'Not in gazette', tapDetails: 'Proof & map →',
+      resultNote: 'Tap any card for official gazette proof, formula breakdown, stops & map.',
+    },
+    bn: {
+      appName: 'যাতায়াত', homeTitle: 'কোথায় যাবেন?', dhaka: 'ঢাকা', ctg: 'চট্টগ্রাম',
+      homeSub: 'সরকারি বাস ভাড়া ও রুটের বিস্তারিত জানুন', from: 'যাত্রা শুরু', to: 'গন্তব্য',
+      stopFarmgate: 'ফার্মগেট', stopHouseBuilding: 'উত্তরা হাউজ বিল্ডিং',
+      fromSub: 'বাংলা, ইংরেজি ও বিকল্প নামে খুঁজুন', toSub: 'যেকোনো স্টপ বা ম্যাপ পিন',
+      seeFare: 'ভাড়া দেখুন', nearHint: 'নিকটতম স্টপেজ: ফার্মগেট (১৮০ মি.)', pickOnMap: 'ম্যাপ থেকে বাছুন',
+      discH: 'সরকারি গেজেট অগ্রাধিকার',
+      discB: 'সরাসরি গেজেট ভাড়া থাকলে তা প্রথমে দেখাবে। স্টপেজটি চার্টে না থাকলে কাছাকাছি গেজেট রেফারেন্সসহ আনুমানিক ভাড়া দেখাবে।',
+      navHome: 'হোম', navRoutes: 'রুট', navCharts: 'চার্ট', navBookmarks: 'বুকমার্ক',
+      fareResultTitle: 'ভাড়ার ফলাফল', estBadge: 'আনুমানিক • গেজেটে নেই',
+      estPay: 'আনুমানিক ন্যায্য ভাড়া', estTrip: 'ফার্মগেট ➔ হাউজ বিল্ডিং',
+      offBadge: 'সরকারি বিআরটিএ গেজেট', offPay: 'সর্বোচ্চ সরকারি ভাড়া', offTrip: 'ফার্মগেট ➔ আজমপুর',
+      distLbl: 'দূরত্ব', rateLbl: 'রেট / কি.মি.', minLbl: 'সর্বনিম্ন', calcLbl: 'হিসাবকৃত',
+      nearbyRefs: 'কাছাকাছি সরকারি গেজেট প্রমাণ',
+      ref1: 'ফার্মগেট ➔ উত্তরা (আজমপুর)', ref2: 'শাহবাগ ➔ আব্দুল্লাহপুর',
+      detailsBtn: 'বিস্তারিত ও স্টপেজ', proofBtn: 'কাছের পিডিএফ', viewProofPdf: 'প্রমাণ পিডিএফ',
+      fareDetailsTitle: 'ভাড়ার বিবরণ', routeTitle: 'A112: মতিঝিল — আব্দুল্লাহপুর', stopsHdr: 'রুটের স্টপেজসমূহ',
+      allRoutesLbl: 'ভাড়ার তালিকা', estShort: 'আনুমানিক', offShort: 'সরকারি',
+      missingHint: 'গেজেটে নেই', tapDetails: 'প্রমাণ ও ম্যাপ →',
+      resultNote: 'গেজেট প্রমাণ, হিসাব, স্টপেজ ও ম্যাপ দেখতে কার্ডে ট্যাপ করুন।',
+    }
+  };
+
+  let curLang = 'en';
+  let autoTimer = null;
+
+  function setTheme(t) {
+    document.body.dataset.theme = t;
+    btnLight.classList.toggle('active', t === 'light');
+    btnDark.classList.toggle('active', t === 'dark');
+  }
+
+  function setLang(l) {
+    curLang = l;
+    document.body.classList.toggle('bn-mode', l === 'bn');
+    btnEn.classList.toggle('active', l === 'en');
+    btnBn.classList.toggle('active', l === 'bn');
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      if (i18n[l][el.dataset.i18n]) el.textContent = i18n[l][el.dataset.i18n];
+    });
+    updateLiveTrip(Number(tripSlider.value));
+  }
+
+  function setNet(m) {
+    document.body.dataset.net = m;
+    btnOnline.classList.toggle('active', m === 'online');
+    btnOffline.classList.toggle('active', false);
+    btnOffline.classList.toggle('active-warn', m === 'offline');
+  }
+
+  function filterScreens(target, btn) {
+    document.querySelectorAll('.screen-tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('.phone-wrap').forEach(w => {
+      w.classList.toggle('hidden', target !== 'all' && w.dataset.screen !== target);
+    });
+  }
+
+  function setFareCase(c) {
+    caseEstBtn.classList.toggle('active', c === 'est');
+    caseOffBtn.classList.toggle('active', c === 'off');
+    caseEstCard.style.display = c === 'est' ? 'block' : 'none';
+    caseOffCard.style.display = c === 'off' ? 'block' : 'none';
+    s2Summary.textContent = c === 'est'
+      ? (curLang === 'bn' ? 'ফার্মগেট ➤ হাউজ বিল্ডিং' : 'Farmgate ➤ House Building')
+      : (curLang === 'bn' ? 'ফার্মগেট ➤ আজমপুর' : 'Farmgate ➤ Azampur');
+  }
+
+  function updateLiveTrip(idx) {
+    const cur = stops[idx];
+    livePuck.setAttribute('transform', `translate(${cur.x},${cur.y})`);
+    const rem = Math.max(0, stops.length - 1 - idx);
+    const nxt = idx < stops.length - 1 ? stops[idx + 1] : cur;
+    const kmLeft = Math.max(0, 13.8 - cur.km);
+    nextStopName.textContent = idx === stops.length - 1
+      ? (curLang === 'bn' ? 'পৌঁছে গেছেন!' : 'Arrived!')
+      : (curLang === 'bn' ? nxt.nameBn : nxt.name);
+    stopsLeftTxt.textContent = curLang === 'bn' ? `${rem}টি স্টপ বাকি` : `${rem} stop${rem === 1 ? '' : 's'} left`;
+    distLeftTxt.textContent = `${kmLeft.toFixed(1)} km left`;
+    etaTxt.textContent = `~${Math.round(kmLeft * 2.3)} min`;
+    progressFill.style.width = `${Math.max(8, Math.round((cur.km / 13.8) * 100))}%`;
+    dropoffAlert.classList.toggle('show', rem === 1);
+  }
+
+  function toggleAutoPlay() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; playBtn.textContent = '▶'; return; }
+    playBtn.textContent = '⏸';
+    autoTimer = setInterval(() => {
+      const next = (Number(tripSlider.value) + 1) % stops.length;
+      tripSlider.value = next;
+      updateLiveTrip(next);
+      if (next === stops.length - 1) { clearInterval(autoTimer); autoTimer = null; playBtn.textContent = '▶'; }
+    }, 1100);
+  }
+
+  function toggleSteps() {
+    stepsDrawer.classList.toggle('open');
+    stepsChev.textContent = stepsDrawer.classList.contains('open') ? '▾' : '▸';
+  }
+
+  function flipLiveDir() {
+    alert('Direction flipped — stop list & polyline reverse automatically (A⇄B).');
+  }
+
+  updateLiveTrip(1);
+</script>
+</body>
+</html>

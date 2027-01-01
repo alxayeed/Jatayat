@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/transit_region.dart';
 import '../../../../core/providers/settings_provider.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/ui/widgets/app_switch_button.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -10,6 +12,7 @@ import '../../domain/entities/stop_entity/stop_entity.dart';
 import '../providers/fare_search_provider.dart';
 import '../states/fare_search_state.dart';
 import '../widgets/app_searchable_dropdown.dart';
+import '../widgets/estimated_fare_card.dart';
 import '../widgets/fare_card.dart';
 
 class FareFinderScreen extends ConsumerStatefulWidget {
@@ -42,10 +45,57 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
     super.dispose();
   }
 
+  void _showErrorSnackBar(String message, {required bool isBn}) {
+    if (!mounted) return;
+    final theme = Theme.of(context);
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: TextStyle(
+            fontFamily: isBn ? 'HindSiliguri' : null,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        backgroundColor: theme.colorScheme.errorContainer,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openStartMapPicker({
+    required FareSearchState state,
+    required FareSearchNotifier notifier,
+    required AppLocalizations l10n,
+    required bool isBn,
+  }) async {
+    final picked = await context.push<StopEntity>(
+      AppRoutes.mapStopPicker,
+      extra: {
+        'title': isBn ? 'শুরুর স্থান বাছুন' : 'Pick Start on Map',
+        'region': state.selectedRegion.value,
+      },
+    );
+    if (picked != null && mounted) {
+      originController.text = isBn
+          ? picked.nameBn
+          : (picked.nameEn ?? picked.nameBn);
+      destinationController.clear();
+      notifier.setOriginFromPicker(
+        picked,
+        noRoutesError: l10n.stopsSearchErrorMessage,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final banglaL10n = lookupAppLocalizations(const Locale('bn'));
     final state = ref.watch(fareSearchProvider);
     final notifier = ref.read(fareSearchProvider.notifier);
     final theme = Theme.of(context);
@@ -55,6 +105,11 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
       if (previous?.selectedDestination != null &&
           next.selectedDestination == null) {
         destinationController.clear();
+      }
+      if (previous?.errorMessage != next.errorMessage &&
+          next.errorMessage != null &&
+          !next.isDestinationDropdownOpen) {
+        _showErrorSnackBar(next.errorMessage!, isBn: isBn);
       }
     });
 
@@ -77,7 +132,9 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
       }
     });
 
-    if (state.fareResults.isNotEmpty &&
+    final hasAnyResult = state.fareResults.isNotEmpty || state.estimatedFare != null;
+
+    if (hasAnyResult &&
         !_isCollapsed &&
         !state.isLoading &&
         !_manuallyExpanded) {
@@ -86,7 +143,7 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
       });
     }
 
-    if (state.isLoading || state.fareResults.isEmpty) {
+    if (state.isLoading || !hasAnyResult) {
       if (_manuallyExpanded) {
         _manuallyExpanded = false;
       }
@@ -167,13 +224,13 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
                             ),
                     ),
                     const SizedBox(height: 32),
-                    if (state.fareResults.isNotEmpty)
+                    if (hasAnyResult)
                       _buildResultHeader(state, l10n, theme),
                   ],
                 ),
               ),
             ),
-            if (state.fareResults.isEmpty)
+            if (!hasAnyResult)
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Padding(
@@ -185,12 +242,12 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
-                    children: [_buildGovernmentDisclaimer(banglaL10n, theme)],
+                    children: [_buildGovernmentDisclaimer(l10n, theme)],
                   ),
                 ),
               )
             else
-              _buildFareResults(state, banglaL10n, theme),
+              _buildFareResults(state, l10n, theme),
           ],
         ),
       ),
@@ -335,78 +392,120 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
       ),
       child: Column(
         children: [
-          AppSearchableDropdown(
-            hintText: l10n.fromStop,
-            prefixIcon: Icons.my_location,
-            controller: originController,
-            isOpen: state.isOriginDropdownOpen,
-            isLoading: state.isLoading,
-            suggestions: state.originSuggestions,
-            onChanged: notifier.searchOrigin,
-            onTap: notifier.openOriginDropdown,
-            onSelected: (stop) {
-              originController.text = isBn
-                  ? stop.nameBn
-                  : (stop.nameEn ?? stop.nameBn);
-              notifier.selectOrigin(
-                stop,
-                noRoutesError: l10n.stopsSearchErrorMessage,
-              );
-            },
-            onClear: () {
-              originController.clear();
-              destinationController.clear();
-              notifier.resetSearch();
-            },
+          Row(
+            children: [
+              Expanded(
+                child: AppSearchableDropdown(
+                  hintText: l10n.fromStop,
+                  prefixIcon: Icons.my_location,
+                  controller: originController,
+                  isOpen: state.isOriginDropdownOpen,
+                  isLoading: state.isLoading,
+                  suggestions: state.originSuggestions,
+                  onChanged: notifier.searchOrigin,
+                  onTap: notifier.openOriginDropdown,
+                  onSelected: (stop) {
+                    originController.text = isBn
+                        ? stop.nameBn
+                        : (stop.nameEn ?? stop.nameBn);
+                    notifier.selectOrigin(
+                      stop,
+                      noRoutesError: l10n.stopsSearchErrorMessage,
+                    );
+                  },
+                  onClear: () {
+                    originController.clear();
+                    destinationController.clear();
+                    notifier.resetSearch();
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              _MapPickerIconButton(
+                tooltip: isBn ? 'ম্যাপ থেকে শুরু বাছুন' : 'Select start from map',
+                icon: Icons.map_outlined,
+                onTap: () => _openStartMapPicker(
+                  state: state,
+                  notifier: notifier,
+                  l10n: l10n,
+                  isBn: isBn,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          AppSearchableDropdown(
-            hintText: l10n.toStop,
-            prefixIcon: Icons.location_on,
-            controller: destinationController,
-            readOnly: state.selectedOrigin == null,
-            isOpen: state.isDestinationDropdownOpen,
-            isLoading: state.isDestinationsLoading,
-            errorMessage: state.errorMessage,
-            suggestions: state.destinationSuggestions,
-            onChanged: notifier.searchDestination,
-            onTap: () {
-              if (state.selectedOrigin != null) {
-                notifier.openDestinationDropdown();
-              } else {
-                ScaffoldMessenger.of(context).clearSnackBars();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
+          Row(
+            children: [
+              Expanded(
+                child: AppSearchableDropdown(
+                  hintText: l10n.toStop,
+                  prefixIcon: Icons.location_on,
+                  controller: destinationController,
+                  readOnly: state.selectedOrigin == null,
+                  isOpen: state.isDestinationDropdownOpen,
+                  isLoading: state.isDestinationsLoading,
+                  errorMessage: state.errorMessage,
+                  suggestions: state.destinationSuggestions,
+                  onChanged: notifier.searchDestination,
+                  onTap: () {
+                    if (state.selectedOrigin != null) {
+                      notifier.openDestinationDropdown();
+                    } else {
+                      _showErrorSnackBar(
+                        isBn
+                            ? 'অনুগ্রহ করে প্রথমে যাত্রা শুরুর স্থান নির্বাচন করুন'
+                            : 'Please select the starting point first',
+                        isBn: isBn,
+                      );
+                    }
+                  },
+                  onSelected: (stop) {
+                    destinationController.text = isBn
+                        ? stop.nameBn
+                        : (stop.nameEn ?? stop.nameBn);
+                    notifier.selectDestination(stop);
+                  },
+                  onClear: () {
+                    destinationController.clear();
+                    notifier.clearDestination();
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              _MapPickerIconButton(
+                tooltip: isBn
+                    ? 'ম্যাপ থেকে গন্তব্য বাছুন'
+                    : 'Select destination from map',
+                icon: Icons.add_location_alt_outlined,
+                isMuted: state.selectedOrigin == null,
+                onTap: () async {
+                  if (state.selectedOrigin == null) {
+                    _showErrorSnackBar(
                       isBn
                           ? 'অনুগ্রহ করে প্রথমে যাত্রা শুরুর স্থান নির্বাচন করুন'
                           : 'Please select the starting point first',
-                      style: TextStyle(
-                        fontFamily: isBn ? 'HindSiliguri' : null,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    backgroundColor: theme.colorScheme.errorContainer,
-                    behavior: SnackBarBehavior.floating,
-                    duration: const Duration(seconds: 2),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                );
-              }
-            },
-            onSelected: (stop) {
-              destinationController.text = isBn
-                  ? stop.nameBn
-                  : (stop.nameEn ?? stop.nameBn);
-              notifier.selectDestination(stop);
-            },
-            onClear: () {
-              destinationController.clear();
-              notifier.searchDestination('');
-              notifier.selectDestination(StopEntity(id: '', nameBn: ''));
-            },
+                      isBn: isBn,
+                    );
+                    return;
+                  }
+                  final picked = await context.push<StopEntity>(
+                    AppRoutes.mapStopPicker,
+                    extra: {
+                      'title': isBn
+                          ? 'গন্তব্য বাছুন'
+                          : 'Pick Destination on Map',
+                      'region': state.selectedRegion.value,
+                    },
+                  );
+                  if (picked != null && mounted) {
+                    destinationController.text = isBn
+                        ? picked.nameBn
+                        : (picked.nameEn ?? picked.nameBn);
+                    notifier.selectDestination(picked);
+                  }
+                },
+              ),
+            ],
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -478,6 +577,14 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
     AppLocalizations l10n,
     ThemeData theme,
   ) {
+    final resultCount = state.fareResults.isNotEmpty
+        ? state.fareResults.length
+        : (state.estimatedFare != null ? 1 : 0);
+    final isBn = l10n.localeName == 'bn';
+    final resultLabel = isBn
+        ? '$resultCount ${l10n.results}'
+        : '$resultCount ${resultCount == 1 ? 'Result' : 'Results'}';
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -488,7 +595,7 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
           ),
         ),
         Text(
-          '${state.fareResults.length} ${l10n.results}',
+          resultLabel,
           style: TextStyle(
             color: theme.colorScheme.primary,
             fontWeight: FontWeight.bold,
@@ -503,15 +610,30 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
     AppLocalizations l10n,
     ThemeData theme,
   ) {
+    final hasEstimate = state.fareResults.isEmpty && state.estimatedFare != null;
+    final itemCount = hasEstimate ? 2 : state.fareResults.length + 1;
+
     return SliverPadding(
       padding: const EdgeInsets.all(20),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
           (context, index) {
+            if (hasEstimate) {
+              if (index == 0) {
+                return EstimatedFareCard(estimate: state.estimatedFare!);
+              }
+              return Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 24),
+                child: _buildGovernmentDisclaimer(l10n, theme),
+              );
+            }
             if (index < state.fareResults.length) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: FareCard(fare: state.fareResults[index]),
+                child: FareCard(
+                  fare: state.fareResults[index],
+                  preferredOriginId: state.selectedOrigin?.id,
+                ),
               );
             }
             return Padding(
@@ -519,7 +641,60 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
               child: _buildGovernmentDisclaimer(l10n, theme),
             );
           },
-          childCount: state.fareResults.length + 1,
+          childCount: itemCount,
+        ),
+      ),
+    );
+  }
+}
+
+class _MapPickerIconButton extends StatelessWidget {
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool isMuted;
+
+  const _MapPickerIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onTap,
+    this.isMuted = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
+              blurRadius: 24,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Icon(
+              icon,
+              size: 22,
+              color: isMuted
+                  ? theme.colorScheme.outline.withValues(alpha: 0.45)
+                  : theme.colorScheme.primary,
+            ),
+          ),
         ),
       ),
     );

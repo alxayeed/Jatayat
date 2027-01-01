@@ -11,12 +11,14 @@ class SettingsState {
   final Locale locale;
   final bool hasSeenOnboarding;
   final TransitRegion selectedRegion;
+  final bool showUnofficialStops;
 
   const SettingsState({
     this.themeMode = ThemeMode.light,
     this.locale = const Locale('en'),
     this.hasSeenOnboarding = false,
     this.selectedRegion = TransitRegion.dhakaMetro,
+    this.showUnofficialStops = true,
   });
 
   SettingsState copyWith({
@@ -24,12 +26,14 @@ class SettingsState {
     Locale? locale,
     bool? hasSeenOnboarding,
     TransitRegion? selectedRegion,
+    bool? showUnofficialStops,
   }) {
     return SettingsState(
       themeMode: themeMode ?? this.themeMode,
       locale: locale ?? this.locale,
       hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
       selectedRegion: selectedRegion ?? this.selectedRegion,
+      showUnofficialStops: showUnofficialStops ?? this.showUnofficialStops,
     );
   }
 }
@@ -52,6 +56,11 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   void setRegion(TransitRegion region) {
     state = state.copyWith(selectedRegion: region);
     _db.setSetting('selected_region', region.value);
+  }
+
+  void setShowUnofficialStops(bool show) {
+    state = state.copyWith(showUnofficialStops: show);
+    _db.setSetting('show_unofficial_stops', show ? 'true' : 'false');
   }
 
   void completeOnboarding() {

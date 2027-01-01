@@ -7,17 +7,46 @@ import '../../domain/entities/fair_result_entity/fare_result_entity.dart';
 
 class FareCard extends StatelessWidget {
   final FareResultEntity fare;
+  final String? preferredOriginId;
 
-  const FareCard({super.key, required this.fare});
+  const FareCard({
+    super.key,
+    required this.fare,
+    this.preferredOriginId,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final isBn = l10n.localeName == 'bn';
 
     final calculatedFare = (fare.travelDistanceKm * fare.baseRate)
         .toStringAsFixed(2);
-    final displayCalculated = calculatedFare;
+    final routeName = isBn
+        ? fare.routeNameBn
+        : (fare.routeNameEn ?? fare.routeNameBn);
+    final isFlipped =
+        preferredOriginId != null && preferredOriginId == fare.toStopId;
+    final fromName = isBn
+        ? (isFlipped
+            ? (fare.destinationNameBn ?? fare.originNameBn)
+            : fare.originNameBn)
+        : (isFlipped
+            ? (fare.destinationNameEn ??
+                fare.destinationNameBn ??
+                fare.originNameEn ??
+                fare.originNameBn)
+            : (fare.originNameEn ?? fare.originNameBn));
+    final toName = isBn
+        ? (isFlipped
+            ? fare.originNameBn
+            : (fare.destinationNameBn ?? fare.originNameBn))
+        : (isFlipped
+            ? (fare.originNameEn ?? fare.originNameBn)
+            : (fare.destinationNameEn ??
+                fare.destinationNameBn ??
+                fare.originNameBn));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -25,7 +54,8 @@ class FareCard extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.1),
+          color: theme.colorScheme.primary.withValues(alpha: 0.35),
+          width: 1.2,
         ),
       ),
       child: InkWell(
@@ -36,21 +66,71 @@ class FareCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.check_rounded,
+                          size: 13,
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          isBn ? 'সরকারি' : 'Official',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSecondaryContainer,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      fare.routeCode,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               Text(
-                l10n.localeName == 'bn'
-                    ? '${fare.originNameBn} ➔ ${fare.destinationNameBn ?? fare.originNameBn}'
-                    : '${fare.originNameEn ?? fare.originNameBn} ➔ ${fare.destinationNameEn ?? fare.destinationNameBn ?? fare.originNameBn}',
+                '$fromName ➔ $toName',
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontFamily: l10n.localeName == 'bn' ? 'HindSiliguri' : null,
+                  fontFamily: isBn ? 'HindSiliguri' : null,
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
                 ),
-                maxLines: 3,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               Divider(height: 24, color: theme.dividerTheme.color),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   _buildStatItem(
                     l10n.travelDistance,
@@ -61,7 +141,7 @@ class FareCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        '${l10n.currencySign}$displayCalculated',
+                        '${l10n.currencySign}$calculatedFare',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -100,45 +180,29 @@ class FareCard extends StatelessWidget {
                 ],
               ),
               Divider(height: 24, color: theme.dividerTheme.color),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        // Replaces spacing
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '${l10n.routeCode}: ${fare.routeCode}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      routeName,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontFamily: isBn ? 'HindSiliguri' : null,
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    TextSpan(
-                      text: l10n.localeName == 'bn'
-                          ? fare.routeNameBn
-                          : (fare.routeNameEn ?? fare.routeNameBn),
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontFamily: l10n.localeName == 'bn'
-                            ? 'HindSiliguri'
-                            : null,
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.onSurface,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    isBn ? 'প্রমাণ ও ম্যাপ →' : 'Proof & map →',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),

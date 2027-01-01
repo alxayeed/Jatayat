@@ -4,9 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:jatayat/features/bookmarks/presentation/screens/bookmarks_screen.dart';
 import 'package:jatayat/features/documents/presentation/screens/documents_screen.dart';
 
+import '../../features/fare_finder/domain/entities/estimated_fare_result.dart';
 import '../../features/fare_finder/domain/entities/fair_result_entity/fare_result_entity.dart';
+import '../../features/fare_finder/presentation/screens/estimated_fare_details_screen.dart';
 import '../../features/fare_finder/presentation/screens/fare_details_screen.dart';
 import '../../features/fare_finder/presentation/screens/fare_finder_screen.dart';
+import '../../features/fare_finder/presentation/screens/map_stop_picker_screen.dart';
+import '../../features/fare_finder/presentation/screens/route_map_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/route_explorer/presentation/screens/route_details_screen.dart';
 import '../../features/route_explorer/presentation/screens/route_list_screen.dart';
@@ -23,6 +27,9 @@ class AppRoutes {
   static const String bookmarks = '/bookmarks';
   static const String settings = '/settings';
   static const String fareDetails = '/fare-details';
+  static const String estimatedFareDetails = '/estimated-fare-details';
+  static const String routeMap = '/route-map';
+  static const String mapStopPicker = '/map-stop-picker';
   static const String routeDetails = '/route-details';
   static const String pdfViewer = '/pdf-viewer';
 }
@@ -70,6 +77,34 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final fare = state.extra as FareResultEntity;
           return FareDetailsScreen(fare: fare);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.estimatedFareDetails,
+        builder: (context, state) {
+          final estimate = state.extra as EstimatedFareResult;
+          return EstimatedFareDetailsScreen(estimate: estimate);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.routeMap,
+        builder: (context, state) {
+          final args = state.extra as RouteMapArgs;
+          return RouteMapScreen(args: args);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.mapStopPicker,
+        builder: (context, state) {
+          final data = state.extra as Map<String, dynamic>;
+          return MapStopPickerScreen(
+            title: data['title'] as String,
+            region: data['region'] as String,
+            autoLocate: data['autoLocate'] == true,
+          );
         },
       ),
       GoRoute(

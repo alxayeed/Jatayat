@@ -6,12 +6,15 @@ import 'package:jatayat/core/ui/widgets/custom_app_bar.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/geo/geo_point.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/ui/widgets/reference_action_button.dart';
 import '../../../../core/ui/widgets/route_timeline.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../bookmarks/presentation/providers/bookmarks_provider.dart';
+import '../../../fare_finder/presentation/screens/route_map_screen.dart';
+import '../../../fare_finder/presentation/widgets/route_map_preview_card.dart';
 import '../../domain/entities/bus_route/bus_route.dart';
 import '../providers/route_explorer_provider.dart';
 import '../widgets/route_card.dart';
@@ -57,7 +60,14 @@ class RouteDetailsScreen extends ConsumerWidget {
     );
 
     final currentLocale = ref.watch(settingsProvider).locale;
+    final showUnofficial = ref.watch(
+      settingsProvider.select((s) => s.showUnofficialStops),
+    );
     final isBn = currentLocale.languageCode == 'bn';
+    final visibleStops = filterVisibleRouteStops(
+      route.stops,
+      showUnofficial: showUnofficial,
+    );
 
     return CustomScrollView(
       slivers: [
@@ -169,12 +179,136 @@ class RouteDetailsScreen extends ConsumerWidget {
             ),
           ),
         ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 8.0),
+            child: _buildMapPreview(context, route, visibleStops, isBn),
+          ),
+        ),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          sliver: SliverToBoxAdapter(child: RouteTimeline(stops: route.stops)),
+          sliver: SliverToBoxAdapter(child: RouteTimeline(stops: visibleStops)),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 40)),
       ],
+    );
+  }
+
+  Widget _buildMapPreview(
+    BuildContext context,
+    BusRoute route,
+    List<RouteStop> visibleStops,
+    bool isBn,
+  ) {
+    final mappedStops = visibleStops.where((s) {
+      if (s.lat == null || s.lng == null) return false;
+      return GeoPoint(s.lat!, s.lng!).isValid;
+    }).toList();
+
+    if (mappedStops.length < 2) {
+      final theme = Theme.of(context);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.map_outlined,
+                  size: 20,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isBn ? 'রুট ম্যাপ এখনও যুক্ত হয়নি' : 'Route map not available yet',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isBn
+                          ? 'এই রুটের স্টপগুলোর লোকেশন কো-অর্ডিনেট এখনও যোগ করা হয়নি।'
+                          : 'Stop coordinates for this route have not been added yet.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final pts = mappedStops.map((s) => GeoPoint(s.lat!, s.lng!)).toList();
+    final markers = mappedStops
+        .map(
+          (s) => MapStopMarker(
+            name: isBn ? s.nameBn : (s.nameEn ?? s.nameBn),
+            point: GeoPoint(s.lat!, s.lng!),
+            cumulativeKm: s.cumulativeDistanceKm,
+            isVerified:
+                s.coordConfidence == 'verified' ||
+                s.coordConfidence == 'auto_matched',
+            isOfficial: s.isOfficial,
+            hasOfficialFare: s.hasOfficialFare,
+          ),
+        )
+        .toList();
+    final officialFlags = mappedStops.map((s) => s.isOfficial).toList();
+    final officialFareFlags = mappedStops.map((s) => s.hasOfficialFare).toList();
+    final unofficialCount = markers.where((m) => !m.isOfficial).length;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: RouteMapPreviewCard(
+        points: pts,
+        approxStopCount: unofficialCount,
+        officialFlags: officialFlags,
+        officialFareFlags: officialFareFlags,
+        summaryText: unofficialCount > 0
+            ? (isBn
+                ? '${mappedStops.length}টি স্টপ • $unofficialCountটি আনঅফিশিয়াল'
+                : '${mappedStops.length} stops • $unofficialCount unofficial')
+            : (isBn
+                ? '${mappedStops.length}টি স্টপ ম্যাপে যুক্ত'
+                : '${mappedStops.length} stops mapped'),
+        expandLabel: isBn ? 'বড় ম্যাপ' : 'Expand Map',
+        trackLabel: isBn ? 'ট্র্যাক করুন →' : 'Track stops →',
+        onExpand: () => context.push(
+          AppRoutes.routeMap,
+          extra: RouteMapArgs(
+            title: '${route.routeCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}',
+            subtitle: isBn
+                ? route.nameBn
+                : (route.nameEn ?? route.nameBn),
+            polylinePoints: pts,
+            stops: markers,
+          ),
+        ),
+      ),
     );
   }
 

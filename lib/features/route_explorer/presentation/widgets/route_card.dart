@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/bus_route/bus_route.dart';
 
-class RouteCard extends StatelessWidget {
+class RouteCard extends ConsumerWidget {
   final BusRoute route;
   final bool isClickable;
 
   const RouteCard({super.key, required this.route, this.isClickable = true});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final showUnofficial = ref.watch(
+      settingsProvider.select((s) => s.showUnofficialStops),
+    );
+    final stopCount = route.stopCountFor(showUnofficial: showUnofficial);
 
     return InkWell(
       onTap: isClickable
@@ -85,7 +91,7 @@ class RouteCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                 ),
                 _buildInfoColumn(
-                  '${route.totalStops}',
+                  '$stopCount',
                   l10n.totalStops.toUpperCase(),
                   theme,
                   crossAxisAlignment: CrossAxisAlignment.center,

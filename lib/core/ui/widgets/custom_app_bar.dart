@@ -28,9 +28,10 @@ class CustomAppBar extends StatelessWidget {
       actions: [
         ...?actions,
         if (!canPop)
-          InkWell(
-            onTap: () => context.push(AppRoutes.settings),
-            child: Icon(Icons.settings, color: contentColor, size: 24),
+          IconButton(
+            tooltip: 'Settings',
+            onPressed: () => context.push(AppRoutes.settings),
+            icon: Icon(Icons.settings, color: contentColor, size: 24),
           ),
       ],
       actionsPadding: const EdgeInsets.only(right: 16),

@@ -18,6 +18,10 @@ abstract class RouteStopModel with _$RouteStopModel {
     String? nameEn,
     double? lat,
     double? lng,
+    String? coordConfidence,
+    String? coordSource,
+    @Default(true) bool isOfficial,
+    @Default(true) bool hasOfficialFare,
   }) = _RouteStopModel;
 
   factory RouteStopModel.fromJson(Map<String, dynamic> json) =>
@@ -32,6 +36,10 @@ abstract class RouteStopModel with _$RouteStopModel {
     nameEn: nameEn,
     lat: lat,
     lng: lng,
+    coordConfidence: coordConfidence,
+    coordSource: coordSource,
+    isOfficial: isOfficial,
+    hasOfficialFare: hasOfficialFare,
   );
 
   /// Creates a Model from a Domain Entity
@@ -43,6 +51,10 @@ abstract class RouteStopModel with _$RouteStopModel {
     nameEn: entity.nameEn,
     lat: entity.lat,
     lng: entity.lng,
+    coordConfidence: entity.coordConfidence,
+    coordSource: entity.coordSource,
+    isOfficial: entity.isOfficial,
+    hasOfficialFare: entity.hasOfficialFare,
   );
 }
 
@@ -59,6 +71,8 @@ abstract class BusRouteModel with _$BusRouteModel {
     String? nameEn,
     required double totalDistanceKm,
     required int totalStops,
+    int? officialStopCount,
+    int? unofficialStopCount,
     required String region,
 
     // Nullable fields matching DB schema
@@ -84,6 +98,8 @@ abstract class BusRouteModel with _$BusRouteModel {
     nameEn: nameEn,
     totalDistanceKm: totalDistanceKm,
     totalStops: totalStops,
+    officialStopCount: officialStopCount,
+    unofficialStopCount: unofficialStopCount,
     region: region,
     pdfPageNumber: pdfPageNumber,
     pdfUrl: pdfUrl,
@@ -103,6 +119,8 @@ abstract class BusRouteModel with _$BusRouteModel {
     nameEn: entity.nameEn,
     totalDistanceKm: entity.totalDistanceKm,
     totalStops: entity.totalStops,
+    officialStopCount: entity.officialStopCount,
+    unofficialStopCount: entity.unofficialStopCount,
     region: entity.region,
     pdfPageNumber: entity.pdfPageNumber,
     pdfUrl: entity.pdfUrl,

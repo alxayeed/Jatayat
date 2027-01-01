@@ -1,0 +1,1709 @@
+{
+  "DHAKA_METRO::shyamoli ring road": {
+    "lat": 23.7691218,
+    "lng": 90.3588456,
+    "display_name": "Bangladesh Eye care and Faco Center, 18/7, Block # F, রিং রোড, টিক্কাপাড়া, জহুরী মহল্লা, আদাবর, মোহাম্মদপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "hospital"
+  },
+  "DHAKA_METRO::bijoy nagar": {
+    "lat": 23.7336119,
+    "lng": 90.4105185,
+    "display_name": "Bijoy Nagar Water Tank, সৈয়দ নজরুল ইসলাম সরণী, বিজয়নগর, পল্টন, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "water_tower"
+  },
+  "DHAKA_METRO::nabisco": {
+    "lat": 23.7696456,
+    "lng": 90.4008637,
+    "display_name": "Nabisco Bus Stop, Bus station, শহীদ তাজউদ্দীন আহমদ সরণী, গুলশান, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1208, বাংলাদেশ",
+    "type": "bus_station"
+  },
+  "DHAKA_METRO::narayanganj chashara": null,
+  "DHAKA_METRO::নারায়নগঞ্জ চাষারা": {
+    "lat": 23.623466,
+    "lng": 90.5004565,
+    "display_name": "Shopping Mall - সমবায় মার্কেট, চাষাড়া, নারায়ণগঞ্জ, বঙ্গবন্ধু সড়ক, মণ্ডল পাড়া, নিতাইগঞ্জ, নারায়ণগঞ্জ, নারায়ণগঞ্জ সদর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1400, বাংলাদেশ",
+    "type": "mall"
+  },
+  "DHAKA_METRO::mirpur-11 1/2": {
+    "lat": 23.8255264,
+    "lng": 90.3686257,
+    "display_name": "Asif Pharmacy(আসিফ ফার্মেসি), 1/2, Road 11, মিরপুর ১২, মিরপুর, মিরপুর ১২, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "pharmacy"
+  },
+  "DHAKA_METRO::bhawar viti (south keraniganj)": null,
+  "DHAKA_METRO::ভাওয়ার ভিটি (দক্ষিণ কেরানীগঞ্জ)": null,
+  "DHAKA_METRO::kawran bazar": {
+    "lat": 23.75174,
+    "lng": 90.3938496,
+    "display_name": "কাওরান বাজার, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1234, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::signboard": {
+    "lat": 23.693435,
+    "lng": 90.4807854,
+    "display_name": "সাইনবোর্ড, নারায়ণগঞ্জ সদর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1361, বাংলাদেশ",
+    "type": "town"
+  },
+  "DHAKA_METRO::paltan": {
+    "lat": 23.7317561,
+    "lng": 90.4114187,
+    "display_name": "পল্টন, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::matsya bhaban": null,
+  "DHAKA_METRO::মৎস্যভবন": null,
+  "DHAKA_METRO::মৎস্য ভবন": {
+    "lat": 23.7337607,
+    "lng": 90.4029274,
+    "display_name": "মৎস্য ভবন মোড়, মাওলানা ভাসানী সড়ক, পরিবাগ, শাহবাগ, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::washpur": {
+    "lat": 23.7438546,
+    "lng": 90.3475757,
+    "display_name": "ওয়াশপুর, বসিলা, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1312, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::demra bridge": null,
+  "DHAKA_METRO::ডেমরা ব্রীজ": null,
+  "DHAKA_METRO::jagannath university": {
+    "lat": 23.7089164,
+    "lng": 90.4107393,
+    "display_name": "Jagannath University জগন্নাথ বিশ্ববিদ্যালয়, 10, Chitta Ranjan Avenue, কলতাবাজার, বাংলাবাজার, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1100, বাংলাদেশ",
+    "type": "university"
+  },
+  "DHAKA_METRO::mirpur-12": {
+    "lat": 23.8271389,
+    "lng": 90.3638389,
+    "display_name": "Bangladesh Maritime University, BMU, Road 14, বর্ধিত পল্লবী, পল্লবী, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "university"
+  },
+  "DHAKA_METRO::pirjangi mazar": null,
+  "DHAKA_METRO::পীরজঙ্গী মাজার": null,
+  "DHAKA_METRO::manikdi (ecb mor)": null,
+  "DHAKA_METRO::মানিকদি (ইসিবি মোড়)": null,
+  "DHAKA_METRO::ইসিবি চতুর": null,
+  "DHAKA_METRO::diabari mor": {
+    "lat": 23.7987187,
+    "lng": 90.3436027,
+    "display_name": "Bot Tola Mor Diabari Bus stop, Bus stop, মিরপুর বেড়িবাধ সড়ক, উত্তর বিশিল, বিশিল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::tati bazar": {
+    "lat": 23.7089112,
+    "lng": 90.4115482,
+    "display_name": "বাংলাদেশ ব্যাংক, Varsity Road, শাঁখারিবাজার, বাংলাবাজার, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1100, বাংলাদেশ",
+    "type": "commercial"
+  },
+  "DHAKA_METRO::uttara diabari": {
+    "lat": 23.8680706,
+    "lng": 90.3829193,
+    "display_name": "Bangladesh International Tutorial, সড়ক ১এ, খানটেক, সেক্টর ১২, উত্তরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1231, বাংলাদেশ",
+    "type": "school"
+  },
+  "DHAKA_METRO::shurganj": null,
+  "DHAKA_METRO::শুরগঞ্জ": null,
+  "DHAKA_METRO::kuril bishwa road": {
+    "lat": 23.8212083,
+    "lng": 90.4195365,
+    "display_name": "Kuril Bishwa Road Bus Stop, প্রগতি সরণী, নিকুঞ্জ ১, কুরাতলি, কুড়িল, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "bus_station"
+  },
+  "DHAKA_METRO::azimpur": {
+    "lat": 23.7348243,
+    "lng": 90.3878472,
+    "display_name": "Institute of Cost and Management Accountants of Bangladesh (ICMAB) Building, কাঁটাবন রোড, নীলক্ষেত, শাহবাগ, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "educational_institution"
+  },
+  "DHAKA_METRO::tongi (bastuhara)": null,
+  "DHAKA_METRO::টংগী (বাস্তুহারা)": null,
+  "DHAKA_METRO::sony cinema hall": {
+    "lat": 23.8004874,
+    "lng": 90.3553934,
+    "display_name": "Sony Cinema Hall, চিড়িয়াখানা সড়ক, কলওয়ালা পাড়া, মিরপুর ১, শাহ আলী বাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "cinema"
+  },
+  "DHAKA_METRO::basabo": {
+    "lat": 23.738633,
+    "lng": 90.4300955,
+    "display_name": "দক্ষিণ বাসাবো, কমলাপুর, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1214, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::malibagh": {
+    "lat": 23.7470671,
+    "lng": 90.4137718,
+    "display_name": "মালিবাগ, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1217, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::jigatola": {
+    "lat": 23.7403194,
+    "lng": 90.372048,
+    "display_name": "জিগাতলা, পশ্চিম ধানমন্ডি, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA METRO::হাইকোট": null,
+  "DHAKA_METRO::manik mia avenue": {
+    "lat": 23.7583341,
+    "lng": 90.3745623,
+    "display_name": "মানিক মিয়া এভিনিউ, লেক সার্কাস, সোবহানবাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "trunk"
+  },
+  "DHAKA_METRO::balughat": {
+    "lat": 23.8289374,
+    "lng": 90.3904119,
+    "display_name": "বালুঘাট, মাস্টারটেক, মানিকদি, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1206, বাংলাদেশ",
+    "type": "neighbourhood"
+  },
+  "DHAKA_METRO::satrasta": {
+    "lat": 23.7574463,
+    "lng": 90.3924252,
+    "display_name": "Satrasta Road, তেজতুরী বাজার, কাওরান বাজার, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 2015, বাংলাদেশ",
+    "type": "tertiary"
+  },
+  "DHAKA_METRO::azampur": {
+    "lat": 23.8680114,
+    "lng": 90.4004821,
+    "display_name": "Azampur, ঢাকা-ময়মনসিংহ মহাসড়ক, সেক্টর ৬, উত্তরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1276, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::rajendrapur chowrasta": null,
+  "DHAKA_METRO::রাজেন্দ্রপুর চৌরাস্তা": null,
+  "DHAKA_METRO::রাজেন্দ্রপুর চৌঃ": null,
+  "DHAKA_METRO::abdullahpur": {
+    "lat": 23.8806844,
+    "lng": 90.401847,
+    "display_name": "আব্দুল্লাহপুর, ফায়দাবাদ, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1276, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::kazipara": {
+    "lat": 23.7992408,
+    "lng": 90.3719878,
+    "display_name": "কাজীপাড়া, বেগম রোকেয়া সরণী, ফলপট্টি, পূর্ব মনিপুর, কাজীপাড়া, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "station"
+  },
+  "DHAKA_METRO::khashiyakhali beribadh": null,
+  "DHAKA_METRO::খাশিয়াখালীবেড়িবাঁধ": null,
+  "DHAKA_METRO::খাসিয়াখালী": null,
+  "DHAKA_METRO::খাসিয়াখালী": null,
+  "DHAKA_METRO::kalyanpur": {
+    "lat": 23.7782115,
+    "lng": 90.360967,
+    "display_name": "Kalyanpur Bus stop, Bus stop, মিরপুর রোড, ঢাকা হাউজিং, উত্তর শ্যামলী, কল্যাণপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::narsinghapur": null,
+  "DHAKA_METRO::নরসিংহপুর": {
+    "lat": 23.9317817,
+    "lng": 90.3079354,
+    "display_name": "নরসিংহপুর, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1349, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::kamalapur (pirjangi mazar)": null,
+  "DHAKA_METRO::কমলাপুর (পীরজঙ্গী মাজার)": null,
+  "DHAKA_METRO::narayanganj link road": {
+    "lat": 23.6383656,
+    "lng": 90.4741906,
+    "display_name": "বাংলাদেশ কৃষি ব্যাংক, ঢাকা-নারায়ণগঞ্জ সড়ক, পাগলা, ফতুল্লা, নারায়ণগঞ্জ সদর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1401, বাংলাদেশ",
+    "type": "bank"
+  },
+  "DHAKA_METRO::dayaganj road": {
+    "lat": 23.711037,
+    "lng": 90.4242969,
+    "display_name": "Bangladesh Humiopathik Porishod, Dhaka Jila, Doyagonj Bazar Road, ঋষিপাড়া, করাতিটোলা, দয়াগঞ্জ, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "hospital"
+  },
+  "DHAKA_METRO::workshop": {
+    "lat": 23.8679221,
+    "lng": 90.3332454,
+    "display_name": "Workshop, Sathi Fashion to Saipara(Birulia), আশুলিয়া মডেল টাউন, পাড়াগাঁও, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1341, বাংলাদেশ",
+    "type": "industrial"
+  },
+  "DHAKA_METRO::meradia bazar": {
+    "lat": 23.7619071,
+    "lng": 90.4438125,
+    "display_name": "Meradia Bazar Biponi Bitan, রামপুরা-বনশ্রী সড়ক, ব্লক এফ, মেরাদিয়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1214, বাংলাদেশ",
+    "type": "commercial"
+  },
+  "DHAKA_METRO::trimohoni": null,
+  "DHAKA_METRO::ত্রিমোহনী": {
+    "lat": 23.7557523,
+    "lng": 90.4555187,
+    "display_name": "ত্রিমোহনী, নাসিরাবাদ, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1214, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::hanif flyover": {
+    "lat": 23.7136228,
+    "lng": 90.4267708,
+    "display_name": "যাত্রাবাড়ি-গুলিস্তান ফ্লাইওভার, ঋষিপাড়া, করাতিটোলা, সায়দাবাদ, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "trunk"
+  },
+  "DHAKA_METRO::ashulia (fantasy kingdom)": null,
+  "DHAKA_METRO::আশুলিয়া (ফ্যান্টাসি কিংডম)": null,
+  "DHAKA_METRO::bhulta (gauchia)": null,
+  "DHAKA_METRO::ভুলতা (গাউছিয়া)": null,
+  "DHAKA_METRO::tongi": {
+    "lat": 23.9084932,
+    "lng": 90.3980037,
+    "display_name": "টঙ্গী, গাজীপুর সদর উপজেলা, গাজীপুর জেলা, ঢাকা বিভাগ, 1712, বাংলাদেশ",
+    "type": "town"
+  },
+  "DHAKA_METRO::priyangon gate": null,
+  "DHAKA_METRO::প্রিয়াঙ্গন গেট": null,
+  "DHAKA_METRO::nayabazar": {
+    "lat": 23.7243081,
+    "lng": 90.3415626,
+    "display_name": "Nayabazar School Road, চর ওয়াশপুর, ঘাটারচর, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1312, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::asad avenue": {
+    "lat": 23.7607929,
+    "lng": 90.3718118,
+    "display_name": "Asad Avenue, জেনেভা ক্যাম্প, লালমাটিয়া, মোহাম্মদপুর, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::borongail": null,
+  "DHAKA_METRO::বরংগাইল": null,
+  "DHAKA_METRO::epz": {
+    "lat": 23.6782049,
+    "lng": 90.517236,
+    "display_name": "Adamjee EPZ Bus Stand আদমজী ইপিজেড বাস স্ট্যান্ড, EPZ Road, আদমজী রপ্তানি প্রক্রিয়াকরণ অঞ্চল, সিদ্ধিরগঞ্জ, নারায়ণগঞ্জ, নারায়ণগঞ্জ সদর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1431, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::jirani bazar": null,
+  "DHAKA_METRO::জিরানী বাজার": null,
+  "DHAKA_METRO::tarabo bishwa road": null,
+  "DHAKA_METRO::তারাবো বিশ্বরোড": null,
+  "DHAKA_METRO::gabtoli": {
+    "lat": 23.7804378,
+    "lng": 90.3408379,
+    "display_name": "Gabtoli City Colony, বাগবাড়ী, গাবতলী, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::rainbow": {
+    "lat": 23.7916258,
+    "lng": 90.3880804,
+    "display_name": "Rainbow, Mirpur Road No.14, সেনাপল্লী, কচুক্ষেত, কাফরুল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1206, বাংলাদেশ",
+    "type": "clinic"
+  },
+  "DHAKA_METRO::board bazar": {
+    "lat": 23.9452074,
+    "lng": 90.3825171,
+    "display_name": "বোর্ড বাজার, গাজীপুর, গাজীপুর সদর উপজেলা, গাজীপুর জেলা, ঢাকা বিভাগ, 1712, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::ecb chattar": {
+    "lat": 23.8225769,
+    "lng": 90.3934333,
+    "display_name": "ECB Chattar, নামাপাড়া, মানিকদি, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1206, বাংলাদেশ",
+    "type": "primary"
+  },
+  "DHAKA_METRO::mazar road": {
+    "lat": 23.7918841,
+    "lng": 90.3485699,
+    "display_name": "মাজার রোড, বাতেন নগর, ২য় কলোনী, বিশিল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "secondary"
+  },
+  "DHAKA_METRO::sobhanbag": {
+    "lat": 23.7559523,
+    "lng": 90.3775127,
+    "display_name": "সোবহানবাগ, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1215, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::kalampur": null,
+  "DHAKA_METRO::কালামপুর": null,
+  "DHAKA_METRO::wari (baldha garden)": null,
+  "DHAKA_METRO::ওয়ারী (বলধা গার্ডেন)": null,
+  "DHAKA_METRO::demra staff quarter": {
+    "lat": 23.7197292,
+    "lng": 90.4905289,
+    "display_name": "Demra staff quarter, ঢাকা - ডেমরা মহাসড়ক, মৃধাবাড়ী, কাজীরগাঁও, কাজলা, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1360, বাংলাদেশ",
+    "type": "bus_station"
+  },
+  "DHAKA METRO::airport": {
+    "lat": 23.8519985,
+    "lng": 90.4044594,
+    "display_name": "Civil Aviation Authority of Bangladesh, Airport Road, নতুন বিমানবন্দর সড়ক, সেক্টর ১, আজমপুর, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "government"
+  },
+  "DHAKA_METRO::nordapara bridge": null,
+  "DHAKA_METRO::নর্দাপাড়া ব্রীজ": null,
+  "DHAKA_METRO::sreepur": null,
+  "DHAKA_METRO::শ্রীপুর": null,
+  "DHAKA_METRO::mirpur mazar road": {
+    "lat": 23.7989976,
+    "lng": 90.352532,
+    "display_name": "Mirpur Government High School, মাজার রোড, কলওয়ালা পাড়া, দক্ষিণ বিশিল, বিশিল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::diabari chowrasta": null,
+  "DHAKA_METRO::দিয়াবাড়ী চৌরাস্তা": null,
+  "DHAKA_METRO::original-10": {
+    "lat": 23.8102909,
+    "lng": 90.3675265,
+    "display_name": "মিরপুর অরিজিনাল ১০, বেগম রোকেয়া সরণী, মিরপুর ৬, মিরপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::mirpur-2": {
+    "lat": 23.8063402,
+    "lng": 90.3570259,
+    "display_name": "Mirpur 2, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "administrative"
+  },
+  "DHAKA_METRO::kakoli": {
+    "lat": 23.7752815,
+    "lng": 90.3638404,
+    "display_name": "Kakoli, Holy Lane, ঢাকা হাউজিং, উত্তর শ্যামলী, শ্যামলী, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "yes"
+  },
+  "DHAKA_METRO::motijheel (notre dame college)": null,
+  "DHAKA_METRO::মতিঝিল (নটরডেম কলেজ)": null,
+  "DHAKA_METRO::banasree (meradia)": {
+    "lat": 23.7580499,
+    "lng": 90.4276134,
+    "display_name": "Banasree Extension Road, ভূইয়াপাড়া, খিলগাঁও, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1219, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::new market": {
+    "lat": 23.6315253,
+    "lng": 90.4438571,
+    "display_name": "New Market, Sadur Bazar Rd, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1311, বাংলাদেশ",
+    "type": "marketplace"
+  },
+  "DHAKA_METRO::tv center": null,
+  "DHAKA_METRO::টিভি সেন্টার": null,
+  "DHAKA_METRO::shankar": {
+    "lat": 23.749615,
+    "lng": 90.3660979,
+    "display_name": "শংকর, ধানমন্ডি, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::bakshibazar": {
+    "lat": 23.7223025,
+    "lng": 90.3955152,
+    "display_name": "Bakshibazar, অর্ফানেজ রোড, চানখারপুল, খাজে দেওয়ান, বকশীবাজার, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1211, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::japan garden city": {
+    "lat": 23.764705,
+    "lng": 90.357781,
+    "display_name": "জাপান গার্ডেন সিটি, মোহাম্মদিয়া হাউজিং সোসাইটি, মোহাম্মদপুর, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "neighbourhood"
+  },
+  "DHAKA_METRO::fulbaria": {
+    "lat": 23.7246578,
+    "lng": 90.4102205,
+    "display_name": "Teletalk Bangladesh Limited, ফনিক্স রোড, আনন্দবাজার, ফুলবাড়িয়া, গুলিস্তান, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "mobile_phone"
+  },
+  "DHAKA_METRO::gpo": {
+    "lat": 23.7289079,
+    "lng": 90.4116198,
+    "display_name": "GPO Road, বিজয়নগর, পল্টন, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "unclassified"
+  },
+  "DHAKA_METRO::majhir kanda": null,
+  "DHAKA_METRO::মাঝির কান্দা": null,
+  "DHAKA_METRO::ittefaq": {
+    "lat": 23.7214958,
+    "lng": 90.4212054,
+    "display_name": "Ittefaq Bus Stand, Bus stop, টয়েনবি রোড, ব্যাংক কলোনী, দক্ষিণ কমলাপুর, গোপীবাগ, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::rajlakshmi": {
+    "lat": 23.8643282,
+    "lng": 90.3999441,
+    "display_name": "Rajlakshmi Bus Stopage, Uttara, ঢাকা - ময়মনসিংহ মহাসড়ক, সেক্টর ১, উত্তরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1276, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::airport": {
+    "lat": 23.8519985,
+    "lng": 90.4044594,
+    "display_name": "Civil Aviation Authority of Bangladesh, Airport Road, নতুন বিমানবন্দর সড়ক, সেক্টর ১, আজমপুর, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "government"
+  },
+  "DHAKA_METRO::fatulla": {
+    "lat": 23.6389584,
+    "lng": 90.4732805,
+    "display_name": "Fatulla Central Jame Masjid ফতুল্লা কেন্দ্রিয় জামে মসজিদ, ঢাকা-নারায়ণগঞ্জ সড়ক, পাগলা, ফতুল্লা, নারায়ণগঞ্জ সদর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1401, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::keraniganj (new jail)": null,
+  "DHAKA_METRO::কেরানীগঞ্জ (নতুন জেলখানা)": null,
+  "DHAKA_METRO::chankharpul": {
+    "lat": 23.7253034,
+    "lng": 90.3911721,
+    "display_name": "বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়, Zahir Raihan Road, চানখারপুল, খাজে দেওয়ান, বকশীবাজার, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1211, বাংলাদেশ",
+    "type": "university"
+  },
+  "DHAKA_METRO::shapla chattar": null,
+  "DHAKA_METRO::শাপলা চত্বর": {
+    "lat": 23.7265709,
+    "lng": 90.4216286,
+    "display_name": "শাপলা চত্বর, ব্যাংক কলোনী, দক্ষিণ কমলাপুর, মতিঝিল, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "fountain"
+  },
+  "DHAKA_METRO::meghna ghat": null,
+  "DHAKA_METRO::মেঘনা ঘাট": null,
+  "DHAKA_METRO::rajabari": {
+    "lat": 23.8827607,
+    "lng": 90.4181899,
+    "display_name": "রাজাবাড়ী, ফায়দাবাদ, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1710, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::uttar badda": {
+    "lat": 23.7857042,
+    "lng": 90.4256113,
+    "display_name": "Uttar Badda Bus Stop, বীর উত্তম রফিকুল ইসলাম এভিনিউ, গুপিপাড়া, মধ্য বাড্ডা, গুলশান, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1212, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::tikarpur": null,
+  "DHAKA_METRO::টিকরপুর": null,
+  "DHAKA_METRO::duaripara": {
+    "lat": 23.8272661,
+    "lng": 90.3565405,
+    "display_name": "দুয়ারিপাড়া, পল্লবী, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::pallabi (ceramic)": {
+    "lat": 23.82956,
+    "lng": 90.37315,
+    "display_name": "Habitat for Humanity Bangladesh, সিরামিক এভিনিউ, মিরপুর ৯, পল্লবী, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "toilets"
+  },
+  "DHAKA_METRO::konakhola bazar": null,
+  "DHAKA_METRO::কোণাখোলা বাজার": null,
+  "DHAKA_METRO::banani": {
+    "lat": 23.790321,
+    "lng": 90.4076959,
+    "display_name": "বনানী, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1213, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::link road": {
+    "lat": 23.8127365,
+    "lng": 90.365005,
+    "display_name": "link road, Mirpur 6, মিরপুর ৬, মিরপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::dhanmondi-15": {
+    "lat": 23.7393403,
+    "lng": 90.3808398,
+    "display_name": "Dhanmondi 3, ধানমন্ডি আবাসিক এলাকা, নীলক্ষেত, পিলখানা, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::dhaur": null,
+  "DHAKA_METRO::ধউর": {
+    "lat": 23.8911881,
+    "lng": 90.3718678,
+    "display_name": "ধউর, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1711, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::mirpur thana": {
+    "lat": 23.8043629,
+    "lng": 90.3630675,
+    "display_name": "Mirpur Model Thana, Mirpur 2 Road, খৃষ্টান পাড়া, মিরপুর ২, বড়বাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "police"
+  },
+  "DHAKA_METRO::gulshan-2": {
+    "lat": 23.7968903,
+    "lng": 90.4137031,
+    "display_name": "গুলশান ২, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::gazipur": {
+    "lat": 23.9072752,
+    "lng": 90.3979831,
+    "display_name": "Gazipur City Corporation গাজীপুর সিটি কর্পোরেশন, Sultana Razia Road, চেরাগ আলী, টঙ্গী, গাজীপুর সদর উপজেলা, গাজীপুর জেলা, ঢাকা বিভাগ, 1712, বাংলাদেশ",
+    "type": "government"
+  },
+  "DHAKA METRO::joydevpur chowrasta": null,
+  "DHAKA METRO::জয়দেবপুর চৌঃ": null,
+  "DHAKA_METRO::uthuli": null,
+  "DHAKA_METRO::উথুলী": null,
+  "DHAKA METRO::kaliakair": null,
+  "DHAKA METRO::কালিয়াকৈর": null,
+  "DHAKA_METRO::agargaon": {
+    "lat": 23.7784275,
+    "lng": 90.3800503,
+    "display_name": "আগারগাঁও, Begum Rokeya Sharani, তালতলা, পশ্চিম কাফরুল, শেওড়াপাড়া, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "station"
+  },
+  "DHAKA_METRO::dainik bangla": {
+    "lat": 23.7301345,
+    "lng": 90.4152482,
+    "display_name": "Dainik Bangla Mor Bus Stop, ডিআইটি এভিনিউ, কাপ্তান বাজার, দিলকুশা, গুলিস্তান, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::gabtoli bridge par": null,
+  "DHAKA_METRO::গাবতলী ব্রীজপাড়": null,
+  "DHAKA_METRO::rampura (banasree)": {
+    "lat": 23.765714,
+    "lng": 90.4230068,
+    "display_name": "বাংলাদেশ টেলিভিশন, রামপুরা-বনশ্রী সড়ক, দাসপাড়া, উলন, রামপুরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1219, বাংলাদেশ",
+    "type": "studio"
+  },
+  "DHAKA_METRO::madanganj": {
+    "lat": 23.6510919,
+    "lng": 90.5300461,
+    "display_name": "Madanganj - Madanpur Road, মদনপুর, বন্দর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1432, বাংলাদেশ",
+    "type": "primary"
+  },
+  "DHAKA_METRO::meradia (new road)": null,
+  "DHAKA_METRO::মেরাদিয়া (নতুন রাস্তা)": null,
+  "DHAKA_METRO::technical": {
+    "lat": 23.8830251,
+    "lng": 90.3979072,
+    "display_name": "Bangladesh German technical mirpur 2, Government office, ঢাকা-ময়মনসিংহ মহাসড়ক, পূর্ব আরিচপুর, চেরাগ আলী, টঙ্গী, গাজীপুর সদর উপজেলা, গাজীপুর জেলা, ঢাকা বিভাগ, 1712, বাংলাদেশ",
+    "type": "government"
+  },
+  "DHAKA_METRO::fantasy kingdom": {
+    "lat": 23.9342739,
+    "lng": 90.2914879,
+    "display_name": "ফ্যান্টাসি কিংডম, Government Road, নরসিংহপুর, সাভার, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1349, বাংলাদেশ",
+    "type": "theme_park"
+  },
+  "DHAKA_METRO::mouchak": {
+    "lat": 23.7477186,
+    "lng": 90.400918,
+    "display_name": "মগবাজার-মৌচাক ফ্লাইওভার, সবজি বাগান, নিউ ইস্কাটন, মগবাজার, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1248, বাংলাদেশ",
+    "type": "primary"
+  },
+  "DHAKA_METRO::ramer kanda": null,
+  "DHAKA_METRO::রামের কান্দা": null,
+  "DHAKA_METRO::janapath": {
+    "lat": 23.8742798,
+    "lng": 90.3853938,
+    "display_name": "সোনারগাঁও জনপথ, সেক্টর ১২, উত্তরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1231, বাংলাদেশ",
+    "type": "secondary"
+  },
+  "DHAKA_METRO::notre dame college": {
+    "lat": 23.7301888,
+    "lng": 90.4207873,
+    "display_name": "নটর ডেম কলেজ, Inner Circular Road, ব্যাংক কলোনী, আরামবাগ, মতিঝিল, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::middle badda": {
+    "lat": 23.7807959,
+    "lng": 90.4262663,
+    "display_name": "মধ্য বাড্ডা, গুলশান, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1212, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::town hall": {
+    "lat": 23.7596689,
+    "lng": 90.3662806,
+    "display_name": "Mohammadpur Town Hall Bus stop, আসাদ এভিনিউ, চানমিয়া হাউজিং, বাঁশবাড়ি, লালমাটিয়া, মোহাম্মদপুর, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA METRO::manik mia avenue": {
+    "lat": 23.7583341,
+    "lng": 90.3745623,
+    "display_name": "মানিক মিয়া এভিনিউ, লেক সার্কাস, সোবহানবাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "trunk"
+  },
+  "DHAKA_METRO::mohakhali": {
+    "lat": 23.7794681,
+    "lng": 90.4046308,
+    "display_name": "মহাখালী, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 2467, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::bejgaon chowrasta": null,
+  "DHAKA_METRO::বেজগাঁও চৌরাস্তা": null,
+  "DHAKA_METRO::victoria park": {
+    "lat": 23.7092118,
+    "lng": 90.4123496,
+    "display_name": "বাহাদুর শাহ পার্ক, কলতাবাজার, বাংলাবাজার, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "park"
+  },
+  "DHAKA_METRO::staff quarter": {
+    "lat": 23.7434682,
+    "lng": 90.3693513,
+    "display_name": "স্টাফ কোয়ার্টার, মধুবাজার, জিগাতলা, পশ্চিম ধানমন্ডি, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "neighbourhood"
+  },
+  "DHAKA_METRO::high court": {
+    "lat": 23.7082212,
+    "lng": 90.4142893,
+    "display_name": "St. Gregory's High School Basketball Court, Municipal Street, বানিয়া নগর, শিংটোলা, লক্ষ্মীবাজার, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1100, বাংলাদেশ",
+    "type": "pitch"
+  },
+  "DHAKA_METRO::jinjira": {
+    "lat": 23.8634023,
+    "lng": 90.308467,
+    "display_name": "Rahma Food Industries Limited, Aithor - Jinjira Road, Aithor - Jinjira Road, আশুলিয়া মডেল টাউন, আকরান, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1345, বাংলাদেশ",
+    "type": "industrial"
+  },
+  "DHAKA_METRO::ghatarchar": {
+    "lat": 23.7350505,
+    "lng": 90.3354393,
+    "display_name": "ঘাটারচর, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1312, বাংলাদেশ",
+    "type": "village"
+  },
+  "DHAKA_METRO::kamarpara": {
+    "lat": 23.890603,
+    "lng": 90.3839301,
+    "display_name": "কামারপাড়া, ভাটুলিয়া, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1711, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::savar": {
+    "lat": 23.8875672,
+    "lng": 90.2926034,
+    "display_name": "সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "administrative"
+  },
+  "DHAKA_METRO::gausia/chandni chowk": null,
+  "DHAKA_METRO::গাউসিয়া/চাঁদনীচক": null,
+  "DHAKA_METRO::asad gate": {
+    "lat": 23.7601299,
+    "lng": 90.3727245,
+    "display_name": "আসাদ গেট, আসাদ এভিনিউ, চানমিয়া হাউজিং, বাঁশবাড়ি, লালমাটিয়া, মোহাম্মদপুর, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "memorial"
+  },
+  "DHAKA_METRO::dhaka city college": {
+    "lat": 23.7397678,
+    "lng": 90.382567,
+    "display_name": "Dhaka City College, ধানমণ্ডি ২, ধানমন্ডি আবাসিক এলাকা, কাঁটাবন, জিগাতলা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::islampur": {
+    "lat": 23.7102696,
+    "lng": 90.4068341,
+    "display_name": "ইসলামপুর, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1100, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::rayerbag": {
+    "lat": 23.6980479,
+    "lng": 90.457102,
+    "display_name": "রায়েরবাগ, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1362, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::badda link road/middle badda": {
+    "lat": 23.7802404,
+    "lng": 90.4244058,
+    "display_name": "Pest Control Bangladesh, Ga-78, গুলশান বাড্ডা লিংক রোড, মধ্য বাড্ডা, গুলশান, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1212, বাংলাদেশ",
+    "type": "pest_control"
+  },
+  "DHAKA METRO::paturia": null,
+  "DHAKA METRO::পাটুরিয়া": null,
+  "DHAKA_METRO::golap shah mazar": {
+    "lat": 23.7249852,
+    "lng": 90.4108439,
+    "display_name": "গোলাপ শাহ মাজার মোড়, ফনিক্স রোড, কাপ্তান বাজার, সিদ্দিক বাজার, গুলিস্তান, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "yes"
+  },
+  "DHAKA_METRO::jamuna future park": {
+    "lat": 23.8134982,
+    "lng": 90.4240893,
+    "display_name": "যমুনা ফিউচার পার্ক, KA-244, Kuril, আল হাজ্জ আবদুস সোবহান সড়ক, নদ্দা, জোয়ার সাহারা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "mall"
+  },
+  "DHAKA_METRO::ray saheb bazar": {
+    "lat": 23.7139309,
+    "lng": 90.4113533,
+    "display_name": "Ray Saheb Bazar Boro Masjid, ইংলিশ রোড, জিন্দাবাহার, মালিটোলা, তাঁতি বাজার, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1100, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::mantha hazir mor": null,
+  "DHAKA_METRO::মন্থাহাজীর মোড়": null,
+  "DHAKA_METRO::manikganj": null,
+  "DHAKA_METRO::মানিকগঞ্জ": {
+    "lat": 23.7832598,
+    "lng": 90.3470959,
+    "display_name": "Manikgung Hotel And Sweetmeat মানিকগঞ্জ হোটেল এন্ড সুইটমিট, মাজার রোড, বাতেন নগর, ২য় কলোনী, বিশিল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "restaurant"
+  },
+  "DHAKA_METRO::fakirapool": {
+    "lat": 23.732761,
+    "lng": 90.4171041,
+    "display_name": "Fakirapool, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::rupsi": null,
+  "DHAKA_METRO::রূপসী": null,
+  "DHAKA_METRO::nawabganj": {
+    "lat": 23.7228913,
+    "lng": 90.3765364,
+    "display_name": "নবাবগঞ্জ, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1211, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA METRO::gazipur chowrasta": null,
+  "DHAKA METRO::গাজীপুর চৌঃ": null,
+  "DHAKA_METRO::badda": {
+    "lat": 23.7765425,
+    "lng": 90.4463012,
+    "display_name": "বাড্ডা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "borough"
+  },
+  "DHAKA_METRO::ansar camp": {
+    "lat": 23.7910955,
+    "lng": 90.353924,
+    "display_name": "আনসার ক্যাম্প, Ansar Camp Road, স্টাফ কোয়ার্টার, মধ্য পাইকপাড়া, পাইকপাড়া, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::bagmara": null,
+  "DHAKA_METRO::বাগমারা": null,
+  "DHAKA_METRO::jirani": null,
+  "DHAKA_METRO::জিরানী": null,
+  "DHAKA_METRO::dhakeshwari temple": {
+    "lat": 23.7229587,
+    "lng": 90.3902478,
+    "display_name": "ঢাকেশ্বরী জাতীয় মন্দির, অর্ফানেজ রোড, খাজে দেওয়ান, বকশীবাজার, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1211, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::paturia": null,
+  "DHAKA_METRO::পাটুরিয়া": null,
+  "DHAKA_METRO::khejur bagan": {
+    "lat": 23.7601796,
+    "lng": 90.3862494,
+    "display_name": "Khejur Bagan Jame Mosque, Gate No. 2 Road, Monipuri Para, মণিপুরি পাড়া, রাজাবাজার, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1215, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::shewrapara": {
+    "lat": 23.7909631,
+    "lng": 90.3755087,
+    "display_name": "শেওড়াপাড়া, Begum Rokeya Sharani, অলি মিয়ার টেক, পূর্ব শেওড়াপাড়া, শেওড়াপাড়া, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "station"
+  },
+  "DHAKA_METRO::city college": {
+    "lat": 23.7397678,
+    "lng": 90.382567,
+    "display_name": "Dhaka City College, ধানমণ্ডি ২, ধানমন্ডি আবাসিক এলাকা, কাঁটাবন, জিগাতলা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::bormi": null,
+  "DHAKA_METRO::বর্মী": null,
+  "DHAKA_METRO::nilkhet": {
+    "lat": 23.7363932,
+    "lng": 90.3761045,
+    "display_name": "Bangladesh Rifles (BDR) Headquarter, Shahid Maj, General Shakli Avenue, মনেশ্বর, জিগাতলা, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "office"
+  },
+  "DHAKA_METRO::kaliakair": null,
+  "DHAKA_METRO::কালিয়াকৈর": null,
+  "DHAKA_METRO::diabari (beribadh)": {
+    "lat": 23.7987187,
+    "lng": 90.3436027,
+    "display_name": "Bot Tola Mor Diabari Bus stop, Bus stop, মিরপুর বেড়িবাধ সড়ক, উত্তর বিশিল, বিশিল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::chandra": {
+    "lat": 23.7065393,
+    "lng": 90.4172679,
+    "display_name": "Purna Chandra Banarji Lane, কুলুটোলা, শিংটোলা, সূত্রাপুর, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1204, বাংলাদেশ",
+    "type": "living_street"
+  },
+  "DHAKA_METRO::press club": {
+    "lat": 23.7295084,
+    "lng": 90.4067004,
+    "display_name": "প্রেস ক্লাব, তোপখানা রোড, বিজয়নগর, পল্টন, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "yes"
+  },
+  "DHAKA_METRO::komarganj": null,
+  "DHAKA_METRO::কোমরগঞ্জ": null,
+  "DHAKA_METRO::shia mosque": null,
+  "DHAKA_METRO::শিয়া মসজিদ": {
+    "lat": 23.7620647,
+    "lng": 90.3591241,
+    "display_name": "শিয়া জামে মসজিদ, Tajmahal Road, চানমিয়া হাউজিং, মোহাম্মদিয়া হাউজিং সোসাইটি, মোহাম্মদপুর, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::cantonment signal gate": null,
+  "DHAKA_METRO::ক্যান্টনমেন্ট সিগন্যাল গেট": null,
+  "DHAKA METRO::rajendrapur": {
+    "lat": 23.6633331,
+    "lng": 90.3901193,
+    "display_name": "Rajendrapur Bus Stop, Dhaka - Mawa Hwy, Baghair, ঢাকা-মাওয়া এক্সপ্রেসওয়ে, ঝিলমিল আবাসিক, কেরানীগঞ্জ, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1310, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::bishwa road": {
+    "lat": 23.8212083,
+    "lng": 90.4195365,
+    "display_name": "Kuril Bishwa Road Bus Stop, প্রগতি সরণী, নিকুঞ্জ ১, কুরাতলি, কুড়িল, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "bus_station"
+  },
+  "DHAKA_METRO::tikatuli": {
+    "lat": 23.7189757,
+    "lng": 90.424011,
+    "display_name": "টিকাটুলি, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::keraniganj": {
+    "lat": 23.6983432,
+    "lng": 90.3472708,
+    "display_name": "কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "administrative"
+  },
+  "DHAKA_METRO::konabari": {
+    "lat": 23.7952327,
+    "lng": 90.348402,
+    "display_name": "Mazar Road Konabari, Bus stop, মিরপুর বেড়িবাধ সড়ক, উত্তর বিশিল, বিশিল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::eden college": {
+    "lat": 23.7287949,
+    "lng": 90.3871052,
+    "display_name": "ইডেন মহিলা কলেজ, মিরপুর রোড, পলাশী, নীলক্ষেত, আজিমপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1209, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::shishu mela": {
+    "lat": 23.7729988,
+    "lng": 90.3674856,
+    "display_name": "Shishu Mela Bus Stop, Bus station, মিরপুর রোড, জেনেভা ক্যাম্প, শ্যামলী, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::kakrail": {
+    "lat": 23.73114,
+    "lng": 90.4028952,
+    "display_name": "বাংলাদেশ সুপ্রীম কোর্ট, Bhasani road, কাকরাইল, সেগুনবাগিচা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "courthouse"
+  },
+  "DHAKA_METRO::kharshur": null,
+  "DHAKA_METRO::খারশুর": null,
+  "DHAKA_METRO::urojahaj crossing": null,
+  "DHAKA_METRO::উড়োজাহাজক্রসিং": null,
+  "DHAKA_METRO::bashundhara": {
+    "lat": 23.8239025,
+    "lng": 90.4699552,
+    "display_name": "Bashundhara Kings Arena, N Block Road No 19B, নুরপাড়া, ব্লক পি, বেপারী পাড়া, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "stadium"
+  },
+  "DHAKA_METRO::jashimuddin": {
+    "lat": 23.8608721,
+    "lng": 90.4004138,
+    "display_name": "Jashimuddin Bus Stopage, Uttara, ঢাকা-ময়মনসিংহ মহাসড়ক, সেক্টর ৬, উত্তরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1276, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::syedpur": null,
+  "DHAKA_METRO::সৈয়দপুর": {
+    "lat": 23.6551035,
+    "lng": 90.3056196,
+    "display_name": "আল-আরাফাহ্ ইসলামী ব্যাংক সৈয়দপুর-এজেন্ট ব্যাংকিং, Sarder Bari Road, রাজানগর, সিরাজদিখান উপজেলা, মুন্সিগঞ্জ জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "bank"
+  },
+  "DHAKA_METRO::mirpur-6": {
+    "lat": 23.8105081,
+    "lng": 90.3635557,
+    "display_name": "মিরপুর ৬, মিরপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::khilkhet": {
+    "lat": 23.8316678,
+    "lng": 90.4248321,
+    "display_name": "খিলক্ষেত, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::bangabandhu avenue": null,
+  "DHAKA_METRO::বঙ্গবন্ধু এভিনিউ": {
+    "lat": 23.7266991,
+    "lng": 90.4120113,
+    "display_name": "শহীদ আবরার ফাহাদ এভিনিউ, কাপ্তান বাজার, ঠাটারী বাজার, গুলিস্তান, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "primary"
+  },
+  "DHAKA_METRO::shewra": {
+    "lat": 23.8190439,
+    "lng": 90.4155151,
+    "display_name": "Shewra Bus stop, নতুন বিমানবন্দর সড়ক, নিকুঞ্জ ১, নিকুঞ্জ, জোয়ার সাহারা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::dhaka college": {
+    "lat": 23.7349651,
+    "lng": 90.3817749,
+    "display_name": "ঢাকা কলেজ, মিরপুর রোড, নীলক্ষেত, আজিমপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::nayabazar (2nd buriganga bridge)": null,
+  "DHAKA_METRO::নয়াবাজার (২নং বুড়িগঙ্গা সেতু)": null,
+  "DHAKA_METRO::proshika": {
+    "lat": 23.8096296,
+    "lng": 90.36101,
+    "display_name": "Proshika More Bus Stop, Milk Vita Road, মিরপুর ৬, মিরপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::kurmitola general hospital": {
+    "lat": 23.8192623,
+    "lng": 90.4097811,
+    "display_name": "কুর্মিটোলা জেনারেল হাসপাতাল, নতুন বিমানবন্দর সড়ক, জিয়া কলোনি, বারিধারা ডিওএইচএস, জোয়ার সাহারা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "hospital"
+  },
+  "DHAKA_METRO::mohammadpur": {
+    "lat": 23.7632723,
+    "lng": 90.359824,
+    "display_name": "মোহাম্মদপুর, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "administrative"
+  },
+  "DHAKA_METRO::gulshan-1": {
+    "lat": 23.7799831,
+    "lng": 90.4153558,
+    "display_name": "Gulshan 1, গুলশান, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1212, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::rajmoni": {
+    "lat": 23.7136326,
+    "lng": 90.401597,
+    "display_name": "Rajmoni villa, 9/2, Armanian Street, বেচারাম দেউড়ি, নলগোলা, আরমানিটোলা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1100, বাংলাদেশ",
+    "type": "yes"
+  },
+  "DHAKA_METRO::mirpur-10": {
+    "lat": 23.8083649,
+    "lng": 90.3682614,
+    "display_name": "মিরপুর ১০, বেগম রোকেয়া সরণী, মিরপুর ৬, মিরপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "station"
+  },
+  "DHAKA_METRO::ati bazar": {
+    "lat": 23.7284619,
+    "lng": 90.2941271,
+    "display_name": "Ati Bazar - Kalatia Road, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1313, বাংলাদেশ",
+    "type": "secondary"
+  },
+  "DHAKA_METRO::uttara": {
+    "lat": 23.8693275,
+    "lng": 90.3926893,
+    "display_name": "উত্তরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1231, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::ikuria": null,
+  "DHAKA_METRO::ইকুরিয়া": {
+    "lat": 23.6831129,
+    "lng": 90.4195817,
+    "display_name": "ইকুরিয়া, মিরেরবাগ, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1204, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::md. zillur rahman flyover": null,
+  "DHAKA_METRO::মোঃ জিলুর রহমান ফ্লাইওভার": null,
+  "DHAKA_METRO::মোঃ জিল্লুর রহমান ফ্লাইওভার": null,
+  "DHAKA_METRO::bandura": null,
+  "DHAKA_METRO::বান্দুরা": {
+    "lat": 23.6438112,
+    "lng": 90.5439722,
+    "display_name": "বন্দর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "administrative"
+  },
+  "DHAKA_METRO::kochukhet": {
+    "lat": 23.7960232,
+    "lng": 90.3891108,
+    "display_name": "কচুক্ষেত, কাফরুল, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1206, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::basila bridge": null,
+  "DHAKA_METRO::বসিলা ব্রীজ": null,
+  "DHAKA_METRO::বছিলা": {
+    "lat": 23.7510146,
+    "lng": 90.3541021,
+    "display_name": "বছিলা সড়ক, গ্রীন ভিউ হাউজিং, চাঁদ উদ্যান, বসিলা, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "secondary"
+  },
+  "DHAKA_METRO::khilgaon": {
+    "lat": 23.7506546,
+    "lng": 90.4232818,
+    "display_name": "খিলগাঁও, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1219, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::babubazar": {
+    "lat": 23.7052936,
+    "lng": 90.3990892,
+    "display_name": "Sazzad And Rayhan Electric, 1 Babubazar Bridge, Keraniganj, বাবু বাজার সেতু (বুড়িগঙ্গা ২য় সেতু), কাঠুরিয়া, জিঞ্জিরা, কেরানীগঞ্জ, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1310, বাংলাদেশ",
+    "type": "electronics"
+  },
+  "DHAKA_METRO::kapasia": {
+    "lat": 23.9273322,
+    "lng": 90.5484454,
+    "display_name": "Kapasia More Bus Stop কাপাসিয়া মোড় বাস স্টপ, Kaliganj-Ghorashal Highway, কালিগঞ্জ, কালীগঞ্জ উপজেলা, গাজীপুর জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::titumir college": {
+    "lat": 23.7816433,
+    "lng": 90.4039624,
+    "display_name": "Government Titumir College, 11 Bir Uttam AK Khandakar Rd, কড়াইল, গুলশান, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 2467, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::darussalam": {
+    "lat": 23.7570988,
+    "lng": 90.3704455,
+    "display_name": "Darussalam, Block-B, Lalmatia, Lalmatia, মোহাম্মদপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::eastern housing": {
+    "lat": 23.8305833,
+    "lng": 90.3507845,
+    "display_name": "ইস্টার্ন হাউজিং, পল্লবী, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::motijheel (hirajheel)": null,
+  "DHAKA_METRO::মতিঝিল (হীরাঝিল)": null,
+  "DHAKA_METRO::mawa ferry ghat": {
+    "lat": 23.6356375,
+    "lng": 90.3450264,
+    "display_name": "Ferry Ghat Jame Masjid, Dholesshori 2 No. Bridge, Mawa, ঢাকা-মাওয়া এক্সপ্রেসওয়ে, বাসাইল, সিরাজদিখান উপজেলা, মুন্সিগঞ্জ জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::mirpur (zoo)": {
+    "lat": 23.8122229,
+    "lng": 90.3469233,
+    "display_name": "Bangladesh National Zoo, চিড়িয়াখানা সড়ক, কাজি ফুরি, নবাবেরবাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "zoo"
+  },
+  "DHAKA_METRO::takarpur": null,
+  "DHAKA_METRO::টকরপুর": null,
+  "DHAKA_METRO::diabari": {
+    "lat": 23.8738492,
+    "lng": 90.3674197,
+    "display_name": "দিয়াবাড়ি, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1231, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::cherag ali": {
+    "lat": 23.9057737,
+    "lng": 90.3991089,
+    "display_name": "চেরাগ আলী, টঙ্গী, গাজীপুর সদর উপজেলা, গাজীপুর জেলা, ঢাকা বিভাগ, 1712, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::dhamrai": null,
+  "DHAKA_METRO::ধামরাই": null,
+  "DHAKA_METRO::maona chowrasta": null,
+  "DHAKA_METRO::মাওনা চৌরাস্তা": null,
+  "DHAKA_METRO::মাওনা": null,
+  "DHAKA_METRO::agla bazar": null,
+  "DHAKA_METRO::আগলাবাজার": null,
+  "DHAKA_METRO::shialbari": {
+    "lat": 23.8099324,
+    "lng": 90.3579062,
+    "display_name": "শিয়ালবাড়ী, বড়বাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::kadamtali": {
+    "lat": 23.6851838,
+    "lng": 90.4489623,
+    "display_name": "কদমতলী, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1236, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::house building": {
+    "lat": 23.8748268,
+    "lng": 90.4006897,
+    "display_name": "House Building, ঢাকা-ময়মনসিংহ মহাসড়ক, আব্দুল্লাহপুর, উত্তরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1276, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::amin bazar": {
+    "lat": 23.789721,
+    "lng": 90.324752,
+    "display_name": "Amin Bazar, ঢাকা - আরিচা মহাসড়ক, আমিনবাজার, সালেহপুর, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1348, বাংলাদেশ",
+    "type": "construction"
+  },
+  "DHAKA_METRO::natun bazar": null,
+  "DHAKA_METRO::নতুন বাজার": {
+    "lat": 23.7982944,
+    "lng": 90.4239709,
+    "display_name": "নতুন বাজার, বারিধারা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1212, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::gulistan": {
+    "lat": 23.7246578,
+    "lng": 90.4102205,
+    "display_name": "Teletalk Bangladesh Limited, ফনিক্স রোড, আনন্দবাজার, ফুলবাড়িয়া, গুলিস্তান, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "mobile_phone"
+  },
+  "DHAKA_METRO::tt para": null,
+  "DHAKA_METRO::টিটিপাড়া": {
+    "lat": 23.7263266,
+    "lng": 90.4227994,
+    "display_name": "বাংলাদেশ ব্যাংক, কমলাপুর বক্স কালভার্ট রোড, ব্যাংক কলোনী, দক্ষিণ কমলাপুর, কমলাপুর, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "bank"
+  },
+  "DHAKA_METRO::nabinagar (savar)": {
+    "lat": 23.9088688,
+    "lng": 90.2950381,
+    "display_name": "Bangladesh Erection,Manufacturer, Dewan Idris Sarak, বিশমাইল, নবীনগর, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1341, বাংলাদেশ",
+    "type": "works"
+  },
+  "DHAKA_METRO::mascot plaza": {
+    "lat": 23.8742523,
+    "lng": 90.4001618,
+    "display_name": "Mascot Plaza, সড়ক ৩৫, সেক্টর ৬, উত্তরা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1276, বাংলাদেশ",
+    "type": "mall"
+  },
+  "DHAKA_METRO::abul hotel": {
+    "lat": 23.7546684,
+    "lng": 90.4155922,
+    "display_name": "আবুল হোটেল, ডি আই টি সড়ক, পশ্চিম হাজিপাড়া, পূর্ব নয়াটোলা, নয়াটোলা, মগবাজার, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1219, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::notun bazar": {
+    "lat": 23.7982944,
+    "lng": 90.4239709,
+    "display_name": "নতুন বাজার, বারিধারা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1212, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::mirpur-11/2": {
+    "lat": 23.8177034,
+    "lng": 90.3706598,
+    "display_name": "Shahin Pharmacy(শাহীন ফার্মেসি), ২, 5, মিরপুর ১৩, মিরপুর ১১, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "pharmacy"
+  },
+  "DHAKA_METRO::bangladesh bank": {
+    "lat": 23.7263266,
+    "lng": 90.4227994,
+    "display_name": "বাংলাদেশ ব্যাংক, কমলাপুর বক্স কালভার্ট রোড, ব্যাংক কলোনী, দক্ষিণ কমলাপুর, কমলাপুর, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "bank"
+  },
+  "DHAKA_METRO::madanpur": {
+    "lat": 23.6922509,
+    "lng": 90.5470311,
+    "display_name": "মদনপুর, বন্দর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1431, বাংলাদেশ",
+    "type": "village"
+  },
+  "DHAKA_METRO::mohammadpur shia mosque": null,
+  "DHAKA_METRO::মোহাম্মদপুর শিয়া মসজিদ": null,
+  "DHAKA_METRO::kanchpur": {
+    "lat": 23.7062107,
+    "lng": 90.5211599,
+    "display_name": "কাঁচপুর (উত্তর), N2, সেনপাড়া, কাঁচপুর, সোনারগাঁও উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1430, বাংলাদেশ",
+    "type": "bus_station"
+  },
+  "DHAKA_METRO::zoo": {
+    "lat": 23.8088672,
+    "lng": 90.3459662,
+    "display_name": "চিড়িয়াখানা লেক, নবাবেরবাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "lake"
+  },
+  "DHAKA_METRO::arambagh": {
+    "lat": 23.73077,
+    "lng": 90.4197641,
+    "display_name": "Arambagh, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::sainik club": {
+    "lat": 23.79123,
+    "lng": 90.399527,
+    "display_name": "সেনা সিনেমা হল, সড়ক ১, চেয়ারম্যান বাড়ি, কড়াইল, গুলশান, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 2467, বাংলাদেশ",
+    "type": "cinema"
+  },
+  "DHAKA_METRO::uttara (raniganj)": null,
+  "DHAKA_METRO::উত্তরা (রানীগঞ্জ)": null,
+  "DHAKA_METRO::sultana kamal bridge": null,
+  "DHAKA_METRO::সুলতানা কামাল ব্রীজ": null,
+  "DHAKA_METRO::mugda": {
+    "lat": 23.7291223,
+    "lng": 90.4335651,
+    "display_name": "মুগদা, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::jirabo": {
+    "lat": 23.9133723,
+    "lng": 90.319522,
+    "display_name": "Jirabo, Zirabo to Bishmail Road, জিরাবো, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1341, বাংলাদেশ",
+    "type": "bus_station"
+  },
+  "DHAKA_METRO::ashulia": {
+    "lat": 23.8969898,
+    "lng": 90.3289577,
+    "display_name": "আশুলিয়া, সুজাবাদ, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1341, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::mirpur dohs": {
+    "lat": 23.8358122,
+    "lng": 90.3597323,
+    "display_name": "Defence Services Command and Staff College Bangladesh, বেগম রোকেয়া সরণী, আলুব্দি, মিরপুর সেনানিবাস, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::bhashantek": {
+    "lat": 23.8135866,
+    "lng": 90.3898195,
+    "display_name": "ভাষানটেক, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1206, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::kashimpur": {
+    "lat": 23.9416034,
+    "lng": 90.3235298,
+    "display_name": "Kashimpur Bypass Road, নরসিংহপুর, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1349, বাংলাদেশ",
+    "type": "secondary"
+  },
+  "DHAKA_METRO::baruakhali": null,
+  "DHAKA_METRO::বারুয়াখালী": null,
+  "DHAKA_METRO::mirpur-11": {
+    "lat": 23.8190959,
+    "lng": 90.3652809,
+    "display_name": "মিরপুর ১১, বেগম রোকেয়া সরণী, মিরপুর ৭, মিরপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "station"
+  },
+  "DHAKA_METRO::konakhola": {
+    "lat": 23.7058812,
+    "lng": 90.3458291,
+    "display_name": "Konakhola -Kholamora -Brahmonkitta Road, Bharalia, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1312, বাংলাদেশ",
+    "type": "secondary"
+  },
+  "DHAKA_METRO::chashara bus stand": {
+    "lat": 23.6251284,
+    "lng": 90.4984039,
+    "display_name": "Chashara Bus Stand, ঢাকা-নারায়ণগঞ্জ সংযোগ সড়ক, নারায়ণগঞ্জ, নারায়ণগঞ্জ সদর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1400, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::mirpur 11.5": {
+    "lat": 23.8167491,
+    "lng": 90.3667949,
+    "display_name": "Bangladesh Shishu Academy (Mirpur Branch)(বাংলাদেশ শিশু একাডেমী (মিরপুর শাখা)), ৫, 4, মিরপুর ১০, মিরপুর ১১, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "government"
+  },
+  "DHAKA_METRO::pragati sarani": {
+    "lat": 23.8138098,
+    "lng": 90.4210738,
+    "display_name": "Pragati Sarani, নদ্দা, গুলশান, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "primary"
+  },
+  "DHAKA_METRO::amulia staff quarter": {
+    "lat": 23.7375942,
+    "lng": 90.4822558,
+    "display_name": "আমুলিয়া পূর্বপাড়া মসজিদ, R112, শেখের জায়গা, আমুলিয়া, নাসিরাবাদ, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1360, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::rajarbagh": {
+    "lat": 23.7397866,
+    "lng": 90.4200593,
+    "display_name": "Rajarbagh Bus stop, আউটার সার্কুলার রোড, কমলাপুর ইনল্যান্ড কন্টেইনার ডিপো, দক্ষিণ কমলাপুর, কমলাপুর, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::motijheel (shapla chattar)": null,
+  "DHAKA_METRO::মতিঝিল (শাপলা চত্তর)": null,
+  "DHAKA_METRO::মতিঝিল": {
+    "lat": 23.7272598,
+    "lng": 90.4211957,
+    "display_name": "মতিঝিল, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::hotapara": null,
+  "DHAKA_METRO::হোতাপাড়া": null,
+  "DHAKA_METRO::shanir akhra": null,
+  "DHAKA_METRO::শনির আখড়া": {
+    "lat": 23.7036614,
+    "lng": 90.4508803,
+    "display_name": "শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1236, বাংলাদেশ",
+    "type": "town"
+  },
+  "DHAKA_METRO::boxnagar": {
+    "lat": 23.8068989,
+    "lng": 90.3512528,
+    "display_name": "Dada Motors and Car Decoration, 54, Boxnagar, চিড়িয়াখানা সড়ক, মিরপুর ৩, নবাবেরবাগ, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "car_repair"
+  },
+  "DHAKA_METRO::bagher bazar": null,
+  "DHAKA_METRO::বাঘের বাজার": null,
+  "DHAKA_METRO::sayedabad": {
+    "lat": 23.7155268,
+    "lng": 90.4293093,
+    "display_name": "Sayedabad Golapbag Bus Stand, Bus ticket agency, ঢাকা এলিভেটেড এক্সপ্রেসওয়ে, Chowdhuripara Block C, দক্ষিণ মুগদা, গোলাপবাগ, মগবাজার, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1219, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::mohammadpur (basila road)": null,
+  "DHAKA_METRO::মোহাম্মদপুর (বসিলা রোড)": null,
+  "DHAKA_METRO::mayor mohammad hanif flyover": {
+    "lat": 23.7161177,
+    "lng": 90.4217322,
+    "display_name": "যাত্রাবাড়ি-গুলিস্তান ফ্লাইওভার, ঋষিপাড়া, করাতিটোলা, সায়দাবাদ, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "trunk"
+  },
+  "DHAKA_METRO::zillur rahman flyover": null,
+  "DHAKA_METRO::জিলুর রহমান ফ্লাইওভার": null,
+  "DHAKA_METRO::abdullahpur jail": null,
+  "DHAKA_METRO::আব্দুল্লাহপুর জেলখানা": null,
+  "DHAKA_METRO::kalshi": {
+    "lat": 23.8218238,
+    "lng": 90.3773602,
+    "display_name": "কালশী, মিরপুর, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::hemayetpur": {
+    "lat": 23.7933503,
+    "lng": 90.2811646,
+    "display_name": "Noyahati Rd, Hemayet Pur, Bangladesh, ঢাকা-আরিচা মহাসড়ক, হেমায়েতপুর, বলিয়ারপুর, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1347, বাংলাদেশ",
+    "type": "mobile_phone"
+  },
+  "DHAKA_METRO::kalapani": {
+    "lat": 23.8369457,
+    "lng": 90.377151,
+    "display_name": "কালাপানি, মানিকদি, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "canal"
+  },
+  "DHAKA_METRO::bhulta": null,
+  "DHAKA_METRO::ভুলতা": null,
+  "DHAKA_METRO::purobi": {
+    "lat": 23.8190612,
+    "lng": 90.3652321,
+    "display_name": "Sare 11, বেগম রোকেয়া সরণী, মিরপুর ৭, মিরপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::maniknagar": {
+    "lat": 23.7231537,
+    "lng": 90.4328687,
+    "display_name": "মানিকনগর, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::mohammadpur (asad avenue)": {
+    "lat": 23.7601908,
+    "lng": 90.3703916,
+    "display_name": "Peoples university Of Bangladesh (PUB), 3/2, Block # A, আসাদ এভিনিউ, চানমিয়া হাউজিং, বাঁশবাড়ি, লালমাটিয়া, মোহাম্মদপুর, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1207, বাংলাদেশ",
+    "type": "university"
+  },
+  "DHAKA_METRO::beraid": {
+    "lat": 23.7999829,
+    "lng": 90.4757268,
+    "display_name": "বেরাইদ, পাঁচখোলা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1460, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::jurain": {
+    "lat": 23.6962458,
+    "lng": 90.4343127,
+    "display_name": "জুরাইন, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1204, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::sonargaon": {
+    "lat": 23.7536859,
+    "lng": 90.3765857,
+    "display_name": "Sonargaon, মিরপুর রোড, লালমাটিয়া, মোহাম্মদপুর, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1215, বাংলাদেশ",
+    "type": "pastry"
+  },
+  "DHAKA_METRO::new airport": {
+    "lat": 23.8398866,
+    "lng": 90.4172634,
+    "display_name": "নতুন বিমানবন্দর সড়ক, নিকুঞ্জ ২, নিকুঞ্জ, খিলক্ষেত, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "trunk"
+  },
+  "DHAKA_METRO::stadium": {
+    "lat": 23.8068797,
+    "lng": 90.3636422,
+    "display_name": "শের-ই-বাংলা জাতীয় ক্রিকেট স্টেডিয়াম, মিরপুর রোড, নন্দেরবাগ, বাগবাড়ী, গাবতলী, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "stadium"
+  },
+  "DHAKA_METRO::science lab": {
+    "lat": 23.7502864,
+    "lng": 90.3867814,
+    "display_name": "Lab Science, গ্রীন রোড, লেক সার্কাস, পান্থপথ, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "pharmacy"
+  },
+  "DHAKA_METRO::sukrabad": {
+    "lat": 23.7527619,
+    "lng": 90.3789905,
+    "display_name": "Sukrabad road, লেক সার্কাস, শুক্রাবাদ, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1215, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::ruhitpur": {
+    "lat": 23.6859621,
+    "lng": 90.3077495,
+    "display_name": "রুহিতপুর, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1313, বাংলাদেশ",
+    "type": "village"
+  },
+  "DHAKA_METRO::t&t": {
+    "lat": 23.7005876,
+    "lng": 90.4280445,
+    "display_name": "Khan Monjil, 56,D.I.T.Plot, Satish Sarker Road, বাংলাদেশ ব্যাংক কলোনী, পশ্চিম জুরাইন, মীর হাজিরবাগ, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1204, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::russel square": null,
+  "DHAKA_METRO::রাসেল স্কয়ার": null,
+  "DHAKA_METRO::konapara": {
+    "lat": 23.7158229,
+    "lng": 90.4672934,
+    "display_name": "কোনাপাড়া, পাড়াডোগার, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1362, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::boikali hotel": null,
+  "DHAKA_METRO::বৈকালী হোটেল": null,
+  "DHAKA_METRO::mirpur-14": {
+    "lat": 23.7988425,
+    "lng": 90.3847119,
+    "display_name": "মিরপুর ১৪, মিরপুর, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1206, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA METRO::সায়েদাবাদ": null,
+  "DHAKA_METRO::nandan park": null,
+  "DHAKA_METRO::নন্দনপার্ক": null,
+  "DHAKA_METRO::malibagh chowdhury para": null,
+  "DHAKA_METRO::মালিবাগ চৌধুরীপাড়া": null,
+  "DHAKA_METRO::pagla bazar": {
+    "lat": 23.6616985,
+    "lng": 90.4565974,
+    "display_name": "Pagla Bazar Jame Mosjid, ঢাকা-নারায়ণগঞ্জ সড়ক, পাগলা, ফতুল্লা, নারায়ণগঞ্জ সদর উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1401, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::baipail": {
+    "lat": 23.905723,
+    "lng": 90.323151,
+    "display_name": "T-shirt factory Bangladesh, Manufacturer, ঢাকা–আশুলিয়া এলিভেটেড এক্সপ্রেসওয়ে, Civil Aviation Staff Quarter, সেক্টর ৯, আশুলিয়া, সুজাবাদ, সাভার উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1341, বাংলাদেশ",
+    "type": "works"
+  },
+  "DHAKA_METRO::kamalapur station": {
+    "lat": 23.7305398,
+    "lng": 90.4268579,
+    "display_name": "কমলাপুর রেলওয়ে স্টেশন, আউটার সার্কুলার রোড, কমলাপুর ইনল্যান্ড কন্টেইনার ডিপো, দক্ষিণ কমলাপুর, কমলাপুর, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1203, বাংলাদেশ",
+    "type": "station"
+  },
+  "DHAKA_METRO::banasree": {
+    "lat": 23.7617123,
+    "lng": 90.4312774,
+    "display_name": "বনশ্রী, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1219, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA METRO::rajabari": {
+    "lat": 23.8827607,
+    "lng": 90.4181899,
+    "display_name": "রাজাবাড়ী, ফায়দাবাদ, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1710, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::moghbazar": {
+    "lat": 23.7468095,
+    "lng": 90.3981146,
+    "display_name": "মগবাজার-মৌচাক ফ্লাইওভার, সবজি বাগান, নিউ ইস্কাটন, কাওরান বাজার, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1234, বাংলাদেশ",
+    "type": "primary"
+  },
+  "DHAKA_METRO::shahbagh": {
+    "lat": 23.739465,
+    "lng": 90.3959846,
+    "display_name": "শাহবাগ, কাজী নজরুল ইসলাম এভিনিউ, সবজি বাগান, বাংলা মোটর, শাহবাগ, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1205, বাংলাদেশ",
+    "type": "station"
+  },
+  "DHAKA_METRO::katabon": {
+    "lat": 23.7384612,
+    "lng": 90.3912214,
+    "display_name": "Katabon Mosque Complex, কাঁটাবন রোড, নীলক্ষেত, শাহবাগ, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1209, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::gazipur chowrasta": null,
+  "DHAKA_METRO::গাজীপুর চৌরাস্তা": null,
+  "DHAKA_METRO::borpa": {
+    "lat": 23.7472957,
+    "lng": 90.5451558,
+    "display_name": "বরপা, রূপগঞ্জ উপজেলা, নারায়নগঞ্জ জেলা, ঢাকা বিভাগ, 1462, বাংলাদেশ",
+    "type": "village"
+  },
+  "DHAKA_METRO::khamarbari": {
+    "lat": 23.7584744,
+    "lng": 90.3832482,
+    "display_name": "Khamarbari, মানিক মিয়া এভিনিউ, মণিপুরি পাড়া, সোবহানবাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1215, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::palashi": {
+    "lat": 23.7281373,
+    "lng": 90.3892069,
+    "display_name": "house tuitor building, palashi mor, জহির রায়হান সরণী সড়ক, পলাশী, নীলক্ষেত, আজিমপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "yes"
+  },
+  "DHAKA_METRO::mawa ghat": {
+    "lat": 23.6356375,
+    "lng": 90.3450264,
+    "display_name": "Ferry Ghat Jame Masjid, Dholesshori 2 No. Bridge, Mawa, ঢাকা-মাওয়া এক্সপ্রেসওয়ে, বাসাইল, সিরাজদিখান উপজেলা, মুন্সিগঞ্জ জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::ubl": null,
+  "DHAKA_METRO::ইউবিএল": null,
+  "DHAKA_METRO::dhanmondi": {
+    "lat": 23.7457765,
+    "lng": 90.3696841,
+    "display_name": "পশ্চিম ধানমন্ডি, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "borough"
+  },
+  "DHAKA_METRO::bijoy sarani": {
+    "lat": 23.7683525,
+    "lng": 90.3918572,
+    "display_name": "প্রধানমন্ত্রীর কার্যালয়, Office Of The Prime Minister Bangladesh, বিজয় সরণী, এলেনবাড়ী, তেজগাঁও, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1212, বাংলাদেশ",
+    "type": "government"
+  },
+  "DHAKA_METRO::biman bandar (airport)": null,
+  "DHAKA_METRO::বিমানবন্দর": {
+    "lat": 23.8431441,
+    "lng": 90.4053032,
+    "display_name": "হযরত শাহজালাল আন্তর্জাতিক বিমানবন্দর, Airport Road, বিআরটি লাইন ৩, কসাইবাড়ী, আজমপুর, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "aerodrome"
+  },
+  "DHAKA_METRO::dhaleshwari": {
+    "lat": 23.6551432,
+    "lng": 90.3315085,
+    "display_name": "ধলেশ্বরী নদী, হযরতপুর, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "river"
+  },
+  "DHAKA_METRO::bangla college": {
+    "lat": 23.7849521,
+    "lng": 90.3527616,
+    "display_name": "সরকারি বাঙলা কলেজ, Govt. Bangla College Foot Way, নন্দেরবাগ, সড়ক গবেষণাগার, টোলারবাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::jatrabari": {
+    "lat": 23.7093978,
+    "lng": 90.433806,
+    "display_name": "যাত্রাবাড়ী, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1232, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::chowrasta": {
+    "lat": 23.718737,
+    "lng": 90.3646156,
+    "display_name": "Munshihati - Chowrasta Road, সুলতানগঞ্জ, কামরাঙ্গীরচর, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, 1312, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::mirpur rupnagar": {
+    "lat": 23.8122229,
+    "lng": 90.3469233,
+    "display_name": "Bangladesh National Zoo, চিড়িয়াখানা সড়ক, কাজি ফুরি, নবাবেরবাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "zoo"
+  },
+  "DHAKA_METRO::nadda": {
+    "lat": 23.8103727,
+    "lng": 90.4195237,
+    "display_name": "নদ্দা, গুলশান, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1229, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::sadarghat": {
+    "lat": 23.705892,
+    "lng": 90.4092857,
+    "display_name": "BIWTA Dhaka River Port, Sadarghat, বাংলাবাজার, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1100, বাংলাদেশ",
+    "type": "beach"
+  },
+  "DHAKA_METRO::kalabagan": {
+    "lat": 23.7471276,
+    "lng": 90.38322,
+    "display_name": "Kalabagan Area, ঢাকা, ঢাকা মহানগর, Dhaka South City Corporation, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::proshika mor": null,
+  "DHAKA_METRO::প্রশিকা মোড়": null,
+  "DHAKA_METRO::প্রশিকা": null,
+  "DHAKA_METRO::shewra bazar": null,
+  "DHAKA_METRO::শেওড়াবাজার": null,
+  "DHAKA_METRO::shah ali mazar": {
+    "lat": 23.7974104,
+    "lng": 90.3517467,
+    "display_name": "Hazrat Shah Ali Market, মাজার রোড, কলওয়ালা পাড়া, দক্ষিণ বিশিল, বিশিল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "marketplace"
+  },
+  "DHAKA_METRO::shafipur": null,
+  "DHAKA_METRO::সফিপুর": null,
+  "DHAKA_METRO::azimpur (dhakeshwari)": null,
+  "DHAKA_METRO::আজিমপুর (ঢাকেশ্বরী)": null,
+  "DHAKA_METRO::ঢাকেশ্বরী": {
+    "lat": 23.7229587,
+    "lng": 90.3902478,
+    "display_name": "ঢাকেশ্বরী জাতীয় মন্দির, অর্ফানেজ রোড, খাজে দেওয়ান, বকশীবাজার, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1211, বাংলাদেশ",
+    "type": "place_of_worship"
+  },
+  "DHAKA_METRO::baniajuri": null,
+  "DHAKA_METRO::বানিয়াজুড়ি": null,
+  "DHAKA_METRO::kazla": null,
+  "DHAKA_METRO::কাজলা": {
+    "lat": 23.7111572,
+    "lng": 90.4434998,
+    "display_name": "কাজলা, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1232, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::mouchak (flyover)": {
+    "lat": 23.7477186,
+    "lng": 90.400918,
+    "display_name": "মগবাজার-মৌচাক ফ্লাইওভার, সবজি বাগান, নিউ ইস্কাটন, মগবাজার, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1248, বাংলাদেশ",
+    "type": "primary"
+  },
+  "DHAKA_METRO::demra": {
+    "lat": 23.7284914,
+    "lng": 90.4974041,
+    "display_name": "ডেমরা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1360, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::farmgate": {
+    "lat": 23.7590394,
+    "lng": 90.3871113,
+    "display_name": "ফার্মগেট, বিমানবন্দর সড়ক, ফার্মগেট, তেজগাঁও, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1215, বাংলাদেশ",
+    "type": "station"
+  },
+  "DHAKA_METRO::bangla motor": {
+    "lat": 23.7458397,
+    "lng": 90.3949387,
+    "display_name": "বাংলা মোটর, Old Eskaton, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1234, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA_METRO::pallabi (mirpur-12)": {
+    "lat": 23.8271389,
+    "lng": 90.3638389,
+    "display_name": "Bangladesh Maritime University, BMU, Road 14, বর্ধিত পল্লবী, পল্লবী, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "university"
+  },
+  "DHAKA_METRO::kamrangirchar (beribadh)": {
+    "lat": 23.7145473,
+    "lng": 90.3813578,
+    "display_name": "Kamrangirchar Bus Stop, সদরঘাট - গাবতলী সড়ক, কামালবাগ, নলগোলা, বাবু বাজার, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1211, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::postogola": {
+    "lat": 23.6917791,
+    "lng": 90.4287048,
+    "display_name": "পোস্তগোলা, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1204, বাংলাদেশ",
+    "type": "suburb"
+  },
+  "DHAKA_METRO::bangabandhu college": null,
+  "DHAKA_METRO::বঙ্গবন্ধু কলেজ": null,
+  "DHAKA_METRO::বঙ্গবন্ধু": {
+    "lat": 23.7378717,
+    "lng": 90.3925174,
+    "display_name": "বঙ্গবন্ধু শেখ মুজিবুর রহমান হল, হাতিরপুল, শাহবাগ, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::college gate": {
+    "lat": 23.7503675,
+    "lng": 90.4199166,
+    "display_name": "College Gate, Ansar HQ W Aly, Chowdhuripara Block C, গুলবাগ, চৌধুরিপাড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1219, বাংলাদেশ",
+    "type": "college"
+  },
+  "DHAKA_METRO::mirpur-1": {
+    "lat": 23.801924,
+    "lng": 90.3523456,
+    "display_name": "মিরপুর ১, শাহ আলী বাগ, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1216, বাংলাদেশ",
+    "type": "quarter"
+  },
+  "DHAKA METRO::kapasia": {
+    "lat": 23.9273322,
+    "lng": 90.5484454,
+    "display_name": "Kapasia More Bus Stop কাপাসিয়া মোড় বাস স্টপ, Kaliganj-Ghorashal Highway, কালিগঞ্জ, কালীগঞ্জ উপজেলা, গাজীপুর জেলা, ঢাকা বিভাগ, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::janapath mor": {
+    "lat": 23.7126123,
+    "lng": 90.4281694,
+    "display_name": "জনপথ মোড়, অতিশ দীপঙ্কর রোড, করাতিটোলা, সায়দাবাদ, শনির আখড়া, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1232, বাংলাদেশ",
+    "type": "yes"
+  },
+  "DHAKA METRO::konabari": {
+    "lat": 23.7950603,
+    "lng": 90.3482823,
+    "display_name": "Konabari Bus Stop, Bus stop, মিরপুর বেড়িবাধ সড়ক, উত্তর বিশিল, বিশিল, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA METRO::kakoli": {
+    "lat": 23.7752815,
+    "lng": 90.3638404,
+    "display_name": "Kakoli, Holy Lane, ঢাকা হাউজিং, উত্তর শ্যামলী, শ্যামলী, ঢাকা, ঢাকা মহানগর, Dhaka North City Corporation, ঢাকা বিভাগ, 1916, বাংলাদেশ",
+    "type": "yes"
+  },
+  "DHAKA METRO::hotapara": null,
+  "DHAKA METRO::হোতাপাড়া": null,
+  "DHAKA_METRO::dhopkhola": null,
+  "DHAKA_METRO::ধোপখোলা": null,
+  "DHAKA_METRO::chunkutia": {
+    "lat": 23.695502,
+    "lng": 90.3985875,
+    "display_name": "Chunkutiya Bus stop, Chunkutia, Dhaka Keranigonj, Keraniganj, N802, ঝাউবাড়ি, নাজিরাবাগ, শুভাড্ডা, কেরাণীগঞ্জ উপজেলা, ঢাকা জেলা, ঢাকা বিভাগ, 1310, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA_METRO::staff road": {
+    "lat": 23.8127516,
+    "lng": 90.4017017,
+    "display_name": "Staff Road, নির্ঝর আবাসিক, মাটিকাটা, ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1206, বাংলাদেশ",
+    "type": "residential"
+  },
+  "DHAKA_METRO::dhakeshwari orphanage": {
+    "lat": 23.7224743,
+    "lng": 90.3897214,
+    "display_name": "Dhakeshwari Mandir Bus stop, Azad Staff Quarter Dhakeshwari Rd, Dhaka, অর্ফানেজ রোড, খাজে দেওয়ান, বকশীবাজার, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1211, বাংলাদেশ",
+    "type": "bus_stop"
+  },
+  "DHAKA METRO::fulbaria": {
+    "lat": 23.7246578,
+    "lng": 90.4102205,
+    "display_name": "Teletalk Bangladesh Limited, ফনিক্স রোড, আনন্দবাজার, ফুলবাড়িয়া, গুলিস্তান, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1000, বাংলাদেশ",
+    "type": "mobile_phone"
+  },
+  "DHAKA_METRO::buet": {
+    "lat": 23.7253034,
+    "lng": 90.3911721,
+    "display_name": "বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়, জহির রায়হান সরণী সড়ক, পলাশী, নীলক্ষেত, আজিমপুর, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1209, বাংলাদেশ",
+    "type": "university"
+  }
+}

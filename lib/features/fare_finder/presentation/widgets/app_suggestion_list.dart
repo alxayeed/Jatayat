@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/settings_provider.dart';
+import '../../../../core/styles/app_colors.dart';
 import '../../domain/entities/stop_entity/stop_entity.dart';
 
 class AppSuggestionList extends ConsumerWidget {
@@ -124,21 +125,82 @@ class AppSuggestionList extends ConsumerWidget {
       itemBuilder: (context, index) {
         final stop = suggestions[index];
         final displayName = isBn ? (stop.nameBn) : (stop.nameEn ?? stop.nameBn);
+        final isOfficial = stop.isOfficial;
 
         return ListTile(
-          leading: Icon(
-            Icons.history,
-            size: 18,
-            color: theme.colorScheme.outline,
+          leading: isOfficial
+              ? Icon(
+                  Icons.directions_bus_rounded,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                )
+              : Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: AppColors.accentYellow,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.tertiary,
+                      width: 1.2,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.place_rounded,
+                    size: 15,
+                    color: AppColors.onTertiaryFixed,
+                  ),
+                ),
+          title: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  displayName,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontFamily: isBn ? 'HindSiliguri' : null,
+                    fontSize: 16,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (!isOfficial) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.tertiaryFixed,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: AppColors.tertiary.withValues(alpha: 0.45),
+                      width: 0.7,
+                    ),
+                  ),
+                  child: Text(
+                    isBn ? 'আনঅফিশিয়াল' : 'Unofficial',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.onTertiaryFixed,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
-          title: Text(
-            displayName,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontFamily: isBn ? 'HindSiliguri' : null,
-              fontSize: 16,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
+          subtitle: isOfficial
+              ? null
+              : Text(
+                  isBn ? 'পিডিএফে নেই • আনু. ভাড়া' : 'Not in PDF • Est. fare',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontFamily: isBn ? 'HindSiliguri' : null,
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
           trailing: Icon(
             Icons.north_west_rounded,
             size: 14,

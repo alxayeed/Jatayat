@@ -5,16 +5,20 @@ import 'package:go_router/go_router.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/geo/geo_point.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
 import '../../../../core/ui/widgets/route_timeline.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../bookmarks/presentation/providers/bookmarks_provider.dart';
+import '../../../route_explorer/domain/entities/bus_route/bus_route.dart';
 import '../../../route_explorer/presentation/providers/route_explorer_provider.dart';
 import '../../domain/entities/fair_result_entity/fare_result_entity.dart';
 import '../../domain/entities/fair_result_entity/fare_result_proof.dart';
 import '../providers/fare_search_provider.dart';
+import '../widgets/route_map_preview_card.dart';
+import 'route_map_screen.dart';
 
 class FareDetailsScreen extends ConsumerWidget {
   final FareResultEntity fare;
@@ -31,6 +35,9 @@ class FareDetailsScreen extends ConsumerWidget {
 
     // Check language from SettingsProvider
     final currentLocale = ref.watch(settingsProvider).locale;
+    final showUnofficial = ref.watch(
+      settingsProvider.select((s) => s.showUnofficialStops),
+    );
     final isBn = currentLocale.languageCode == 'bn';
 
     // Watch bookmarks state
@@ -114,8 +121,6 @@ class FareDetailsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildOfficialTopHeader(l10n, theme, isDark),
-                  const SizedBox(height: 20),
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
@@ -155,7 +160,23 @@ class FareDetailsScreen extends ConsumerWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            isBn
+                                ? fare.routeNameBn
+                                : (fare.routeNameEn ?? fare.routeNameBn),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontFamily: isBn ? 'HindSiliguri' : null,
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
                         _buildCompactRow(
                           l10n.officialFare,
                           '${l10n.currencySign}${fare.fareAmount.toInt()}',
@@ -174,11 +195,101 @@ class FareDetailsScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
+                  routeDetailsAsync.maybeWhen(
+                    data: (route) {
+                      final visibleStops = filterVisibleRouteStops(
+                        route.stops,
+                        showUnofficial: showUnofficial,
+                      );
+                      final mappedStops = visibleStops
+                          .where(
+                            (s) =>
+                                s.lat != null &&
+                                s.lng != null &&
+                                GeoPoint(s.lat!, s.lng!).isValid,
+                          )
+                          .toList();
+                      if (mappedStops.length < 2) return const SizedBox.shrink();
+
+                      // Frame the preview map tightly around the user's From → To stops.
+                      // Keep stop order canonical so divided highways (e.g. N4) snap cleanly
+                      // without U-turn artifacts, then swap the start/end marker colors.
+                      final startIdx = mappedStops.indexWhere((s) => s.stopId == displayOriginId);
+                      final endIdx = mappedStops.indexWhere((s) => s.stopId == displayDestId);
+                      final hasSegment = startIdx != -1 && endIdx != -1 && startIdx != endIdx;
+                      final swapEndpoints = hasSegment && startIdx > endIdx;
+                      final previewStops = hasSegment
+                          ? (startIdx < endIdx
+                              ? mappedStops.sublist(startIdx, endIdx + 1)
+                              : mappedStops.sublist(endIdx, startIdx + 1))
+                          : mappedStops;
+
+                      final localCount =
+                          previewStops.where((s) => !s.isOfficial).length;
+                      final previewOfficialFlags =
+                          previewStops.map((s) => s.isOfficial).toList();
+                      final previewOfficialFareFlags =
+                          previewStops.map((s) => s.hasOfficialFare).toList();
+                      final previewPts = previewStops
+                          .map((s) => GeoPoint(s.lat!, s.lng!))
+                          .toList();
+                      final pts = mappedStops
+                          .map((s) => GeoPoint(s.lat!, s.lng!))
+                          .toList();
+                      final markers = mappedStops
+                          .map(
+                            (s) => MapStopMarker(
+                              name: isBn ? s.nameBn : (s.nameEn ?? s.nameBn),
+                              point: GeoPoint(s.lat!, s.lng!),
+                              cumulativeKm: s.cumulativeDistanceKm,
+                              isVerified: s.coordConfidence == 'verified' ||
+                                  s.coordConfidence == 'auto_matched',
+                              isOfficial: s.isOfficial,
+                              hasOfficialFare: s.hasOfficialFare,
+                            ),
+                          )
+                          .toList();
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        child: RouteMapPreviewCard(
+                          points: previewPts,
+                          approxStopCount: localCount,
+                          officialFlags: previewOfficialFlags,
+                          officialFareFlags: previewOfficialFareFlags,
+                          swapEndpoints: swapEndpoints,
+                          summaryText: localCount > 0
+                              ? (isBn
+                                  ? '${previewStops.length}টি স্টপ • $localCountটি আনঅফিশিয়াল'
+                                  : '${previewStops.length} stops • $localCount unofficial')
+                              : (isBn
+                                  ? '${previewStops.length}টি স্টপ ম্যাপে যুক্ত'
+                                  : '${previewStops.length} stops mapped'),
+                          expandLabel: isBn ? 'বড় ম্যাপ' : 'Expand Map',
+                          trackLabel: isBn ? 'ট্র্যাক করুন →' : 'Track stops →',
+                          onExpand: () => context.push(
+                            AppRoutes.routeMap,
+                            extra: RouteMapArgs(
+                              title: '${fare.routeCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}',
+                              subtitle:
+                                  '$displayOriginName → $displayDestName (${l10n.currencySign}${fare.fareAmount.toInt()})',
+                              polylinePoints: pts,
+                              stops: markers,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                    orElse: () => const SizedBox.shrink(),
+                  ),
                   Text(l10n.routeStoppages, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 12),
                   routeDetailsAsync.when(
                     data: (route) => RouteTimeline(
-                      stops: route.stops,
+                      stops: filterVisibleRouteStops(
+                        route.stops,
+                        showUnofficial: showUnofficial,
+                      ),
                       startStopId: displayOriginId,
                       endStopId: displayDestId,
                     ),
@@ -279,42 +390,6 @@ class FareDetailsScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FeedbackButton(),
-    );
-  }
-
-  Widget _buildOfficialTopHeader(
-    AppLocalizations l10n,
-    ThemeData theme,
-    bool isDark,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '${l10n.fareRatePrefix} ${fare.baseRate} ${l10n.taka}',
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '${l10n.routeDistancePrefix} ${fare.routeTotalDistance} ${l10n.kilometerSuffix}',
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.localeName == 'bn'
-              ? fare.routeNameBn
-              : (fare.routeNameEn ?? fare.routeNameBn),
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontFamily: l10n.localeName == 'bn' ? 'HindSiliguri' : null,
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-      ],
     );
   }
 
@@ -438,6 +513,24 @@ class FareDetailsScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            '${l10n.fareRatePrefix} ${fare.baseRate} ${l10n.taka}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              height: 1.5,
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${l10n.routeDistancePrefix} ${fare.routeTotalDistance} ${l10n.kilometerSuffix}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              height: 1.5,
+              fontWeight: FontWeight.w500,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
           Text(
             '${l10n.noteMinFarePrefix} ${fare.minFare.toInt()}${l10n.noteMinFareSuffix}',
             style: theme.textTheme.bodySmall?.copyWith(

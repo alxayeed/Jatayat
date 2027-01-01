@@ -1,0 +1,446 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/geo/geo_point.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../core/routing/route_geometry.dart';
+import '../../../../core/styles/app_colors.dart';
+import '../../../../core/ui/widgets/custom_app_bar.dart';
+import '../../../../core/ui/widgets/route_timeline.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/estimated_fare_result.dart';
+import '../../domain/entities/fair_result_entity/fare_result_entity.dart';
+import '../../domain/entities/stop_entity/stop_location.dart';
+import '../widgets/route_map_preview_card.dart';
+import 'route_map_screen.dart';
+
+/// Details view for an estimated fare (when no exact BRTA gazette row exists).
+///
+/// Mirrors `FareDetailsScreen` cleanly:
+/// 1. Compact result card with route code, route name, distance & formula.
+/// 2. Official BRTA bracketing fares as proof (tappable for PDF proof).
+/// 3. Real zoomed-out MapLibre preview framed strictly to the trip segment.
+/// 4. Segment stop timeline (distinguishing official checkpoints vs local stops).
+/// 5. Statutory rate & disclaimer notes at the bottom.
+class EstimatedFareDetailsScreen extends StatelessWidget {
+  final EstimatedFareResult estimate;
+
+  const EstimatedFareDetailsScreen({super.key, required this.estimate});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isBn = l10n.localeName == 'bn';
+    final isDark = theme.brightness == Brightness.dark;
+    final accentColor = isDark ? AppColors.tertiaryFixed : AppColors.tertiary;
+
+    final originName = isBn
+        ? estimate.origin.nameBn
+        : (estimate.origin.nameEn ?? estimate.origin.nameBn);
+    final destName = isBn
+        ? estimate.destination.nameBn
+        : (estimate.destination.nameEn ?? estimate.destination.nameBn);
+
+    final heroPrice = estimate.isOfflineEstimate
+        ? '${l10n.currencySign}${estimate.minEstimate}–${estimate.maxEstimate}'
+        : '~${l10n.currencySign}${estimate.estimatedFare}';
+
+    final previewPoints = _resolvePoints();
+    final mappedSegmentStops = estimate.segmentStops
+        .where((s) => s.hasCoordinates)
+        .toList();
+    final markers = mappedSegmentStops.length >= 2
+        ? mappedSegmentStops
+            .map(
+              (s) => MapStopMarker(
+                name: isBn ? s.nameBn : (s.nameEn ?? s.nameBn),
+                point: GeoPoint(s.lat!, s.lng!),
+                cumulativeKm: s.cumulativeDistanceKm,
+                isVerified: s.isCoordVerified,
+                isOfficial: s.isOfficial,
+                hasOfficialFare: s.hasOfficialFare,
+              ),
+            )
+            .toList()
+        : (previewPoints.length >= 2
+            ? [
+                MapStopMarker(
+                  name: originName,
+                  point: previewPoints.first,
+                  cumulativeKm: 0.0,
+                  isVerified: estimate.origin.isCoordVerified,
+                  isOfficial: estimate.origin.isOfficial,
+                ),
+                MapStopMarker(
+                  name: destName,
+                  point: previewPoints.last,
+                  cumulativeKm: estimate.distanceKm,
+                  isVerified: estimate.destination.isCoordVerified,
+                  isOfficial: estimate.destination.isOfficial,
+                ),
+              ]
+            : const <MapStopMarker>[]);
+    final firstOfficial = estimate.swapSegmentEndpoints
+        ? estimate.destination.isOfficial
+        : estimate.origin.isOfficial;
+    final lastOfficial = estimate.swapSegmentEndpoints
+        ? estimate.origin.isOfficial
+        : estimate.destination.isOfficial;
+    final previewOfficialFlags =
+        mappedSegmentStops.length == previewPoints.length
+            ? mappedSegmentStops.map((s) => s.isOfficial).toList()
+            : (previewPoints.length >= 2
+                ? [
+                    firstOfficial,
+                    ...List.filled(previewPoints.length - 2, true),
+                    lastOfficial,
+                  ]
+                : null);
+    final previewOfficialFareFlags =
+        mappedSegmentStops.length == previewPoints.length
+            ? mappedSegmentStops.map((s) => s.hasOfficialFare).toList()
+            : null;
+
+    final outer = estimate.bracketingOuterFare;
+    final inner = estimate.bracketingInnerFare;
+    final hasBracketProof = outer != null || inner != null;
+    final proofList = hasBracketProof
+        ? [
+            if (inner != null) (fare: inner, label: isBn ? 'ছোট সরকারি দূরত্ব' : 'Shorter official trip'),
+            if (outer != null) (fare: outer, label: isBn ? 'বড় সরকারি দূরত্ব' : 'Longer official trip'),
+          ]
+        : estimate.nearbyGazetteFares
+            .map((f) => (fare: f, label: null as String?))
+            .toList();
+
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          CustomAppBar(title: l10n.fareDetailsTitle),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: accentColor.withValues(alpha: 0.55)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF2E2712)
+                                    : AppColors.tertiaryFixed.withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                estimate.isOfflineEstimate
+                                    ? (isBn ? 'আনুমানিক (অফলাইন)' : 'Estimated (Offline)')
+                                    : (isBn ? 'আনুমানিক ভাড়া' : 'Estimated Fare'),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: isDark
+                                      ? AppColors.tertiaryFixed
+                                      : AppColors.onTertiaryFixed,
+                                ),
+                              ),
+                            ),
+                            if (estimate.hasRouteContext)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  estimate.matchedRouteCode!,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              )
+                            else
+                              Text(
+                                '${estimate.distanceKm.toStringAsFixed(1)} ${l10n.km}',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '$originName ➔ $destName',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontFamily: isBn ? 'HindSiliguri' : null,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              heroPrice,
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                color: accentColor,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (estimate.hasRouteContext) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            isBn
+                                ? (estimate.matchedRouteNameBn ?? '')
+                                : (estimate.matchedRouteNameEn ?? estimate.matchedRouteNameBn ?? ''),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontFamily: isBn ? 'HindSiliguri' : null,
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${estimate.distanceKm.toStringAsFixed(1)} ${l10n.km} × ${l10n.currencySign}${estimate.baseRatePerKm} = ${l10n.currencySign}${estimate.rawFare.toStringAsFixed(2)}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                _sourceLabel(isBn),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (proofList.isNotEmpty) ...[
+                    const SizedBox(height: 22),
+                    Text(
+                      hasBracketProof
+                          ? (isBn ? 'নিকটস্থ সরকারি গেজেট প্রমাণ' : 'Nearest Official BRTA Proof')
+                          : (isBn ? 'কাছাকাছি সরকারি গেজেট প্রমাণ' : 'Nearby Official Gazette Proof'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerLowest,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: theme.colorScheme.outlineVariant),
+                      ),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < proofList.length; i++) ...[
+                            if (i > 0)
+                              Divider(height: 1, color: theme.colorScheme.outlineVariant),
+                            _ProofRow(
+                              fare: proofList[i].fare,
+                              tag: proofList[i].label,
+                              isBn: isBn,
+                              l10n: l10n,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (previewPoints.length >= 2) ...[
+                    const SizedBox(height: 22),
+                    RouteMapPreviewCard(
+                      points: previewPoints,
+                      swapEndpoints: estimate.swapSegmentEndpoints,
+                      officialFlags: previewOfficialFlags,
+                      officialFareFlags: previewOfficialFareFlags,
+                      approxStopCount: estimate.segmentStops
+                          .where((s) => !s.isOfficial)
+                          .length,
+                      summaryText: estimate.hasRouteContext
+                          ? (isBn
+                              ? '${estimate.segmentStops.length}টি স্টপ • ${estimate.matchedRouteCode}'
+                              : '${estimate.segmentStops.length} stops • ${estimate.matchedRouteCode}')
+                          : (estimate.isOfflineEstimate
+                              ? (isBn ? 'অফলাইন রুট প্রিভিউ' : 'Offline route preview')
+                              : (isBn ? 'সড়ক রুট প্রিভিউ' : 'Road route preview')),
+                      expandLabel: isBn ? 'বড় ম্যাপ' : 'Expand Map',
+                      trackLabel: isBn ? 'ট্র্যাক করুন →' : 'Track stops →',
+                      onExpand: () => context.push(
+                        AppRoutes.routeMap,
+                        extra: RouteMapArgs(
+                          title: estimate.hasRouteContext
+                              ? '${estimate.matchedRouteCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}'
+                              : '$originName → $destName',
+                          subtitle: '$heroPrice • ${estimate.distanceKm.toStringAsFixed(1)} ${l10n.km}',
+                          polylinePoints: previewPoints,
+                          stops: markers,
+                          steps: estimate.routeGeometry?.steps ?? const [],
+                          isOfflineEstimate: estimate.isOfflineEstimate,
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (estimate.segmentStops.length >= 2) ...[
+                    const SizedBox(height: 22),
+                    Text(l10n.routeStoppages, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 10),
+                    RouteTimeline(
+                      stops: estimate.segmentStops,
+                      startStopId: estimate.origin.id,
+                      endStopId: estimate.destination.id,
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${isBn ? 'ভাড়ার হার' : 'Rate'}: ${l10n.currencySign}${estimate.baseRatePerKm}/${l10n.km}  •  '
+                          '${isBn ? 'সর্বনিম্ন ভাড়া' : 'Min'}: ${l10n.currencySign}${estimate.minimumFare}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          isBn
+                              ? 'বিঃদ্রঃ এই স্টপটি সরকারি গেজেটে সরাসরি নেই। কাছাকাছি সরকারি বিআরটিএ স্টপ ও প্রতি কি.মি. রেটের ভিত্তিতে এই আনুমানিক ভাড়া হিসাব করা হয়েছে।'
+                              : 'Note: This stop pair is not listed directly in the BRTA PDF. The fare is estimated from the active per-km rate and bounded by the nearest official checkpoints above.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 36),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _sourceLabel(bool isBn) {
+    return switch (estimate.source) {
+      RouteSource.gazetteCumulative => isBn ? 'রুট দূরত্ব' : 'Route dist.',
+      RouteSource.offlineHaversine => isBn ? 'আনুমানিক দূরত্ব' : 'Approx. dist.',
+      _ => isBn ? 'সড়ক দূরত্ব' : 'Road dist.',
+    };
+  }
+
+  List<GeoPoint> _resolvePoints() {
+    final geoPoints = estimate.routeGeometry?.points;
+    if (geoPoints != null && geoPoints.length >= 2) return geoPoints;
+    final segPts = estimate.segmentStops
+        .where((s) => s.hasCoordinates)
+        .map((s) => GeoPoint(s.lat!, s.lng!))
+        .toList();
+    if (segPts.length >= 2) return segPts;
+    final o = estimate.origin.geoPoint;
+    final d = estimate.destination.geoPoint;
+    if (o != null && d != null) return [o, d];
+    return const [];
+  }
+}
+
+class _ProofRow extends StatelessWidget {
+  final FareResultEntity fare;
+  final String? tag;
+  final bool isBn;
+  final AppLocalizations l10n;
+
+  const _ProofRow({
+    required this.fare,
+    required this.tag,
+    required this.isBn,
+    required this.l10n,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final from = isBn
+        ? (fare.originNameBn ?? fare.originNameEn ?? '')
+        : (fare.originNameEn ?? fare.originNameBn ?? '');
+    final to = isBn
+        ? (fare.destinationNameBn ?? fare.destinationNameEn ?? '')
+        : (fare.destinationNameEn ?? fare.destinationNameBn ?? '');
+
+    return ListTile(
+      dense: true,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      onTap: () => context.push(AppRoutes.fareDetails, extra: fare),
+      title: Text(
+        '$from ➔ $to',
+        style: theme.textTheme.bodyMedium?.copyWith(
+          fontFamily: isBn ? 'HindSiliguri' : null,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: Text(
+        [
+          ?tag,
+          fare.routeCode,
+          '${fare.travelDistanceKm} ${l10n.km}',
+          if (fare.pdfPage != null) '${l10n.page} ${fare.pdfPage}',
+        ].join(' • '),
+        style: theme.textTheme.labelSmall,
+      ),
+      trailing: Text(
+        '${l10n.currencySign}${fare.fareAmount.toInt()}',
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}

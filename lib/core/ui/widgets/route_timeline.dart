@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../features/fare_finder/domain/entities/estimated_fare_result.dart';
+import '../../../features/route_explorer/domain/entities/bus_route/bus_route.dart';
 import '../../../features/route_explorer/presentation/widgets/route_stop_item.dart';
 
 class RouteTimeline extends StatelessWidget {
-  final List<dynamic> stops; // Works with both RouteStop and StopEntity
+  final List<dynamic> stops; // Works with RouteStop, EstimatedSegmentStop, etc.
   final String? startStopId;
   final String? endStopId;
 
@@ -14,6 +16,18 @@ class RouteTimeline extends StatelessWidget {
     this.startStopId,
     this.endStopId,
   });
+
+  bool _hasOfficialFare(dynamic stop) {
+    if (stop is RouteStop) return stop.hasOfficialFare;
+    if (stop is EstimatedSegmentStop) return stop.hasOfficialFare;
+    return true;
+  }
+
+  bool _isGloballyOfficial(dynamic stop) {
+    if (stop is RouteStop) return stop.isOfficial;
+    if (stop is EstimatedSegmentStop) return stop.isOfficial;
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +70,11 @@ class RouteTimeline extends StatelessWidget {
           final bool isStartOrEnd =
               stop.stopId == startStopId || stop.stopId == endStopId;
           final bool isEdge = index == 0 || index == stops.length - 1;
+          final bool hasOfficialFare = _hasOfficialFare(stop);
+          final bool isGloballyOfficial = _isGloballyOfficial(stop);
+          final String? badgeText = !isGloballyOfficial
+              ? (isBn ? 'আনঅফিশিয়াল' : 'Unofficial')
+              : (!hasOfficialFare ? (isBn ? 'আনু.' : 'Est.') : null);
 
           return RouteStopItem(
             stopName: isBn ? stop.nameBn : (stop.nameEn ?? stop.nameBn),
@@ -64,6 +83,9 @@ class RouteTimeline extends StatelessWidget {
             isSelected: isSelected,
             // Highlight if it's the user's start/end OR the terminal stops of the route
             isSpecial: startStopId != null ? isStartOrEnd : isEdge,
+            isOfficialCheckpoint: hasOfficialFare,
+            isUnofficial: !isGloballyOfficial,
+            badgeText: badgeText,
           );
         },
       ),

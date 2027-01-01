@@ -72,32 +72,68 @@ class SupabaseRouteDataSourceImpl implements RouteDataSource {
           .eq('id', routeId)
           .single();
 
-      // 2. Fetch the nested stops using Supabase's relational query
-      final stopsResponse = await supabase
-          .from('route_stops')
-          .select('sequence_order, cumulative_distance_km, stops(id, name_bn, name_en, lat, lng)')
-          .eq('route_id', routeId)
-          .order('sequence_order', ascending: true);
+      // 2. Fetch the nested stops and active fares for this route in parallel
+      // so `has_official_fare` matches LocalRouteDataSourceImpl's per-route semantics.
+      final responses = await Future.wait([
+        supabase
+            .from('route_stops')
+            .select(
+              'sequence_order, cumulative_distance_km, stops(id, name_bn, name_en, lat, lng, coord_confidence, coord_source, is_official)',
+            )
+            .eq('route_id', routeId)
+            .eq('is_active', true)
+            .order('sequence_order', ascending: true),
+        supabase
+            .from('fares')
+            .select('from_stop_id, to_stop_id')
+            .eq('route_id', routeId)
+            .eq('is_active', true),
+      ]);
+
+      final stopsResponse = responses[0] as List;
+      final faresResponse = responses[1] as List;
+      final fareStopIds = <String>{
+        for (final row in faresResponse) ...[
+          if (row['from_stop_id'] != null) row['from_stop_id'] as String,
+          if (row['to_stop_id'] != null) row['to_stop_id'] as String,
+        ],
+      };
 
       // 3. FLATTEN THE DATA FOR THE MODEL
       // Supabase returns nested JSON for joins. Local SQLite returns flat rows.
       // We flatten it here so our Model class remains DB-agnostic.
-      final List<Map<String, dynamic>> flatStops = (stopsResponse as List).map((row) {
-        final stopInfo = row['stops'] as Map<String, dynamic>; // Extract nested stop table data
+      var officialCount = 0;
+      var unofficialCount = 0;
+      final List<Map<String, dynamic>> flatStops = stopsResponse.map((row) {
+        final stopInfo = row['stops'] as Map<String, dynamic>;
+        final stopId = stopInfo['id'] as String;
+        final isOfficial = stopInfo['is_official'] != false;
+        if (isOfficial) {
+          officialCount++;
+        } else {
+          unofficialCount++;
+        }
         return {
-          'stop_id': stopInfo['id'],
+          'stop_id': stopId,
           'name_bn': stopInfo['name_bn'],
           'name_en': stopInfo['name_en'],
           'lat': stopInfo['lat'],
           'lng': stopInfo['lng'],
+          'coord_confidence': stopInfo['coord_confidence'],
+          'coord_source': stopInfo['coord_source'],
+          'is_official': isOfficial,
+          'has_official_fare': fareStopIds.contains(stopId),
           'sequence_order': row['sequence_order'],
           'cumulative_distance_km': row['cumulative_distance_km'],
         };
       }).toList();
 
-      // 4. Inject the flattened stops into the route JSON
+      // 4. Inject the flattened stops and live counts into the route JSON
       final Map<String, dynamic> fullRouteJson = Map<String, dynamic>.from(routeResponse);
       fullRouteJson['stops'] = flatStops;
+      fullRouteJson['total_stops'] = flatStops.length;
+      fullRouteJson['official_stop_count'] = officialCount;
+      fullRouteJson['unofficial_stop_count'] = unofficialCount;
 
       final result = BusRouteModel.fromJson(fullRouteJson);
 

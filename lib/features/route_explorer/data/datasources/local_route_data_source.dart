@@ -17,6 +17,39 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
     return map;
   }
 
+  static const _routeSelectColumns = '''
+    r.id,
+    r.route_code,
+    r.name_bn,
+    r.name_en,
+    r.total_distance_km,
+    r.document_id,
+    r.pdf_page_number,
+    r.region,
+    COALESCE((
+      SELECT COUNT(*) FROM route_stops rs
+      JOIN stops s ON s.id = rs.stop_id
+      WHERE rs.route_id = r.id AND rs.is_active = 1 AND s.is_active = 1
+    ), r.total_stops, 0) AS total_stops,
+    COALESCE((
+      SELECT COUNT(*) FROM route_stops rs
+      JOIN stops s ON s.id = rs.stop_id
+      WHERE rs.route_id = r.id AND rs.is_active = 1 AND s.is_active = 1 AND s.is_official = 1
+    ), 0) AS official_stop_count,
+    COALESCE((
+      SELECT COUNT(*) FROM route_stops rs
+      JOIN stops s ON s.id = rs.stop_id
+      WHERE rs.route_id = r.id AND rs.is_active = 1 AND s.is_active = 1 AND s.is_official = 0
+    ), 0) AS unofficial_stop_count,
+    r.revision_id,
+    r.is_active,
+    rev.base_fare_per_km,
+    rev.minimum_fare,
+    d.pdf_url,
+    d.btrc_url,
+    d.issued_date
+  ''';
+
   @override
   Future<List<BusRouteModel>> getAllRoutes() async {
     final stopwatch = Stopwatch()..start();
@@ -26,23 +59,7 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
       final db = await _localDB.database;
 
       final List<Map<String, dynamic>> results = await db.rawQuery('''
-        SELECT 
-          r.id, 
-          r.route_code, 
-          r.name_bn, 
-          r.name_en,
-          r.total_distance_km, 
-          r.document_id, 
-          r.pdf_page_number, 
-          r.region, 
-          r.total_stops, 
-          r.revision_id, 
-          r.is_active,
-          rev.base_fare_per_km, 
-          rev.minimum_fare, 
-          d.pdf_url, 
-          d.btrc_url, 
-          d.issued_date
+        SELECT $_routeSelectColumns
         FROM routes r
         JOIN revisions rev ON r.revision_id = rev.id
         LEFT JOIN documents d ON r.document_id = d.id
@@ -74,23 +91,7 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
       final db = await _localDB.database;
 
       final List<Map<String, dynamic>> results = await db.rawQuery('''
-        SELECT 
-          r.id, 
-          r.route_code, 
-          r.name_bn, 
-          r.name_en,
-          r.total_distance_km, 
-          r.document_id, 
-          r.pdf_page_number, 
-          r.region, 
-          r.total_stops, 
-          r.revision_id, 
-          r.is_active,
-          rev.base_fare_per_km, 
-          rev.minimum_fare, 
-          d.pdf_url, 
-          d.btrc_url, 
-          d.issued_date
+        SELECT $_routeSelectColumns
         FROM routes r
         JOIN revisions rev ON r.revision_id = rev.id
         LEFT JOIN documents d ON r.document_id = d.id
@@ -124,23 +125,7 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
 
       // 1. Query the main route record
       final List<Map<String, dynamic>> routeResults = await db.rawQuery('''
-        SELECT 
-          r.id, 
-          r.route_code, 
-          r.name_bn, 
-          r.name_en,
-          r.total_distance_km, 
-          r.document_id, 
-          r.pdf_page_number, 
-          r.region, 
-          r.total_stops, 
-          r.revision_id, 
-          r.is_active,
-          rev.base_fare_per_km, 
-          rev.minimum_fare, 
-          d.pdf_url, 
-          d.btrc_url, 
-          d.issued_date
+        SELECT $_routeSelectColumns
         FROM routes r
         JOIN revisions rev ON r.revision_id = rev.id
         LEFT JOIN documents d ON r.document_id = d.id
@@ -163,7 +148,16 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
           s.name_bn,
           s.name_en,
           s.lat,
-          s.lng
+          s.lng,
+          s.coord_confidence,
+          s.coord_source,
+          s.is_official,
+          CASE WHEN EXISTS (
+            SELECT 1 FROM fares f
+            WHERE f.route_id = rs.route_id
+              AND f.is_active = 1
+              AND (f.from_stop_id = rs.stop_id OR f.to_stop_id = rs.stop_id)
+          ) THEN 1 ELSE 0 END AS has_official_fare
         FROM route_stops rs
         JOIN stops s ON rs.stop_id = s.id
         WHERE rs.route_id = ? AND rs.is_active = 1 AND s.is_active = 1
@@ -177,6 +171,10 @@ class LocalRouteDataSourceImpl implements RouteDataSource {
           'name_en': row['name_en'],
           'lat': row['lat'],
           'lng': row['lng'],
+          'coord_confidence': row['coord_confidence'],
+          'coord_source': row['coord_source'],
+          'is_official': row['is_official'] != 0,
+          'has_official_fare': row['has_official_fare'] != 0,
           'sequence_order': row['sequence_order'],
           'cumulative_distance_km': row['cumulative_distance_km'],
         };

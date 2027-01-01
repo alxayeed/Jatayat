@@ -74,28 +74,47 @@ class DatabaseSyncService {
     }
   }
 
+  static const int _pageSize = 1000;
+
+  Future<List<Map<String, dynamic>>> _fetchAllRows(String table) async {
+    final rows = <Map<String, dynamic>>[];
+    var from = 0;
+    while (true) {
+      final chunk = await _supabase
+          .from(table)
+          .select()
+          .order('id', ascending: true)
+          .range(from, from + _pageSize - 1);
+      rows.addAll(chunk);
+      if (chunk.length < _pageSize) break;
+      from += _pageSize;
+    }
+    return rows;
+  }
+
   Future<void> performFullSync(String revisionId, String dataUpdatedAt) async {
     final stopwatch = Stopwatch()..start();
     developer.log('🚀 Starting full local-first DB synchronization...', name: 'SyncService');
 
     try {
-      // 1. Fetch remote data in parallel using Future.wait
+      // 1. Fetch remote data in parallel with PostgREST pagination so tables
+      //    larger than 1,000 rows (route_stops, fares) are never truncated.
       developer.log('📡 Fetching all tables from Supabase in parallel...', name: 'SyncService');
       final results = await Future.wait([
-        _supabase.from('stops').select(),
-        _supabase.from('routes').select(),
-        _supabase.from('route_stops').select(),
-        _supabase.from('fares').select(),
-        _supabase.from('documents').select(),
-        _supabase.from('revisions').select(),
+        _fetchAllRows('stops'),
+        _fetchAllRows('routes'),
+        _fetchAllRows('route_stops'),
+        _fetchAllRows('fares'),
+        _fetchAllRows('documents'),
+        _fetchAllRows('revisions'),
       ]);
 
-      final stopsData = results[0] as List;
-      final routesData = results[1] as List;
-      final routeStopsData = results[2] as List;
-      final faresData = results[3] as List;
-      final documentsData = results[4] as List;
-      final revisionsData = results[5] as List;
+      final stopsData = results[0];
+      final routesData = results[1];
+      final routeStopsData = results[2];
+      final faresData = results[3];
+      final documentsData = results[4];
+      final revisionsData = results[5];
 
       developer.log('📥 Download complete. stops: ${stopsData.length}, routes: ${routesData.length}, route_stops: ${routeStopsData.length}, fares: ${faresData.length}', name: 'SyncService');
 
@@ -121,11 +140,14 @@ class DatabaseSyncService {
             'name_en': row['name_en'],
             'lat': row['lat'] != null ? double.tryParse(row['lat'].toString()) : null,
             'lng': row['lng'] != null ? double.tryParse(row['lng'].toString()) : null,
+            'coord_confidence': row['coord_confidence'],
+            'coord_source': row['coord_source'],
             'search_terms': row['search_terms'],
             'region': row['region'],
             'route_codes': row['route_codes'] != null ? jsonEncode(row['route_codes']) : null,
             'aliases_bn': row['aliases_bn'] != null ? jsonEncode(row['aliases_bn']) : null,
             'is_active': row['is_active'] == true ? 1 : 0,
+            'is_official': row['is_official'] == false ? 0 : 1,
           });
         }
 
