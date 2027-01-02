@@ -11,6 +11,8 @@ import '../../features/fare_finder/presentation/screens/fare_details_screen.dart
 import '../../features/fare_finder/presentation/screens/fare_finder_screen.dart';
 import '../../features/fare_finder/presentation/screens/map_stop_picker_screen.dart';
 import '../../features/fare_finder/presentation/screens/route_map_screen.dart';
+import '../../features/feedback/domain/entities/feedback_submission.dart';
+import '../../features/feedback/presentation/screens/guided_feedback_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/route_explorer/presentation/screens/route_details_screen.dart';
 import '../../features/route_explorer/presentation/screens/route_list_screen.dart';
@@ -32,6 +34,7 @@ class AppRoutes {
   static const String mapStopPicker = '/map-stop-picker';
   static const String routeDetails = '/route-details';
   static const String pdfViewer = '/pdf-viewer';
+  static const String feedbackReport = '/feedback-report';
 }
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -128,6 +131,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             title: data['title'] ?? 'Document',
             origin: data['origin'],
             destination: data['destination'],
+          );
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.feedbackReport,
+        builder: (context, state) {
+          final payload = state.extra as ({
+            FeedbackContext context,
+            FeedbackType type,
+          });
+          return GuidedFeedbackScreen(
+            feedbackContext: payload.context,
+            type: payload.type,
           );
         },
       ),

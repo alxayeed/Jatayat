@@ -1,4 +1,3 @@
-import 'package:feedback_github/feedback_github.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +13,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../bookmarks/presentation/providers/bookmarks_provider.dart';
 import '../../../route_explorer/domain/entities/bus_route/bus_route.dart';
 import '../../../route_explorer/presentation/providers/route_explorer_provider.dart';
+import '../../../feedback/domain/entities/feedback_submission.dart';
+import '../../../feedback/presentation/providers/feedback_providers.dart';
+import '../../../feedback/presentation/widgets/report_fix_entry.dart';
 import '../../domain/entities/fair_result_entity/fare_result_entity.dart';
 import '../../domain/entities/fair_result_entity/fare_result_proof.dart';
 import '../providers/fare_search_provider.dart';
@@ -66,7 +68,52 @@ class FareDetailsScreen extends ConsumerWidget {
     final calculatedFare = (fare.travelDistanceKm * fare.baseRate)
         .toStringAsFixed(2);
 
-    return Scaffold(
+    final routeForContext = routeDetailsAsync.value;
+    final fareFeedbackContext = FeedbackContext(
+      sourceScreen: 'fare_details',
+      region: ref.watch(settingsProvider).selectedRegion.value,
+      routeId: fare.routeId,
+      routeCode: fare.routeCode,
+      routeNameBn: fare.routeNameBn,
+      routeNameEn: fare.routeNameEn,
+      originStopId: displayOriginId,
+      destStopId: displayDestId,
+      routeStops: routeForContext == null
+          ? const []
+          : filterVisibleRouteStops(
+              routeForContext.stops,
+              showUnofficial: showUnofficial,
+            )
+              .map(
+                (s) => FeedbackStopOption(
+                  stopId: s.stopId,
+                  nameBn: s.nameBn,
+                  nameEn: s.nameEn,
+                  lat: s.lat,
+                  lng: s.lng,
+                  isOfficial: s.isOfficial,
+                ),
+              )
+              .toList(growable: false),
+      polylinePoints: routeForContext == null
+          ? const []
+          : filterVisibleRouteStops(
+              routeForContext.stops,
+              showUnofficial: showUnofficial,
+            )
+              .where(
+                (s) =>
+                    s.lat != null &&
+                    s.lng != null &&
+                    GeoPoint(s.lat!, s.lng!).isValid,
+              )
+              .map((s) => GeoPoint(s.lat!, s.lng!))
+              .toList(growable: false),
+    );
+
+    return FeedbackContextScope(
+      resolver: () => fareFeedbackContext,
+      child: Scaffold(
       body: CustomScrollView(
         slivers: [
           CustomAppBar(
@@ -278,6 +325,29 @@ class FareDetailsScreen extends ConsumerWidget {
                               stops: markers,
                               startStopId: displayOriginId,
                               endStopId: displayDestId,
+                              feedbackContext: FeedbackContext(
+                                sourceScreen: 'fare_details',
+                                region: ref.read(settingsProvider).selectedRegion.value,
+                                routeId: fare.routeId,
+                                routeCode: fare.routeCode,
+                                routeNameBn: fare.routeNameBn,
+                                routeNameEn: fare.routeNameEn,
+                                originStopId: displayOriginId,
+                                destStopId: displayDestId,
+                                routeStops: visibleStops
+                                    .map(
+                                      (s) => FeedbackStopOption(
+                                        stopId: s.stopId,
+                                        nameBn: s.nameBn,
+                                        nameEn: s.nameEn,
+                                        lat: s.lat,
+                                        lng: s.lng,
+                                        isOfficial: s.isOfficial,
+                                      ),
+                                    )
+                                    .toList(growable: false),
+                                polylinePoints: pts,
+                              ),
                             ),
                           ),
                         ),
@@ -309,7 +379,53 @@ class FareDetailsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                   _buildOfficialNotes(l10n, theme),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+                  ReportFixCard(
+                    feedbackContext: FeedbackContext(
+                      sourceScreen: 'fare_details',
+                      region: ref.watch(settingsProvider).selectedRegion.value,
+                      routeId: fare.routeId,
+                      routeCode: fare.routeCode,
+                      routeNameBn: fare.routeNameBn,
+                      routeNameEn: fare.routeNameEn,
+                      originStopId: displayOriginId,
+                      destStopId: displayDestId,
+                      routeStops: routeDetailsAsync.maybeWhen(
+                        data: (route) => filterVisibleRouteStops(
+                          route.stops,
+                          showUnofficial: showUnofficial,
+                        )
+                            .map(
+                              (s) => FeedbackStopOption(
+                                stopId: s.stopId,
+                                nameBn: s.nameBn,
+                                nameEn: s.nameEn,
+                                lat: s.lat,
+                                lng: s.lng,
+                                isOfficial: s.isOfficial,
+                              ),
+                            )
+                            .toList(growable: false),
+                        orElse: () => const [],
+                      ),
+                      polylinePoints: routeDetailsAsync.maybeWhen(
+                        data: (route) => filterVisibleRouteStops(
+                          route.stops,
+                          showUnofficial: showUnofficial,
+                        )
+                            .where(
+                              (s) =>
+                                  s.lat != null &&
+                                  s.lng != null &&
+                                  GeoPoint(s.lat!, s.lng!).isValid,
+                            )
+                            .map((s) => GeoPoint(s.lat!, s.lng!))
+                            .toList(growable: false),
+                        orElse: () => const [],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   if (fare.hasAnyReference)
                     Row(
                       children: [
@@ -392,7 +508,7 @@ class FareDetailsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FeedbackButton(),
+      ),
     );
   }
 

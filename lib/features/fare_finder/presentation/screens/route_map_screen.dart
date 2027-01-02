@@ -12,6 +12,9 @@ import '../../../../core/routing/route_geometry.dart';
 import '../../../../core/routing/route_polyline_loader.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../feedback/domain/entities/feedback_submission.dart';
+import '../../../feedback/presentation/providers/feedback_providers.dart';
+import '../../../feedback/presentation/widgets/report_fix_entry.dart';
 
 /// Marker metadata passed into [RouteMapScreen].
 class MapStopMarker {
@@ -114,6 +117,7 @@ class RouteMapArgs {
   final bool isOfflineEstimate;
   final String? startStopId;
   final String? endStopId;
+  final FeedbackContext? feedbackContext;
 
   const RouteMapArgs({
     required this.title,
@@ -124,6 +128,7 @@ class RouteMapArgs {
     this.isOfflineEstimate = false,
     this.startStopId,
     this.endStopId,
+    this.feedbackContext,
   });
 }
 
@@ -471,7 +476,25 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     final contentColor =
         theme.appBarTheme.foregroundColor ?? theme.colorScheme.onSurface;
 
-    return Scaffold(
+    return FeedbackContextScope(
+      resolver: () {
+        final base = widget.args.feedbackContext;
+        if (base == null) return null;
+        return FeedbackContext(
+          sourceScreen: 'route_map',
+          region: base.region,
+          routeId: base.routeId,
+          routeCode: base.routeCode,
+          routeNameBn: base.routeNameBn,
+          routeNameEn: base.routeNameEn,
+          originStopId: base.originStopId,
+          destStopId: base.destStopId,
+          preselectedStopId: base.preselectedStopId,
+          routeStops: base.routeStops,
+          polylinePoints: _activePoints,
+        );
+      },
+      child: Scaffold(
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
@@ -501,6 +524,28 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
           ],
         ),
         actions: [
+          if (widget.args.feedbackContext != null)
+            IconButton(
+              tooltip: isBn ? 'সংশোধনের পরামর্শ দিন' : 'Report a fix',
+              icon: const Icon(Icons.edit_location_alt_rounded),
+              onPressed: () {
+                final base = widget.args.feedbackContext!;
+                final enriched = FeedbackContext(
+                  sourceScreen: 'route_map',
+                  region: base.region,
+                  routeId: base.routeId,
+                  routeCode: base.routeCode,
+                  routeNameBn: base.routeNameBn,
+                  routeNameEn: base.routeNameEn,
+                  originStopId: base.originStopId,
+                  destStopId: base.destStopId,
+                  preselectedStopId: base.preselectedStopId,
+                  routeStops: base.routeStops,
+                  polylinePoints: _activePoints,
+                );
+                showReportFixSheet(context, enriched);
+              },
+            ),
           IconButton(
             tooltip: isBn ? 'দিক পরিবর্তন' : 'Reverse direction',
             icon: const Icon(Icons.swap_vert_rounded),
@@ -781,6 +826,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

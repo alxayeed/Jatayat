@@ -20,7 +20,7 @@ class LocalDatabase {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -141,7 +141,21 @@ class LocalDatabase {
       )
     ''');
     await _createRoutePolylinesTable(db);
+    await _createPendingFeedbackTable(db);
     await _createIndexes(db);
+  }
+
+  Future<void> _createPendingFeedbackTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS pending_feedback (
+        id TEXT PRIMARY KEY,
+        payload_json TEXT NOT NULL,
+        contact_email TEXT,
+        screenshot_file_path TEXT,
+        retry_count INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      )
+    ''');
   }
 
   Future<void> _createRoutePolylinesTable(Database db) async {
@@ -211,6 +225,9 @@ class LocalDatabase {
       await db.execute(
         'CREATE INDEX IF NOT EXISTS idx_stops_active_official ON stops (region, is_active, is_official)',
       );
+    }
+    if (oldVersion < 6) {
+      await _createPendingFeedbackTable(db);
     }
   }
 

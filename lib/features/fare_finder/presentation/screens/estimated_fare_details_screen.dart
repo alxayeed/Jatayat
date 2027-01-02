@@ -12,6 +12,9 @@ import '../../../../core/ui/widgets/route_timeline.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../route_explorer/domain/entities/bus_route/bus_route.dart';
 import '../../../route_explorer/presentation/providers/route_explorer_provider.dart';
+import '../../../feedback/domain/entities/feedback_submission.dart';
+import '../../../feedback/presentation/providers/feedback_providers.dart';
+import '../../../feedback/presentation/widgets/report_fix_entry.dart';
 import '../../domain/entities/estimated_fare_result.dart';
 import '../../domain/entities/fair_result_entity/fare_result_entity.dart';
 import '../../domain/entities/stop_entity/stop_location.dart';
@@ -188,6 +191,44 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
         ? (estimate.matchedRouteNameBn ?? '')
         : (estimate.matchedRouteNameEn ?? estimate.matchedRouteNameBn ?? '');
 
+    final feedbackStops = visibleFullStops.isNotEmpty
+        ? visibleFullStops
+            .map(
+              (s) => FeedbackStopOption(
+                stopId: s.stopId,
+                nameBn: s.nameBn,
+                nameEn: s.nameEn,
+                lat: s.lat,
+                lng: s.lng,
+                isOfficial: s.isOfficial,
+              ),
+            )
+            .toList(growable: false)
+        : estimate.segmentStops
+            .map(
+              (s) => FeedbackStopOption(
+                stopId: s.stopId,
+                nameBn: s.nameBn,
+                nameEn: s.nameEn,
+                lat: s.lat,
+                lng: s.lng,
+                isOfficial: s.isOfficial,
+              ),
+            )
+            .toList(growable: false);
+    final feedbackContext = FeedbackContext(
+      sourceScreen: 'estimated_fare_details',
+      region: ref.watch(settingsProvider).selectedRegion.value,
+      routeId: routeId,
+      routeCode: estimate.matchedRouteCode,
+      routeNameBn: estimate.matchedRouteNameBn,
+      routeNameEn: estimate.matchedRouteNameEn,
+      originStopId: estimate.origin.id,
+      destStopId: estimate.destination.id,
+      routeStops: feedbackStops,
+      polylinePoints: expandPolylinePoints,
+    );
+
     final outer = estimate.bracketingOuterFare;
     final inner = estimate.bracketingInnerFare;
     final hasBracketProof = outer != null || inner != null;
@@ -200,7 +241,9 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
             .map((f) => (fare: f, label: null as String?))
             .toList();
 
-    return Scaffold(
+    return FeedbackContextScope(
+      resolver: () => feedbackContext,
+      child: Scaffold(
       body: CustomScrollView(
         slivers: [
           CustomAppBar(title: l10n.fareDetailsTitle),
@@ -398,6 +441,7 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
                           isOfflineEstimate: estimate.isOfflineEstimate,
                           startStopId: useFullRouteMap ? estimate.origin.id : null,
                           endStopId: useFullRouteMap ? estimate.destination.id : null,
+                          feedbackContext: feedbackContext,
                         ),
                       ),
                     ),
@@ -475,12 +519,15 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  ReportFixCard(feedbackContext: feedbackContext),
                   const SizedBox(height: 36),
                 ],
               ),
             ),
           ),
         ],
+      ),
       ),
     );
   }

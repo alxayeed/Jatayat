@@ -57,3 +57,6 @@ skills-lock.json
 
 # FVM Version Cache
 .fvm/
+
+# Local community feedback review exports (contains private emails & screenshots)
+tools/output/feedback_review/

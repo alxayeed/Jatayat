@@ -1,7 +1,6 @@
 import 'dart:developer' as developer;
 import 'dart:io';
 
-import 'package:feedback_github/feedback_github.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
@@ -251,8 +250,6 @@ class _AppPdfViewerState extends State<AppPdfViewer> {
             },
             child: const Icon(Icons.zoom_out),
           ),
-          const SizedBox(height: 8),
-          FeedbackButton(),
         ],
       ),
     );

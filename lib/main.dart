@@ -1,4 +1,3 @@
-import 'package:feedback_github/feedback_github.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -16,6 +15,10 @@ import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
 import 'core/styles/app_theme.dart';
 import 'core/utils/supabase_logger.dart';
+import 'features/feedback/data/datasources/feedback_local_data_source.dart';
+import 'features/feedback/data/datasources/feedback_remote_data_source.dart';
+import 'features/feedback/data/repositories/feedback_repository_impl.dart';
+import 'features/feedback/presentation/widgets/global_feedback_host.dart';
 import 'l10n/app_localizations.dart';
 
 void main() async {
@@ -76,6 +79,18 @@ void main() async {
         debugPrint('❌ Local-first database sync failed: $e');
       });
 
+  // Flush any offline-queued community feedback silently in the background.
+  FeedbackRepositoryImpl(
+    local: FeedbackLocalDataSource(localDB: localDb),
+    remote: FeedbackRemoteDataSource(supabase: Supabase.instance.client),
+  ).flushPendingQueue().then((count) {
+    if (count > 0) {
+      debugPrint('📤 Flushed $count queued feedback report(s).');
+    }
+  }).catchError((e) {
+    debugPrint('⏳ Queued feedback flush skipped: $e');
+  });
+
   // Load saved settings before first frame to prevent flash of defaults
   final savedTheme = await LocalDatabase.instance.getSetting('theme_mode');
   final savedLocale = await LocalDatabase.instance.getSetting('locale');
@@ -99,19 +114,8 @@ void main() async {
   );
 
   runApp(
-    ProviderScope(
-      child: GithubFeedback(
-        config: FeedbackConfig(
-          enabled: dotenv.env['SHOW_FEEDBACK_BUTTON'] == 'true',
-          backend: GitHubFeedbackBackend(
-            token: dotenv.env['GITHUB_TOKEN'] ?? '',
-            repoOwner: 'alxayeed',
-            repoName: 'Jatayat',
-            branch: 'feature/feedback',
-          ),
-        ),
-        child: const JatayatApp(),
-      ),
+    const ProviderScope(
+      child: JatayatApp(),
     ),
   );
 }
@@ -136,6 +140,10 @@ class JatayatApp extends ConsumerWidget {
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) => GlobalFeedbackHost(
+        router: router,
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

@@ -1,4 +1,3 @@
-import 'package:feedback_github/feedback_github.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +14,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../bookmarks/presentation/providers/bookmarks_provider.dart';
 import '../../../fare_finder/presentation/screens/route_map_screen.dart';
 import '../../../fare_finder/presentation/widgets/route_map_preview_card.dart';
+import '../../../feedback/domain/entities/feedback_submission.dart';
+import '../../../feedback/presentation/providers/feedback_providers.dart';
+import '../../../feedback/presentation/widgets/report_fix_entry.dart';
 import '../../domain/entities/bus_route/bus_route.dart';
 import '../providers/route_explorer_provider.dart';
 import '../widgets/route_card.dart';
@@ -42,7 +44,6 @@ class RouteDetailsScreen extends ConsumerWidget {
         error: (error, stackTrace) => _buildErrorView(ref, error, l10n, theme),
         data: (route) => _buildRouteContent(context, ref, route, l10n, theme),
       ),
-      floatingActionButton: FeedbackButton(),
     );
   }
 
@@ -68,8 +69,39 @@ class RouteDetailsScreen extends ConsumerWidget {
       route.stops,
       showUnofficial: showUnofficial,
     );
+    final routeFeedbackContext = FeedbackContext(
+      sourceScreen: 'route_details',
+      region: route.region,
+      routeId: route.id,
+      routeCode: route.routeCode,
+      routeNameBn: route.nameBn,
+      routeNameEn: route.nameEn,
+      routeStops: visibleStops
+          .map(
+            (s) => FeedbackStopOption(
+              stopId: s.stopId,
+              nameBn: s.nameBn,
+              nameEn: s.nameEn,
+              lat: s.lat,
+              lng: s.lng,
+              isOfficial: s.isOfficial,
+            ),
+          )
+          .toList(growable: false),
+      polylinePoints: visibleStops
+          .where(
+            (s) =>
+                s.lat != null &&
+                s.lng != null &&
+                GeoPoint(s.lat!, s.lng!).isValid,
+          )
+          .map((s) => GeoPoint(s.lat!, s.lng!))
+          .toList(growable: false),
+    );
 
-    return CustomScrollView(
+    return FeedbackContextScope(
+      resolver: () => routeFeedbackContext,
+      child: CustomScrollView(
       slivers: [
         CustomAppBar(
           title: '${l10n.routePrefix} $routeCode',
@@ -189,8 +221,44 @@ class RouteDetailsScreen extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           sliver: SliverToBoxAdapter(child: RouteTimeline(stops: visibleStops)),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 40)),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 40.0),
+          sliver: SliverToBoxAdapter(
+            child: ReportFixCard(
+              feedbackContext: FeedbackContext(
+                sourceScreen: 'route_details',
+                region: route.region,
+                routeId: route.id,
+                routeCode: route.routeCode,
+                routeNameBn: route.nameBn,
+                routeNameEn: route.nameEn,
+                routeStops: visibleStops
+                    .map(
+                      (s) => FeedbackStopOption(
+                        stopId: s.stopId,
+                        nameBn: s.nameBn,
+                        nameEn: s.nameEn,
+                        lat: s.lat,
+                        lng: s.lng,
+                        isOfficial: s.isOfficial,
+                      ),
+                    )
+                    .toList(growable: false),
+                polylinePoints: visibleStops
+                    .where(
+                      (s) =>
+                          s.lat != null &&
+                          s.lng != null &&
+                          GeoPoint(s.lat!, s.lng!).isValid,
+                    )
+                    .map((s) => GeoPoint(s.lat!, s.lng!))
+                    .toList(growable: false),
+              ),
+            ),
+          ),
+        ),
       ],
+      ),
     );
   }
 
@@ -306,6 +374,27 @@ class RouteDetailsScreen extends ConsumerWidget {
                 : (route.nameEn ?? route.nameBn),
             polylinePoints: pts,
             stops: markers,
+            feedbackContext: FeedbackContext(
+              sourceScreen: 'route_details',
+              region: route.region,
+              routeId: route.id,
+              routeCode: route.routeCode,
+              routeNameBn: route.nameBn,
+              routeNameEn: route.nameEn,
+              routeStops: visibleStops
+                  .map(
+                    (s) => FeedbackStopOption(
+                      stopId: s.stopId,
+                      nameBn: s.nameBn,
+                      nameEn: s.nameEn,
+                      lat: s.lat,
+                      lng: s.lng,
+                      isOfficial: s.isOfficial,
+                    ),
+                  )
+                  .toList(growable: false),
+              polylinePoints: pts,
+            ),
           ),
         ),
       ),
