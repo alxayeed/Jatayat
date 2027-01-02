@@ -21,6 +21,24 @@ double haversineDistanceKm(GeoPoint a, GeoPoint b) {
   return 2 * _earthRadiusKm * math.asin(math.sqrt(clamped));
 }
 
+/// Forward compass bearing in degrees `[0, 360)` from [from] to [to].
+double initialBearingDegrees(GeoPoint from, GeoPoint to) {
+  final lat1 = _degToRad(from.lat);
+  final lat2 = _degToRad(to.lat);
+  final dLng = _degToRad(to.lng - from.lng);
+
+  final y = math.sin(dLng) * math.cos(lat2);
+  final x = math.cos(lat1) * math.sin(lat2) -
+      math.sin(lat1) * math.cos(lat2) * math.cos(dLng);
+  return (math.atan2(y, x) * (180.0 / math.pi) + 360.0) % 360.0;
+}
+
+/// Smallest angular difference in degrees `[0, 180]` between two bearings.
+double bearingDeltaDegrees(double a, double b) {
+  final diff = (a - b).abs() % 360.0;
+  return diff > 180.0 ? 360.0 - diff : diff;
+}
+
 /// Builds a bounding box enclosing all points within [radiusKm] of [center].
 GeoBoundingBox computeBoundingBox(GeoPoint center, double radiusKm) {
   final deltaLat = radiusKm / _kmPerDegreeLat;
