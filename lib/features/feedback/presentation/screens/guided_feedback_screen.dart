@@ -50,7 +50,7 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
 
   // Step control: map step first for spatial types, straight to form otherwise.
   late bool _isFormStep;
-  bool _isDrawMode = true; // Only used for wrongRoutePath
+  bool _isDrawMode = false; // Only used for wrongRoutePath; start pannable
   bool _isCapturing = false;
   bool _isSubmitting = false;
 
@@ -60,6 +60,7 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
   String? _afterStopId;
   final List<List<Offset>> _screenStrokes = [];
   final List<List<GeoPoint>> _geoStrokes = [];
+  final ValueNotifier<int> _strokeRevision = ValueNotifier<int>(0);
   Uint8List? _capturedScreenshot;
   String? _emailError;
   String? _formError;
@@ -86,18 +87,25 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
     return null;
   }
 
+  bool get _hasSavedCamera =>
+      widget.feedbackContext.initialCameraCenter != null &&
+      widget.feedbackContext.initialCameraZoom != null;
+
   @override
   void initState() {
     super.initState();
     _isFormStep = !_needsMapStep && !_needsScreenshotStep;
-    _isDrawMode = widget.type == FeedbackType.wrongRoutePath;
+    // Start wrongRoutePath in pan/zoom mode so users can move and zoom freely
+    // before switching to drawing strokes.
+    _isDrawMode = false;
     if (_needsScreenshotStep) {
       _decodedPreCapture =
           img.decodeImage(widget.feedbackContext.preCapturedScreenshot!);
       // Keep original compressed bytes as fallback even before Continue.
       _capturedScreenshot = widget.feedbackContext.preCapturedScreenshot;
     }
-    _pinCenter = widget.feedbackContext.initialCenter ??
+    _pinCenter = widget.feedbackContext.initialCameraCenter ??
+        widget.feedbackContext.initialCenter ??
         const GeoPoint(23.7574, 90.3899);
 
     if (widget.type == FeedbackType.wrongStopLocation) {
@@ -120,6 +128,7 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
     _operatorController.dispose();
     _noteController.dispose();
     _emailController.dispose();
+    _strokeRevision.dispose();
     _mapController = null;
     super.dispose();
   }
@@ -139,6 +148,7 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
   Future<void> _onStyleLoaded() async {
     _styleLoaded = true;
     if (widget.type == FeedbackType.wrongRoutePath &&
+        !_hasSavedCamera &&
         widget.feedbackContext.polylinePoints.length >= 2) {
       await _fitInitialPolyline();
     }
@@ -218,10 +228,15 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
   }
 
   void _onDrawStart(DragStartDetails details) {
-    setState(() {
-      _screenStrokes.add([details.localPosition]);
-      _geoStrokes.add([]);
-    });
+    final wasEmpty = _screenStrokes.isEmpty;
+    _screenStrokes.add([details.localPosition]);
+    _geoStrokes.add([]);
+    _strokeRevision.value++;
+    // Only rebuild the toolbar when Undo/Clear first become visible so the
+    // MapLibre PlatformView is never rebuilt or resized mid-stroke.
+    if (wasEmpty) {
+      setState(() {});
+    }
     _recordGeoPoint(details.localPosition, _geoStrokes.length - 1);
   }
 
@@ -231,7 +246,8 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
     if (stroke.isNotEmpty && (stroke.last - details.localPosition).distance < 6) {
       return;
     }
-    setState(() => stroke.add(details.localPosition));
+    stroke.add(details.localPosition);
+    _strokeRevision.value++;
     _recordGeoPoint(details.localPosition, _geoStrokes.length - 1);
   }
 
@@ -264,8 +280,8 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
         SnackBar(
           content: Text(
             isBn
-                ? 'ম্যাপের উপর আঙুল দিয়ে অন্তত একটি সঠিক পথ আঁকুন'
-                : 'Please draw the corrected path on the map first',
+                ? 'ব্রাশ আইকনে চেপে ম্যাপের উপর অন্তত একটি সঠিক পথ আঁকুন'
+                : 'Tap the brush icon and trace the corrected road first',
           ),
         ),
       );
@@ -908,28 +924,96 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
               },
             ),
           ),
+        if (widget.type == FeedbackType.wrongRoutePath)
+          // Fixed-height single-row icon bar outside the MapLibre Stack so
+          // WebGL HtmlElementView never intercepts clicks AND adding Undo/Clear
+          // never resizes the native map view (which causes a blink/refresh).
+          Container(
+            width: double.infinity,
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLowest,
+              border: Border(
+                bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+            ),
+            child: Row(
+              children: [
+                _ToolbarIconButton(
+                  icon: Icons.brush_rounded,
+                  tooltip: _isDrawMode
+                      ? (isBn ? 'আঁকার মোড চালু (বন্ধ করে সরান)' : 'Drawing on (tap to pan)')
+                      : (isBn ? 'সঠিক পথ আঁকুন' : 'Draw path'),
+                  active: _isDrawMode,
+                  onPressed: () => setState(() => _isDrawMode = !_isDrawMode),
+                ),
+                if (!_isDrawMode &&
+                    widget.feedbackContext.polylinePoints.length >= 2) ...[
+                  const SizedBox(width: 8),
+                  _ToolbarIconButton(
+                    icon: Icons.fit_screen_rounded,
+                    tooltip: isBn ? 'পুরো রুট দেখুন' : 'Fit route',
+                    onPressed: _fitInitialPolyline,
+                  ),
+                ],
+                const Spacer(),
+                if (_screenStrokes.isNotEmpty) ...[
+                  _ToolbarIconButton(
+                    icon: Icons.undo_rounded,
+                    tooltip: isBn ? 'পূর্বাবস্থা' : 'Undo',
+                    onPressed: () {
+                      final hadOne = _screenStrokes.length == 1;
+                      _screenStrokes.removeLast();
+                      if (_geoStrokes.isNotEmpty) _geoStrokes.removeLast();
+                      _strokeRevision.value++;
+                      if (hadOne) setState(() {});
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _ToolbarIconButton(
+                    icon: Icons.delete_outline_rounded,
+                    tooltip: isBn ? 'সব মুছুন' : 'Clear',
+                    onPressed: () {
+                      _screenStrokes.clear();
+                      _geoStrokes.clear();
+                      _strokeRevision.value++;
+                      setState(() {});
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
         Expanded(
           child: Stack(
             key: _mapBoxKey,
             children: [
               MapLibreMap(
                 styleString: resolveMapStyleString(),
-                initialCameraPosition:
-                    widget.type == FeedbackType.wrongRoutePath &&
-                            widget.feedbackContext.polylinePoints.length >= 2
-                        ? initialCameraPositionForPoints(
-                            widget.feedbackContext.polylinePoints,
-                            fallbackCenter: _pinCenter,
-                            fallbackZoom: 13.5,
-                            viewportSize: MediaQuery.maybeSizeOf(context),
-                            padding: const EdgeInsets.fromLTRB(44, 56, 44, 56),
-                          )
-                        : CameraPosition(
-                            target: LatLng(_pinCenter.lat, _pinCenter.lng),
-                            zoom: widget.type == FeedbackType.wrongRoutePath
-                                ? 13.5
-                                : 15.2,
-                          ),
+                initialCameraPosition: _hasSavedCamera
+                    ? CameraPosition(
+                        target: LatLng(
+                          widget.feedbackContext.initialCameraCenter!.lat,
+                          widget.feedbackContext.initialCameraCenter!.lng,
+                        ),
+                        zoom: widget.feedbackContext.initialCameraZoom!,
+                      )
+                    : (widget.type == FeedbackType.wrongRoutePath &&
+                              widget.feedbackContext.polylinePoints.length >= 2
+                          ? initialCameraPositionForPoints(
+                              widget.feedbackContext.polylinePoints,
+                              fallbackCenter: _pinCenter,
+                              fallbackZoom: 13.5,
+                              viewportSize: MediaQuery.maybeSizeOf(context),
+                              padding: const EdgeInsets.fromLTRB(44, 56, 44, 56),
+                            )
+                          : CameraPosition(
+                              target: LatLng(_pinCenter.lat, _pinCenter.lng),
+                              zoom: widget.type == FeedbackType.wrongRoutePath
+                                  ? 13.5
+                                  : 15.2,
+                            )),
                 trackCameraPosition: true,
                 scrollGesturesEnabled:
                     !(widget.type == FeedbackType.wrongRoutePath && _isDrawMode),
@@ -940,6 +1024,7 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
                 onMapCreated: _onMapCreated,
                 onStyleLoadedCallback: _onStyleLoaded,
                 onCameraIdle: () async {
+                  if (widget.type == FeedbackType.wrongRoutePath) return;
                   final pos = _mapController?.cameraPosition;
                   if (pos == null || !mounted) return;
                   setState(() {
@@ -954,12 +1039,19 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
                 Positioned.fill(
                   child: IgnorePointer(
                     ignoring: !_isDrawMode,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onPanStart: _onDrawStart,
-                      onPanUpdate: _onDrawUpdate,
-                      child: CustomPaint(
-                        painter: _FeedbackStrokePainter(strokes: _screenStrokes),
+                    child: RepaintBoundary(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onPanStart: _onDrawStart,
+                        onPanUpdate: _onDrawUpdate,
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _strokeRevision,
+                          builder: (_, _, _) => CustomPaint(
+                            painter: _FeedbackStrokePainter(
+                              strokes: _screenStrokes,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -980,44 +1072,15 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
                     ),
                   ),
                 ),
-              Positioned(
-                left: 12,
-                right: 12,
-                top: 12,
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (widget.type == FeedbackType.wrongRoutePath) ...[
-                      _FloatingPill(
-                        icon: _isDrawMode
-                            ? Icons.draw_rounded
-                            : Icons.pan_tool_rounded,
-                        label: _isDrawMode
-                            ? (isBn ? 'এখন আঁকুন' : 'Drawing mode')
-                            : (isBn ? 'ম্যাপ সরান' : 'Pan map'),
-                        active: _isDrawMode,
-                        onTap: () => setState(() => _isDrawMode = !_isDrawMode),
-                      ),
-                      if (_screenStrokes.isNotEmpty) ...[
-                        _FloatingPill(
-                          icon: Icons.undo_rounded,
-                          label: isBn ? 'পূর্বাবস্থা' : 'Undo',
-                          onTap: () => setState(() {
-                            _screenStrokes.removeLast();
-                            if (_geoStrokes.isNotEmpty) _geoStrokes.removeLast();
-                          }),
-                        ),
-                        _FloatingPill(
-                          icon: Icons.delete_outline_rounded,
-                          label: isBn ? 'মুছুন' : 'Clear',
-                          onTap: () => setState(() {
-                            _screenStrokes.clear();
-                            _geoStrokes.clear();
-                          }),
-                        ),
-                      ],
-                    ] else
+              if (widget.type != FeedbackType.wrongRoutePath)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  top: 12,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
                       _FloatingPill(
                         icon: Icons.touch_app_rounded,
                         label: widget.type == FeedbackType.missingStop
@@ -1032,9 +1095,9 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
                                     ? 'ম্যাপ সরিয়ে সঠিক জায়গায় পিন রাখুন'
                                     : 'Pan map to the correct stop spot')),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -1053,17 +1116,36 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  widget.type == FeedbackType.wrongRoutePath
-                      ? (isBn
-                          ? 'টিপস: প্রয়োজনে “ম্যাপ সরান” চেপে জায়গা ঠিক করে “এখন আঁকুন” দিয়ে সঠিক পথ এঁকে দিন।'
-                          : 'Tip: Use “Pan map” to zoom to the turn, then switch to “Drawing mode” and trace the real road.')
-                      : '${_pinCenter.lat.toStringAsFixed(5)}, ${_pinCenter.lng.toStringAsFixed(5)}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: isBn ? 'HindSiliguri' : null,
-                    color: theme.colorScheme.onSurfaceVariant,
+                if (widget.type == FeedbackType.wrongRoutePath)
+                  SizedBox(
+                    height: 36,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _isDrawMode
+                            ? (isBn
+                                ? 'সঠিক রাস্তার উপর দিয়ে দাগ দিন। সরাতে বা জুম করতে আবার ব্রাশ আইকন চাপুন।'
+                                : 'Draw the correct road. Tap the brush icon again to pan or zoom.')
+                            : (isBn
+                                ? 'ভুল বাঁকে জুম করুন, তারপর ব্রাশ আইকনে চেপে সঠিক পথ আঁকুন।'
+                                : 'Pan and zoom freely, then tap the brush icon to draw.'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontFamily: isBn ? 'HindSiliguri' : null,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    '${_pinCenter.lat.toStringAsFixed(5)}, ${_pinCenter.lng.toStringAsFixed(5)}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFamily: isBn ? 'HindSiliguri' : null,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
@@ -1280,16 +1362,64 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
   }
 }
 
+class _ToolbarIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final bool active;
+  final VoidCallback? onPressed;
+
+  const _ToolbarIconButton({
+    required this.icon,
+    required this.tooltip,
+    this.active = false,
+    this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: active
+            ? theme.colorScheme.primary
+            : theme.colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: active
+                ? theme.colorScheme.primary
+                : theme.colorScheme.outlineVariant,
+          ),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Icon(
+              icon,
+              size: 20,
+              color: active
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _FloatingPill extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool active;
   final VoidCallback? onTap;
 
   const _FloatingPill({
     required this.icon,
     required this.label,
-    this.active = false,
     this.onTap,
   });
 
@@ -1297,9 +1427,7 @@ class _FloatingPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: active
-          ? theme.colorScheme.primary
-          : theme.colorScheme.surfaceContainerLowest,
+      color: theme.colorScheme.surfaceContainerLowest,
       elevation: 2,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
@@ -1313,18 +1441,14 @@ class _FloatingPill extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: active
-                    ? theme.colorScheme.onPrimary
-                    : theme.colorScheme.onSurface,
+                color: theme.colorScheme.onSurface,
               ),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: active
-                      ? theme.colorScheme.onPrimary
-                      : theme.colorScheme.onSurface,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
             ],

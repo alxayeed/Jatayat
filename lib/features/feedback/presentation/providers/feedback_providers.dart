@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/core_providers.dart';
+import '../../../../core/geo/geo_point.dart';
 import '../../data/datasources/feedback_local_data_source.dart';
 import '../../data/datasources/feedback_remote_data_source.dart';
 import '../../data/repositories/feedback_repository_impl.dart';
@@ -83,12 +84,16 @@ class LiveMapSnapshot {
   final Uint8List bytes;
   final BorderRadius borderRadius;
   final ({double north, double south, double east, double west})? visibleBounds;
+  final GeoPoint? cameraCenter;
+  final double? cameraZoom;
 
   const LiveMapSnapshot({
     required this.globalRect,
     required this.bytes,
     this.borderRadius = BorderRadius.zero,
     this.visibleBounds,
+    this.cameraCenter,
+    this.cameraZoom,
   });
 }
 

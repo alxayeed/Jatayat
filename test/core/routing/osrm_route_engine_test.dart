@@ -264,6 +264,158 @@ void main() {
       expect(result.distanceKm, closeTo(2.5, 0.001));
     });
 
+    test('reinstates dropped corridor stop when refined route bypasses it', () async {
+      final calls = <Uri>[];
+      const start = GeoPoint(23.8200, 90.3650);
+      const corridorStop = GeoPoint(23.8160, 90.3653); // ~30m east of straight skeleton
+      const detourStop = GeoPoint(23.8120, 90.3710); // ~600m east (survives skeleton check)
+      const end = GeoPoint(23.8080, 90.3650);
+
+      final client = MockClient((req) async {
+        calls.add(req.url);
+        if (calls.length == 1) {
+          // Pass 1: both interior stops flagged as suspect due to U-turn
+          return http.Response(
+            jsonEncode(
+              _osrmPayload(
+                points: const [start, corridorStop, detourStop, end],
+                legs: [
+                  _leg(distanceMeters: 1200, modifier: 'uturn'),
+                  _leg(distanceMeters: 1400, modifier: 'uturn'),
+                  _leg(distanceMeters: 1200),
+                ],
+              ),
+            ),
+            200,
+          );
+        }
+        if (calls.length == 2) {
+          // Pass 2 (skeleton): runs along 90.3650 -> drops corridorStop, keeps detourStop
+          return http.Response(
+            jsonEncode(
+              _osrmPayload(
+                points: const [start, end],
+                legs: [_leg(distanceMeters: 1350)],
+              ),
+            ),
+            200,
+          );
+        }
+        // Pass 3 (refined without corridorStop): jumps east via 90.3710, skipping corridorStop by ~600m
+        return http.Response(
+          jsonEncode(
+            _osrmPayload(
+              points: const [
+                start,
+                GeoPoint(23.8195, 90.3710),
+                detourStop,
+                end,
+              ],
+              legs: [
+                _leg(distanceMeters: 1450),
+                _leg(distanceMeters: 900),
+              ],
+            ),
+          ),
+          200,
+        );
+      });
+
+      final engine = OsrmRouteEngine(client: client);
+      final result = await engine.calculateRoute(
+        start,
+        end,
+        waypoints: const [corridorStop, detourStop],
+      );
+
+      expect(calls, hasLength(3));
+      // Fell back to firstPass instead of returning bypassing refined route
+      expect(result.distanceKm, closeTo(3.8, 0.001));
+    });
+
+    test('retries refined route keeping only violator stops while keeping clean drops', () async {
+      final calls = <Uri>[];
+      const start = GeoPoint(23.8200, 90.3650);
+      const violatedDrop = GeoPoint(23.8170, 90.3653); // ~30m east of skeleton, far from bypass
+      const cleanDrop = GeoPoint(23.8140, 90.3652); // stays within 120m of both
+      const detourStop = GeoPoint(23.8110, 90.3710); // ~600m east (survives skeleton check)
+      const end = GeoPoint(23.8080, 90.3650);
+
+      final client = MockClient((req) async {
+        calls.add(req.url);
+        if (calls.length == 1) {
+          return http.Response(
+            jsonEncode(
+              _osrmPayload(
+                points: const [start, violatedDrop, cleanDrop, detourStop, end],
+                legs: [
+                  _leg(distanceMeters: 900, modifier: 'uturn'),
+                  _leg(distanceMeters: 900, modifier: 'uturn'),
+                  _leg(distanceMeters: 1200, modifier: 'uturn'),
+                  _leg(distanceMeters: 900),
+                ],
+              ),
+            ),
+            200,
+          );
+        }
+        if (calls.length == 2) {
+          // Skeleton along 90.3650: drops both violatedDrop and cleanDrop, keeps detourStop
+          return http.Response(
+            jsonEncode(
+              _osrmPayload(
+                points: const [start, end],
+                legs: [_leg(distanceMeters: 1350)],
+              ),
+            ),
+            200,
+          );
+        }
+        if (calls.length == 3) {
+          // First refined skips violatedDrop by ~600m, stays near cleanDrop
+          return http.Response(
+            jsonEncode(
+              _osrmPayload(
+                points: const [
+                  start,
+                  GeoPoint(23.8195, 90.3710),
+                  GeoPoint(23.8150, 90.3710),
+                  GeoPoint(23.8140, 90.3655),
+                  detourStop,
+                  end,
+                ],
+                legs: [_leg(distanceMeters: 2600)],
+              ),
+            ),
+            200,
+          );
+        }
+        // Second refined reinstates violatedDrop while still dropping cleanDrop
+        return http.Response(
+          jsonEncode(
+            _osrmPayload(
+              points: const [start, violatedDrop, cleanDrop, detourStop, end],
+              legs: [_leg(distanceMeters: 2950)],
+            ),
+          ),
+          200,
+        );
+      });
+
+      final engine = OsrmRouteEngine(client: client);
+      final result = await engine.calculateRoute(
+        start,
+        end,
+        waypoints: const [violatedDrop, cleanDrop, detourStop],
+      );
+
+      expect(calls, hasLength(4));
+      // 4th request has [start, violatedDrop, detourStop, end] (cleanDrop still pruned)
+      final coordSegment = calls.last.path.split('/').last;
+      expect(coordSegment.split(';'), hasLength(4));
+      expect(result.distanceKm, closeTo(2.95, 0.001));
+    });
+
     test('falls back to unconstrained request when bearings query fails', () async {
       final calls = <Uri>[];
       const start = GeoPoint(23.8200, 90.3650);

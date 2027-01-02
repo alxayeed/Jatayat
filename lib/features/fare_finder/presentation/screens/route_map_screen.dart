@@ -608,6 +608,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       resolver: () {
         final base = widget.args.feedbackContext;
         if (base == null) return null;
+        final camPos = _controller?.cameraPosition;
         return FeedbackContext(
           sourceScreen: 'route_map',
           region: base.region,
@@ -620,6 +621,10 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
           preselectedStopId: base.preselectedStopId,
           routeStops: base.routeStops,
           polylinePoints: _activePoints,
+          initialCameraCenter: camPos == null
+              ? null
+              : GeoPoint(camPos.target.latitude, camPos.target.longitude),
+          initialCameraZoom: camPos?.zoom,
         );
       },
       child: Scaffold(
@@ -658,6 +663,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
               icon: const Icon(Icons.edit_location_alt_rounded),
               onPressed: () {
                 final base = widget.args.feedbackContext!;
+                final camPos = _controller?.cameraPosition;
                 final enriched = FeedbackContext(
                   sourceScreen: 'route_map',
                   region: base.region,
@@ -670,6 +676,13 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                   preselectedStopId: base.preselectedStopId,
                   routeStops: base.routeStops,
                   polylinePoints: _activePoints,
+                  initialCameraCenter: camPos == null
+                      ? null
+                      : GeoPoint(
+                          camPos.target.latitude,
+                          camPos.target.longitude,
+                        ),
+                  initialCameraZoom: camPos?.zoom,
                 );
                 showReportFixSheet(context, enriched);
               },
@@ -699,6 +712,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                     viewportSize: MediaQuery.maybeSizeOf(context),
                     padding: const EdgeInsets.fromLTRB(48, 64, 48, 64),
                   ),
+                  trackCameraPosition: true,
                   compassEnabled: true,
                   myLocationEnabled: _isTracking,
                   myLocationTrackingMode: MyLocationTrackingMode.none,

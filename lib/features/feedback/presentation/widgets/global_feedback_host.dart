@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/geo/geo_point.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/styles/app_colors.dart';
@@ -112,7 +113,12 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
         _currentPath == AppRoutes.bookmarks;
   }
 
-  Future<({Uint8List? bytes, ScreenshotMapProjection? projection})>
+  Future<({
+    Uint8List? bytes,
+    ScreenshotMapProjection? projection,
+    GeoPoint? cameraCenter,
+    double? cameraZoom,
+  })>
   _captureCurrentScreen({required bool compositeLiveMap}) async {
     ui.Image? uiImage;
     ui.Codec? mapCodec;
@@ -122,7 +128,12 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
     try {
       final renderObject = _captureKey.currentContext?.findRenderObject();
       if (renderObject is! RenderRepaintBoundary) {
-        return (bytes: null, projection: null);
+        return (
+          bytes: null,
+          projection: null,
+          cameraCenter: null,
+          cameraZoom: null,
+        );
       }
       final width = renderObject.size.width;
       final height = renderObject.size.height;
@@ -132,7 +143,12 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
 
       if (!compositeLiveMap) {
         final data = await uiImage.toByteData(format: ui.ImageByteFormat.png);
-        return (bytes: data?.buffer.asUint8List(), projection: null);
+        return (
+          bytes: data?.buffer.asUint8List(),
+          projection: null,
+          cameraCenter: null,
+          cameraZoom: null,
+        );
       }
 
       final mapSnap = await ref
@@ -140,7 +156,12 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
           .captureTop();
       if (mapSnap == null) {
         // Avoid returning a screenshot containing a blank WebGL/PlatformView box.
-        return (bytes: null, projection: null);
+        return (
+          bytes: null,
+          projection: null,
+          cameraCenter: null,
+          cameraZoom: null,
+        );
       }
 
       mapCodec = await ui.instantiateImageCodec(mapSnap.bytes);
@@ -212,9 +233,19 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
         );
       }
 
-      return (bytes: data?.buffer.asUint8List(), projection: projection);
+      return (
+        bytes: data?.buffer.asUint8List(),
+        projection: projection,
+        cameraCenter: mapSnap.cameraCenter,
+        cameraZoom: mapSnap.cameraZoom,
+      );
     } catch (_) {
-      return (bytes: null, projection: null);
+      return (
+        bytes: null,
+        projection: null,
+        cameraCenter: null,
+        cameraZoom: null,
+      );
     } finally {
       composed?.dispose();
       picture?.dispose();
@@ -263,7 +294,12 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
       // Capture synchronously BEFORE opening any sheet so open search
       // suggestions / overlays / exact map zoom & routes are preserved verbatim.
       final capture = skipScreenCapture
-          ? (bytes: null, projection: null)
+          ? (
+              bytes: null,
+              projection: null,
+              cameraCenter: null,
+              cameraZoom: null,
+            )
           : await _captureCurrentScreen(compositeLiveMap: isRouteExplorerMap);
 
       final registry = ref.read(feedbackContextRegistryProvider);
@@ -285,6 +321,8 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
       final enriched = baseContext.copyWith(
         preCapturedScreenshot: skipScreenCapture ? null : capture.bytes,
         screenshotMapProjection: skipScreenCapture ? null : capture.projection,
+        initialCameraCenter: skipScreenCapture ? null : capture.cameraCenter,
+        initialCameraZoom: skipScreenCapture ? null : capture.cameraZoom,
       );
 
       if (!navContext.mounted) return;

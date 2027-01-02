@@ -105,19 +105,19 @@ class OsrmRouteEngine implements RouteEngine {
       }
 
       final keptIndices = <int>[];
-      var droppedAny = false;
+      final droppedIndices = <int>[];
       for (var i = 0; i < ordered.length; i++) {
         if (suspectIndices.contains(i)) {
           final snap = snapToPolyline(ordered[i], skeleton.geometry.points);
           if (snap.distanceFromRouteKm * 1000.0 <= corridorToleranceMeters) {
-            droppedAny = true;
+            droppedIndices.add(i);
             continue;
           }
         }
         keptIndices.add(i);
       }
 
-      if (!droppedAny || keptIndices.length < 2) {
+      if (droppedIndices.isEmpty || keptIndices.length < 2) {
         return firstPass.geometry;
       }
 
@@ -126,12 +126,46 @@ class OsrmRouteEngine implements RouteEngine {
         return skeleton.geometry;
       }
 
-      final refinedPoints = [for (final idx in keptIndices) ordered[idx]];
-      final refined = await _requestRoute(
-        refinedPoints,
-        useBearings: usedBearings,
-      );
-      return refined.geometry;
+      // Re-verify every dropped stop against the actual refined geometry:
+      // keeping a surviving suspect stop can pull the route onto a parallel
+      // road or bypass that skips dropped corridor stops by hundreds of meters.
+      const maxValidationPasses = 3;
+      var activeKept = keptIndices;
+      var activeDropped = droppedIndices;
+      for (var pass = 0; pass < maxValidationPasses; pass++) {
+        final refinedPoints = [for (final idx in activeKept) ordered[idx]];
+        final refined = await _requestRoute(
+          refinedPoints,
+          useBearings: usedBearings,
+        );
+        if (refined.geometry.points.length < 2) {
+          return firstPass.geometry;
+        }
+
+        final violators = <int>[
+          for (final idx in activeDropped)
+            if (snapToPolyline(ordered[idx], refined.geometry.points)
+                    .distanceFromRouteKm *
+                1000.0 >
+                corridorToleranceMeters)
+              idx,
+        ];
+        if (violators.isEmpty) {
+          return refined.geometry;
+        }
+
+        final violatorSet = violators.toSet();
+        activeKept = [...activeKept, ...violators]..sort();
+        activeDropped = [
+          for (final idx in activeDropped)
+            if (!violatorSet.contains(idx)) idx,
+        ];
+        if (activeDropped.isEmpty) {
+          return firstPass.geometry;
+        }
+      }
+
+      return firstPass.geometry;
     } catch (_) {
       return firstPass.geometry;
     }

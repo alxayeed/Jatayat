@@ -73,6 +73,13 @@ class FeedbackContext {
   /// when the screenshot contains a live north-up MapLibre map.
   final ScreenshotMapProjection? screenshotMapProjection;
 
+  /// Optional camera center preserved from the live map when opening guided
+  /// feedback so the interactive map opens on the exact turn being inspected.
+  final GeoPoint? initialCameraCenter;
+
+  /// Optional camera zoom paired with [initialCameraCenter].
+  final double? initialCameraZoom;
+
   const FeedbackContext({
     required this.sourceScreen,
     required this.region,
@@ -88,6 +95,8 @@ class FeedbackContext {
     this.initialType,
     this.preCapturedScreenshot,
     this.screenshotMapProjection,
+    this.initialCameraCenter,
+    this.initialCameraZoom,
   });
 
   bool get hasRouteContext =>
@@ -99,6 +108,8 @@ class FeedbackContext {
     FeedbackType? initialType,
     Uint8List? preCapturedScreenshot,
     ScreenshotMapProjection? screenshotMapProjection,
+    GeoPoint? initialCameraCenter,
+    double? initialCameraZoom,
   }) {
     return FeedbackContext(
       sourceScreen: sourceScreen ?? this.sourceScreen,
@@ -117,6 +128,8 @@ class FeedbackContext {
           preCapturedScreenshot ?? this.preCapturedScreenshot,
       screenshotMapProjection:
           screenshotMapProjection ?? this.screenshotMapProjection,
+      initialCameraCenter: initialCameraCenter ?? this.initialCameraCenter,
+      initialCameraZoom: initialCameraZoom ?? this.initialCameraZoom,
     );
   }
 

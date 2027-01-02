@@ -119,11 +119,18 @@ class _RouteNetworkMapPanelState extends ConsumerState<RouteNetworkMapPanel> {
                 ? const BorderRadius.vertical(top: Radius.circular(17))
                 : BorderRadius.circular(17))
           : BorderRadius.zero;
+      final camPos = controller.cameraPosition;
+      final cameraCenter = camPos == null
+          ? null
+          : GeoPoint(camPos.target.latitude, camPos.target.longitude);
+      final cameraZoom = camPos?.zoom;
       return LiveMapSnapshot(
         globalRect: box.localToGlobal(Offset.zero) & box.size,
         bytes: bytes,
         borderRadius: borderRadius,
         visibleBounds: visibleBounds,
+        cameraCenter: cameraCenter,
+        cameraZoom: cameraZoom,
       );
     } catch (_) {
       return null;
