@@ -123,4 +123,25 @@ void main() {
       expect(snap.remainingDistanceKm, closeTo(0.0, 0.05));
     });
   });
+
+  group('offsetPointByBearing', () {
+    test('projects origin accurately along initial bearing toward destination', () {
+      final dist = haversineDistanceKm(farmgate, airport);
+      final bearing = initialBearingDegrees(farmgate, airport);
+      final projected = offsetPointByBearing(farmgate, bearing, dist);
+
+      expect(projected.lat, closeTo(airport.lat, 1e-4));
+      expect(projected.lng, closeTo(airport.lng, 1e-4));
+    });
+
+    test('places midpoint at half distance along the same heading', () {
+      final dist = haversineDistanceKm(shahbagh, airport);
+      final bearing = initialBearingDegrees(shahbagh, airport);
+      final midpoint = offsetPointByBearing(shahbagh, bearing, dist * 0.5);
+
+      expect(haversineDistanceKm(shahbagh, midpoint), closeTo(dist * 0.5, 0.01));
+      expect(haversineDistanceKm(midpoint, airport), closeTo(dist * 0.5, 0.01));
+      expect(bearingDeltaDegrees(initialBearingDegrees(shahbagh, midpoint), bearing), lessThan(0.1));
+    });
+  });
 }

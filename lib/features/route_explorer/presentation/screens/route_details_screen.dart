@@ -367,6 +367,42 @@ class RouteDetailsScreen extends ConsumerWidget {
     final officialFareFlags = mappedStops.map((s) => s.hasOfficialFare).toList();
     final unofficialCount = markers.where((m) => !m.isOfficial).length;
 
+    void openRouteMap({bool autoStartTracking = false}) {
+      context.push(
+        AppRoutes.routeMap,
+        extra: RouteMapArgs(
+          title: '${route.routeCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}',
+          subtitle: isBn
+              ? route.nameBn
+              : (route.nameEn ?? route.nameBn),
+          polylinePoints: pts,
+          stops: markers,
+          autoStartTracking: autoStartTracking,
+          feedbackContext: FeedbackContext(
+            sourceScreen: 'route_details',
+            region: route.region,
+            routeId: route.id,
+            routeCode: route.routeCode,
+            routeNameBn: route.nameBn,
+            routeNameEn: route.nameEn,
+            routeStops: visibleStops
+                .map(
+                  (s) => FeedbackStopOption(
+                    stopId: s.stopId,
+                    nameBn: s.nameBn,
+                    nameEn: s.nameEn,
+                    lat: s.lat,
+                    lng: s.lng,
+                    isOfficial: s.isOfficial,
+                  ),
+                )
+                .toList(growable: false),
+            polylinePoints: pts,
+          ),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: RouteMapPreviewCard(
@@ -382,39 +418,9 @@ class RouteDetailsScreen extends ConsumerWidget {
                 ? '${mappedStops.length}টি স্টপ ম্যাপে যুক্ত'
                 : '${mappedStops.length} stops mapped'),
         expandLabel: isBn ? 'বড় ম্যাপ' : 'Expand Map',
-        trackLabel: isBn ? 'ট্র্যাক করুন →' : 'Track stops →',
-        onExpand: () => context.push(
-          AppRoutes.routeMap,
-          extra: RouteMapArgs(
-            title: '${route.routeCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}',
-            subtitle: isBn
-                ? route.nameBn
-                : (route.nameEn ?? route.nameBn),
-            polylinePoints: pts,
-            stops: markers,
-            feedbackContext: FeedbackContext(
-              sourceScreen: 'route_details',
-              region: route.region,
-              routeId: route.id,
-              routeCode: route.routeCode,
-              routeNameBn: route.nameBn,
-              routeNameEn: route.nameEn,
-              routeStops: visibleStops
-                  .map(
-                    (s) => FeedbackStopOption(
-                      stopId: s.stopId,
-                      nameBn: s.nameBn,
-                      nameEn: s.nameEn,
-                      lat: s.lat,
-                      lng: s.lng,
-                      isOfficial: s.isOfficial,
-                    ),
-                  )
-                  .toList(growable: false),
-              polylinePoints: pts,
-            ),
-          ),
-        ),
+        trackLabel: isBn ? 'ট্র্যাক করুন' : 'Track',
+        onExpand: () => openRouteMap(),
+        onTrack: () => openRouteMap(autoStartTracking: true),
       ),
     );
   }

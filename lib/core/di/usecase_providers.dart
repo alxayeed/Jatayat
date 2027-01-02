@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/bookmarks/domain/usecases/add_estimated_fare_bookmark_use_case.dart';
 import '../../features/bookmarks/domain/usecases/add_fare_bookmark_use_case.dart';
 import '../../features/bookmarks/domain/usecases/add_route_bookmark_use_case.dart';
 import '../../features/bookmarks/domain/usecases/get_bookmarks_use_case.dart';
@@ -83,6 +84,12 @@ final addRouteBookmarkUseCaseProvider = Provider<AddRouteBookmarkUseCase>((ref) 
 final addFareBookmarkUseCaseProvider = Provider<AddFareBookmarkUseCase>((ref) {
   final repository = ref.watch(bookmarksRepositoryProvider);
   return AddFareBookmarkUseCase(repository);
+});
+
+final addEstimatedFareBookmarkUseCaseProvider =
+    Provider<AddEstimatedFareBookmarkUseCase>((ref) {
+  final repository = ref.watch(bookmarksRepositoryProvider);
+  return AddEstimatedFareBookmarkUseCase(repository);
 });
 
 final removeBookmarkUseCaseProvider = Provider<RemoveBookmarkUseCase>((ref) {

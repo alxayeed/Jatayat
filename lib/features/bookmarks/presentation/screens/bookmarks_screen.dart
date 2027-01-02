@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
 import '../../../../core/ui/widgets/responsive_content.dart';
+import '../../../fare_finder/domain/entities/estimated_fare_result.dart';
 import '../../../fare_finder/domain/entities/fair_result_entity/fare_result_entity.dart';
+import '../../../fare_finder/presentation/widgets/estimated_fare_card.dart';
 import '../../../fare_finder/presentation/widgets/fare_card.dart';
 import '../../../route_explorer/domain/entities/bus_route/bus_route.dart';
 import '../../../route_explorer/presentation/widgets/route_card.dart';
@@ -83,7 +85,9 @@ class BookmarksScreen extends ConsumerWidget {
             ),
             data: (items) {
               final routeBookmarks = items.where((e) => e.type == 'route').toList();
-              final fareBookmarks = items.where((e) => e.type == 'fare').toList();
+              final fareBookmarks = items
+                  .where((e) => e.type == 'fare' || e.type == 'estimated_fare')
+                  .toList();
 
               return TabBarView(
                 children: [
@@ -158,14 +162,15 @@ class BookmarksScreen extends ConsumerWidget {
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        final fare = item.entity as FareResultEntity;
 
         return Dismissible(
           key: Key('fare-bookmark-${item.id}'),
           direction: DismissDirection.endToStart,
           background: _buildDismissBackground(theme),
           onDismissed: (_) => _handleDismiss(context, ref, item.id, isBn, false),
-          child: FareCard(fare: fare),
+          child: item.type == 'estimated_fare'
+              ? EstimatedFareCard(estimate: item.entity as EstimatedFareResult)
+              : FareCard(fare: item.entity as FareResultEntity),
         );
       },
     );

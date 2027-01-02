@@ -10,6 +10,7 @@ import '../../../../core/styles/app_colors.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
 import '../../../../core/ui/widgets/route_timeline.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../bookmarks/presentation/providers/bookmarks_provider.dart';
 import '../../../route_explorer/domain/entities/bus_route/bus_route.dart';
 import '../../../route_explorer/presentation/providers/route_explorer_provider.dart';
 import '../../../feedback/domain/entities/feedback_submission.dart';
@@ -241,12 +242,65 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
             .map((f) => (fare: f, label: null as String?))
             .toList();
 
+    final bookmarksAsync = ref.watch(bookmarksProvider);
+    final isSaved = bookmarksAsync.maybeWhen(
+      data: (items) => items.any((item) => item.id == estimate.bookmarkId),
+      orElse: () => false,
+    );
+
     return FeedbackContextScope(
       resolver: () => feedbackContext,
       child: Scaffold(
       body: CustomScrollView(
         slivers: [
-          CustomAppBar(title: l10n.fareDetailsTitle),
+          CustomAppBar(
+            title: l10n.fareDetailsTitle,
+            actions: [
+              IconButton(
+                icon: Icon(
+                  isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_outline_rounded,
+                  color: isSaved
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface,
+                ),
+                onPressed: () {
+                  final bookmarksNotifier = ref.read(
+                    bookmarksProvider.notifier,
+                  );
+                  if (isSaved) {
+                    bookmarksNotifier.removeBookmark(estimate.bookmarkId);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isBn
+                              ? 'ভাড়ার বিবরণ বুকমার্ক থেকে মুছে ফেলা হয়েছে'
+                              : 'Fare details removed from bookmarks',
+                        ),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  } else {
+                    bookmarksNotifier.addEstimatedFareBookmark(
+                      estimate,
+                      fullRoute,
+                    );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isBn
+                              ? 'ভাড়ার বিবরণ বুকমার্ক করা হয়েছে'
+                              : 'Fare details added to bookmarks',
+                        ),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -336,7 +390,7 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
                         if (estimate.hasRouteContext) ...[
                           const SizedBox(height: 6),
                           Text(
-                            matchedRouteLabel,
+                            _formattedRouteLine(isBn, matchedRouteLabel),
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontFamily: isBn ? 'HindSiliguri' : null,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -411,39 +465,49 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
                   ],
                   if (previewPoints.length >= 2) ...[
                     const SizedBox(height: 22),
-                    RouteMapPreviewCard(
-                      points: previewPoints,
-                      swapEndpoints: swapEndpoints,
-                      officialFlags: previewOfficialFlags,
-                      officialFareFlags: previewOfficialFareFlags,
-                      approxStopCount: previewUnofficialCount,
-                      summaryText: estimate.hasRouteContext
-                          ? (isBn
-                              ? '$previewStopCountটি স্টপ • ${estimate.matchedRouteCode}'
-                              : '$previewStopCount stops • ${estimate.matchedRouteCode}')
-                          : (estimate.isOfflineEstimate
-                              ? (isBn ? 'অফলাইন রুট প্রিভিউ' : 'Offline route preview')
-                              : (isBn ? 'সড়ক রুট প্রিভিউ' : 'Road route preview')),
-                      expandLabel: isBn ? 'বড় ম্যাপ' : 'Expand Map',
-                      trackLabel: isBn ? 'ট্র্যাক করুন →' : 'Track stops →',
-                      onExpand: () => context.push(
-                        AppRoutes.routeMap,
-                        extra: RouteMapArgs(
-                          title: estimate.hasRouteContext
-                              ? '${estimate.matchedRouteCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}'
-                              : '$originName → $destName',
-                          subtitle: '$originName → $destName ($heroPrice • ${estimate.distanceKm.toStringAsFixed(1)} ${l10n.km})',
-                          polylinePoints: expandPolylinePoints,
-                          stops: markers,
-                          steps: useFullRouteMap
-                              ? const []
-                              : (estimate.routeGeometry?.steps ?? const []),
-                          isOfflineEstimate: estimate.isOfflineEstimate,
-                          startStopId: useFullRouteMap ? estimate.origin.id : null,
-                          endStopId: useFullRouteMap ? estimate.destination.id : null,
-                          feedbackContext: feedbackContext,
-                        ),
-                      ),
+                    Builder(
+                      builder: (context) {
+                        void openRouteMap({bool autoStartTracking = false}) {
+                          context.push(
+                            AppRoutes.routeMap,
+                            extra: RouteMapArgs(
+                              title: estimate.hasRouteContext
+                                  ? '${estimate.matchedRouteCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}'
+                                  : '$originName → $destName',
+                              subtitle: '$originName → $destName ($heroPrice • ${estimate.distanceKm.toStringAsFixed(1)} ${l10n.km})',
+                              polylinePoints: expandPolylinePoints,
+                              stops: markers,
+                              steps: useFullRouteMap
+                                  ? const []
+                                  : (estimate.routeGeometry?.steps ?? const []),
+                              isOfflineEstimate: estimate.isOfflineEstimate,
+                              startStopId: useFullRouteMap ? estimate.origin.id : null,
+                              endStopId: useFullRouteMap ? estimate.destination.id : null,
+                              autoStartTracking: autoStartTracking,
+                              feedbackContext: feedbackContext,
+                            ),
+                          );
+                        }
+
+                        return RouteMapPreviewCard(
+                          points: previewPoints,
+                          swapEndpoints: swapEndpoints,
+                          officialFlags: previewOfficialFlags,
+                          officialFareFlags: previewOfficialFareFlags,
+                          approxStopCount: previewUnofficialCount,
+                          summaryText: estimate.hasRouteContext
+                              ? (isBn
+                                  ? '$previewStopCountটি স্টপ • ${estimate.matchedRouteCode}'
+                                  : '$previewStopCount stops • ${estimate.matchedRouteCode}')
+                              : (estimate.isOfflineEstimate
+                                  ? (isBn ? 'অফলাইন রুট প্রিভিউ' : 'Offline route preview')
+                                  : (isBn ? 'সড়ক রুট প্রিভিউ' : 'Road route preview')),
+                          expandLabel: isBn ? 'বড় ম্যাপ' : 'Expand Map',
+                          trackLabel: isBn ? 'ট্র্যাক করুন' : 'Track',
+                          onExpand: () => openRouteMap(),
+                          onTrack: () => openRouteMap(autoStartTracking: true),
+                        );
+                      },
                     ),
                   ],
                   if (timelineStops.length >= 2) ...[
@@ -459,9 +523,7 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
                               if (estimate.hasRouteContext) ...[
                                 const SizedBox(height: 2),
                                 Text(
-                                  matchedRouteLabel.isNotEmpty
-                                      ? '${estimate.matchedRouteCode} • $matchedRouteLabel'
-                                      : estimate.matchedRouteCode!,
+                                  _formattedRouteLine(isBn, matchedRouteLabel),
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     fontFamily: isBn ? 'HindSiliguri' : null,
                                     color: theme.colorScheme.onSurfaceVariant,
@@ -530,6 +592,14 @@ class EstimatedFareDetailsScreen extends ConsumerWidget {
       ),
       ),
     );
+  }
+
+  String _formattedRouteLine(bool isBn, String routeName) {
+    final prefix = isBn ? 'রুট' : 'Route';
+    final code = estimate.matchedRouteCode ?? '';
+    return routeName.isNotEmpty
+        ? '$prefix: $code - $routeName'
+        : '$prefix: $code';
   }
 
   List<RouteStop> _visibleFullStops(

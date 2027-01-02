@@ -39,6 +39,36 @@ double bearingDeltaDegrees(double a, double b) {
   return diff > 180.0 ? 360.0 - diff : diff;
 }
 
+/// Projects [origin] forward by [distanceKm] along [bearingDegrees] (`[0, 360)`).
+GeoPoint offsetPointByBearing(
+  GeoPoint origin,
+  double bearingDegrees,
+  double distanceKm,
+) {
+  final angularDist = distanceKm / _earthRadiusKm;
+  final bearing = _degToRad(bearingDegrees);
+  final lat1 = _degToRad(origin.lat);
+  final lng1 = _degToRad(origin.lng);
+
+  final sinLat1 = math.sin(lat1);
+  final cosLat1 = math.cos(lat1);
+  final sinAng = math.sin(angularDist);
+  final cosAng = math.cos(angularDist);
+
+  final lat2 = math.asin(
+    (sinLat1 * cosAng + cosLat1 * sinAng * math.cos(bearing)).clamp(-1.0, 1.0),
+  );
+  final lng2 = lng1 +
+      math.atan2(
+        math.sin(bearing) * sinAng * cosLat1,
+        cosAng - sinLat1 * math.sin(lat2),
+      );
+  return GeoPoint(
+    lat2 * (180.0 / math.pi),
+    ((lng2 * (180.0 / math.pi) + 540.0) % 360.0) - 180.0,
+  );
+}
+
 /// Builds a bounding box enclosing all points within [radiusKm] of [center].
 GeoBoundingBox computeBoundingBox(GeoPoint center, double radiusKm) {
   final deltaLat = radiusKm / _kmPerDegreeLat;

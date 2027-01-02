@@ -99,7 +99,10 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
 
   bool get _isHiddenRoute {
     return _currentPath == AppRoutes.feedbackReport ||
-        _currentPath == AppRoutes.onboarding;
+        _currentPath == AppRoutes.onboarding ||
+        _currentPath == AppRoutes.fareDetails ||
+        _currentPath == AppRoutes.estimatedFareDetails ||
+        _currentPath.startsWith(AppRoutes.routeDetails);
   }
 
   bool get _isShellRoute {
@@ -217,6 +220,7 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
     // Standard Flutter FAB endFloat margin (`kFloatingActionButtonMargin` = 16).
     final double bottomOffset = switch (_currentPath) {
       AppRoutes.pdfViewer => bottomInset + 148.0,
+      AppRoutes.routeMap => bottomInset + 112.0,
       _ when hasBottomNav => 85.0 + kFloatingActionButtonMargin,
       _ => bottomInset + kFloatingActionButtonMargin,
     };
@@ -230,12 +234,30 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
             child: widget.child,
           ),
         ),
-        if (showButton)
-          Positioned(
-            right: rightInset + kFloatingActionButtonMargin,
-            bottom: bottomOffset,
-            child: _GlobalFeedbackButton(onPressed: _onFeedbackPressed),
+        AnimatedPositioned(
+          duration: kIsWeb ? Duration.zero : const Duration(milliseconds: 280),
+          curve: Curves.easeInOutCubic,
+          right: rightInset + kFloatingActionButtonMargin,
+          bottom: bottomOffset,
+          child: IgnorePointer(
+            ignoring: !showButton,
+            child: AnimatedOpacity(
+              opacity: showButton ? 1.0 : 0.0,
+              duration: kIsWeb
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              child: AnimatedScale(
+                scale: showButton ? 1.0 : 0.8,
+                duration: kIsWeb
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                child: _GlobalFeedbackButton(onPressed: _onFeedbackPressed),
+              ),
+            ),
           ),
+        ),
       ],
     );
   }

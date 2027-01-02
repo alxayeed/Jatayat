@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -119,6 +120,7 @@ class RouteMapArgs {
   final String? startStopId;
   final String? endStopId;
   final FeedbackContext? feedbackContext;
+  final bool autoStartTracking;
 
   const RouteMapArgs({
     required this.title,
@@ -130,6 +132,7 @@ class RouteMapArgs {
     this.startStopId,
     this.endStopId,
     this.feedbackContext,
+    this.autoStartTracking = false,
   });
 }
 
@@ -145,17 +148,21 @@ class RouteMapScreen extends StatefulWidget {
 }
 
 class _RouteMapScreenState extends State<RouteMapScreen> {
+  final GlobalKey _mapContainerKey = GlobalKey();
   MapLibreMapController? _controller;
   StreamSubscription<Position>? _positionSub;
 
   bool _isReversed = false;
   bool _isTracking = false;
+  bool _didAutoStartTracking = false;
   bool _showSteps = false;
   bool _styleLoaded = false;
   String? _trackingError;
   PolylineSnapResult? _snap;
   int _nextStopIndex = 1;
   List<GeoPoint>? _snappedPolyline;
+  GeoPoint? _lastUserPoint;
+  double _lastBearing = 0.0;
 
   List<GeoPoint> get _basePoints =>
       _snappedPolyline ?? widget.args.polylinePoints;
@@ -207,6 +214,10 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     }
     await _redrawOverlay();
     await _fitRouteBounds();
+    if (widget.args.autoStartTracking && !_didAutoStartTracking && mounted) {
+      _didAutoStartTracking = true;
+      unawaited(_toggleLiveTracking());
+    }
   }
 
   Future<void> _redrawOverlay() async {
@@ -331,18 +342,118 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     }
   }
 
-  Future<void> _fitRouteBounds() async {
+  Size? _currentMapViewportSize() {
+    final box = _mapContainerKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box != null && box.hasSize && box.size.width >= 120 && box.size.height >= 120) {
+      return box.size;
+    }
+    return MediaQuery.maybeSizeOf(context);
+  }
+
+  MapStopMarker? _resolveDestinationStop() {
+    final stops = _activeStops;
+    if (stops.isEmpty) return null;
+    final targetId = _isReversed ? widget.args.startStopId : widget.args.endStopId;
+    if (targetId != null) {
+      final idx = stops.indexWhere((s) => s.stopId == targetId);
+      if (idx != -1) return stops[idx];
+    }
+    return stops.last;
+  }
+
+  /// Rearranges the camera heading-up so [userPt] sits near the bottom of the
+  /// viewport and the destination sits straight ahead near the top.
+  Future<void> _orientCameraToDestination(
+    GeoPoint userPt, {
+    bool animate = true,
+  }) async {
+    final controller = _controller;
+    final dest = _resolveDestinationStop();
+    if (controller == null || !_styleLoaded || dest == null) return;
+
+    final distKm = haversineDistanceKm(userPt, dest.point);
+    final bearing = distKm >= 0.03
+        ? initialBearingDegrees(userPt, dest.point)
+        : _lastBearing;
+    _lastBearing = bearing;
+
+    final viewport = _currentMapViewportSize();
+    final mapH = viewport?.height ?? 500.0;
+
+    final GeoPoint target;
+    final double zoom;
+    if (distKm < 0.03) {
+      target = userPt;
+      zoom = 16.0;
+    } else {
+      // Place user ~16% from bottom and destination ~20% from top (64% span).
+      // Shifting target 0.531 * distKm along the bearing keeps both clear of
+      // the top legend pill and the bottom sheet.
+      target = offsetPointByBearing(userPt, bearing, distKm * 0.531);
+      final metersPerPxAtZoom0 = 78271.51696 *
+          math.cos(target.lat * math.pi / 180.0).abs().clamp(0.05, 1.0);
+      final distMeters = math.max(distKm * 1000.0, 200.0);
+      final usableH = math.max(mapH * 0.64, 160.0);
+      zoom = (math.log((metersPerPxAtZoom0 * usableH) / distMeters) / math.ln2)
+          .clamp(9.0, 16.5);
+    }
+
+    final update = CameraUpdate.newCameraPosition(
+      CameraPosition(
+        target: LatLng(target.lat, target.lng),
+        zoom: zoom,
+        bearing: bearing,
+        tilt: 0.0,
+      ),
+    );
+    try {
+      if (animate) {
+        await controller.animateCamera(update);
+      } else {
+        await controller.moveCamera(update);
+      }
+    } catch (_) {
+      // Ignore transient camera errors during teardown.
+    }
+  }
+
+  Future<void> _fitRouteBounds({bool animate = false}) async {
     final controller = _controller;
     final pts = _activePoints;
     if (controller == null || pts.isEmpty) return;
 
-    final box = context.findRenderObject() as RenderBox?;
+    final viewport = _currentMapViewportSize();
+    final target = computeBoundsCamera(
+      pts,
+      viewportSize: viewport,
+      padding: const EdgeInsets.fromLTRB(48, 64, 48, 64),
+    );
+    if (target != null && _lastBearing != 0.0) {
+      _lastBearing = 0.0;
+      final uprightUpdate = CameraUpdate.newCameraPosition(
+        CameraPosition(
+          target: LatLng(target.center.lat, target.center.lng),
+          zoom: target.zoom,
+          bearing: 0.0,
+          tilt: 0.0,
+        ),
+      );
+      try {
+        if (animate) {
+          await controller.animateCamera(uprightUpdate);
+        } else {
+          await controller.moveCamera(uprightUpdate);
+        }
+      } catch (_) {}
+      return;
+    }
+
     await fitMapToPoints(
       controller,
       pts,
-      viewportSize: box?.hasSize == true ? box!.size : MediaQuery.maybeSizeOf(context),
+      viewportSize: viewport,
       padding: const EdgeInsets.fromLTRB(48, 64, 48, 64),
-      animate: false,
+      animate: animate,
     );
   }
 
@@ -353,18 +464,54 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       _snap = null;
     });
     await _redrawOverlay();
+    if (_isTracking && _lastUserPoint != null) {
+      await _orientCameraToDestination(_lastUserPoint!);
+    }
+  }
+
+  void _onLocationUpdate(Position pos) {
+    if (!mounted) return;
+    final userPt = GeoPoint(pos.latitude, pos.longitude);
+    _lastUserPoint = userPt;
+    final pts = _activePoints;
+    if (pts.length >= 2) {
+      final snap = snapToPolyline(userPt, pts);
+      final totalKm = polylineLengthKm(pts);
+      final traveledKm = totalKm * snap.progressFraction;
+      final stops = _activeStops;
+
+      var nextIdx = stops.length - 1;
+      for (var i = 0; i < stops.length; i++) {
+        final stopDist = _isReversed
+            ? (stops.first.cumulativeKm - stops[i].cumulativeKm).abs()
+            : (stops[i].cumulativeKm - stops.first.cumulativeKm).abs();
+        if (stopDist > traveledKm + 0.08) {
+          nextIdx = i;
+          break;
+        }
+      }
+
+      setState(() {
+        _snap = snap;
+        _nextStopIndex = nextIdx.clamp(0, stops.isEmpty ? 0 : stops.length - 1);
+      });
+    }
+
+    unawaited(_orientCameraToDestination(userPt));
   }
 
   Future<void> _toggleLiveTracking() async {
     if (_isTracking) {
       await _positionSub?.cancel();
       _positionSub = null;
+      _lastUserPoint = null;
       if (mounted) {
         setState(() {
           _isTracking = false;
           _trackingError = null;
         });
       }
+      await _fitRouteBounds(animate: true);
       return;
     }
 
@@ -397,38 +544,34 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       _trackingError = null;
     });
 
+    // Rearrange immediately using a last-known / fresh fix so the destination
+    // is framed ahead without waiting for the first 15m stream movement.
+    unawaited(() async {
+      try {
+        final last = await Geolocator.getLastKnownPosition();
+        if (last != null && mounted && _isTracking && _lastUserPoint == null) {
+          _onLocationUpdate(last);
+        }
+      } catch (_) {}
+      try {
+        final fresh = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 8),
+          ),
+        );
+        if (mounted && _isTracking) {
+          _onLocationUpdate(fresh);
+        }
+      } catch (_) {}
+    }());
+
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
         distanceFilter: 15,
       ),
-    ).listen((pos) {
-      if (!mounted) return;
-      final userPt = GeoPoint(pos.latitude, pos.longitude);
-      final pts = _activePoints;
-      if (pts.length < 2) return;
-
-      final snap = snapToPolyline(userPt, pts);
-      final totalKm = polylineLengthKm(pts);
-      final traveledKm = totalKm * snap.progressFraction;
-      final stops = _activeStops;
-
-      var nextIdx = stops.length - 1;
-      for (var i = 0; i < stops.length; i++) {
-        final stopDist = _isReversed
-            ? (stops.first.cumulativeKm - stops[i].cumulativeKm).abs()
-            : (stops[i].cumulativeKm - stops.first.cumulativeKm).abs();
-        if (stopDist > traveledKm + 0.08) {
-          nextIdx = i;
-          break;
-        }
-      }
-
-      setState(() {
-        _snap = snap;
-        _nextStopIndex = nextIdx.clamp(0, stops.isEmpty ? 0 : stops.length - 1);
-      });
-    });
+    ).listen(_onLocationUpdate);
   }
 
   @override
@@ -536,17 +679,18 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
             icon: const Icon(Icons.swap_vert_rounded),
             onPressed: _flipDirection,
           ),
-          IconButton(
-            tooltip: isBn ? 'পুরো রুট দেখুন' : 'Fit route',
-            icon: const Icon(Icons.fit_screen_rounded),
-            onPressed: _fitRouteBounds,
-          ),
+            IconButton(
+              tooltip: isBn ? 'পুরো রুট দেখুন' : 'Fit route',
+              icon: const Icon(Icons.fit_screen_rounded),
+              onPressed: () => _fitRouteBounds(animate: true),
+            ),
         ],
       ),
       body: Column(
         children: [
           Expanded(
             child: Stack(
+              key: _mapContainerKey,
               children: [
                 MapLibreMap(
                   styleString: resolveMapStyleString(),
@@ -555,10 +699,9 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                     viewportSize: MediaQuery.maybeSizeOf(context),
                     padding: const EdgeInsets.fromLTRB(48, 64, 48, 64),
                   ),
+                  compassEnabled: true,
                   myLocationEnabled: _isTracking,
-                  myLocationTrackingMode: _isTracking
-                      ? MyLocationTrackingMode.tracking
-                      : MyLocationTrackingMode.none,
+                  myLocationTrackingMode: MyLocationTrackingMode.none,
                   onMapCreated: _onMapCreated,
                   onStyleLoadedCallback: _onStyleLoaded,
                 ),

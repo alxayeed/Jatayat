@@ -19,6 +19,7 @@ class RouteMapPreviewCard extends StatefulWidget {
   final String expandLabel;
   final String trackLabel;
   final VoidCallback onExpand;
+  final VoidCallback? onTrack;
   final int approxStopCount;
   final bool swapEndpoints;
   final List<bool>? officialFlags;
@@ -31,6 +32,7 @@ class RouteMapPreviewCard extends StatefulWidget {
     required this.expandLabel,
     required this.trackLabel,
     required this.onExpand,
+    this.onTrack,
     this.approxStopCount = 0,
     this.swapEndpoints = false,
     this.officialFlags,
@@ -308,7 +310,7 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
           InkWell(
             onTap: widget.onExpand,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               decoration: BoxDecoration(
                 border: Border(
                   top: BorderSide(
@@ -318,7 +320,6 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
                 ),
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
@@ -330,11 +331,29 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    widget.trackLabel,
-                    style: theme.textTheme.labelSmall?.copyWith(
+                  const SizedBox(width: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: widget.onTrack ?? widget.onExpand,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: Icon(
+                      Icons.my_location_rounded,
+                      size: 14,
                       color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
+                    ),
+                    label: Text(
+                      widget.trackLabel.replaceAll(' →', ''),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],

@@ -99,4 +99,6 @@ class EstimatedFareResult {
 
   bool get isOfflineEstimate => source == RouteSource.offlineHaversine;
   bool get hasRouteContext => matchedRouteCode != null;
+  String get bookmarkId =>
+      'est:${matchedRouteId ?? 'any'}:${origin.id}:${destination.id}';
 }

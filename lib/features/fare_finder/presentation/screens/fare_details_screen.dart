@@ -298,6 +298,45 @@ class FareDetailsScreen extends ConsumerWidget {
                           )
                           .toList();
 
+                      void openRouteMap({bool autoStartTracking = false}) {
+                        context.push(
+                          AppRoutes.routeMap,
+                          extra: RouteMapArgs(
+                            title: '${fare.routeCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}',
+                            subtitle:
+                                '$displayOriginName → $displayDestName (${l10n.currencySign}${fare.fareAmount.toInt()})',
+                            polylinePoints: pts,
+                            stops: markers,
+                            startStopId: displayOriginId,
+                            endStopId: displayDestId,
+                            autoStartTracking: autoStartTracking,
+                            feedbackContext: FeedbackContext(
+                              sourceScreen: 'fare_details',
+                              region: ref.read(settingsProvider).selectedRegion.value,
+                              routeId: fare.routeId,
+                              routeCode: fare.routeCode,
+                              routeNameBn: fare.routeNameBn,
+                              routeNameEn: fare.routeNameEn,
+                              originStopId: displayOriginId,
+                              destStopId: displayDestId,
+                              routeStops: visibleStops
+                                  .map(
+                                    (s) => FeedbackStopOption(
+                                      stopId: s.stopId,
+                                      nameBn: s.nameBn,
+                                      nameEn: s.nameEn,
+                                      lat: s.lat,
+                                      lng: s.lng,
+                                      isOfficial: s.isOfficial,
+                                    ),
+                                  )
+                                  .toList(growable: false),
+                              polylinePoints: pts,
+                            ),
+                          ),
+                        );
+                      }
+
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 24),
                         child: RouteMapPreviewCard(
@@ -314,42 +353,9 @@ class FareDetailsScreen extends ConsumerWidget {
                                   ? '${previewStops.length}টি স্টপ ম্যাপে যুক্ত'
                                   : '${previewStops.length} stops mapped'),
                           expandLabel: isBn ? 'বড় ম্যাপ' : 'Expand Map',
-                          trackLabel: isBn ? 'ট্র্যাক করুন →' : 'Track stops →',
-                          onExpand: () => context.push(
-                            AppRoutes.routeMap,
-                            extra: RouteMapArgs(
-                              title: '${fare.routeCode} • ${isBn ? 'রুট ম্যাপ' : 'Route Map'}',
-                              subtitle:
-                                  '$displayOriginName → $displayDestName (${l10n.currencySign}${fare.fareAmount.toInt()})',
-                              polylinePoints: pts,
-                              stops: markers,
-                              startStopId: displayOriginId,
-                              endStopId: displayDestId,
-                              feedbackContext: FeedbackContext(
-                                sourceScreen: 'fare_details',
-                                region: ref.read(settingsProvider).selectedRegion.value,
-                                routeId: fare.routeId,
-                                routeCode: fare.routeCode,
-                                routeNameBn: fare.routeNameBn,
-                                routeNameEn: fare.routeNameEn,
-                                originStopId: displayOriginId,
-                                destStopId: displayDestId,
-                                routeStops: visibleStops
-                                    .map(
-                                      (s) => FeedbackStopOption(
-                                        stopId: s.stopId,
-                                        nameBn: s.nameBn,
-                                        nameEn: s.nameEn,
-                                        lat: s.lat,
-                                        lng: s.lng,
-                                        isOfficial: s.isOfficial,
-                                      ),
-                                    )
-                                    .toList(growable: false),
-                                polylinePoints: pts,
-                              ),
-                            ),
-                          ),
+                          trackLabel: isBn ? 'ট্র্যাক করুন' : 'Track',
+                          onExpand: () => openRouteMap(),
+                          onTrack: () => openRouteMap(autoStartTracking: true),
                         ),
                       );
                     },
