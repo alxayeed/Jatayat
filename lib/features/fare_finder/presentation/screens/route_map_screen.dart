@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -138,17 +140,19 @@ class RouteMapArgs {
 
 /// Dedicated full-screen MapLibre route view with optional passenger-first
 /// live GPS tracking (Layer A) and collapsible turn-by-turn steps (Layer B).
-class RouteMapScreen extends StatefulWidget {
+class RouteMapScreen extends ConsumerStatefulWidget {
   final RouteMapArgs args;
 
   const RouteMapScreen({super.key, required this.args});
 
   @override
-  State<RouteMapScreen> createState() => _RouteMapScreenState();
+  ConsumerState<RouteMapScreen> createState() => _RouteMapScreenState();
 }
 
-class _RouteMapScreenState extends State<RouteMapScreen> {
+class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
   final GlobalKey _mapContainerKey = GlobalKey();
+  final Object _snapshotToken = Object();
+  late LiveMapSnapshotRegistry _snapshotRegistry;
   MapLibreMapController? _controller;
   StreamSubscription<Position>? _positionSub;
 
@@ -176,12 +180,57 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
   @override
   void initState() {
     super.initState();
+    _snapshotRegistry = ref.read(liveMapSnapshotRegistryProvider);
+    _snapshotRegistry.register(_snapshotToken, _captureLiveSnapshot);
     final raw = widget.args.polylinePoints;
     final cached = RoutePolylineLoader.shared.getCached(raw);
     if (cached != null) {
       _snappedPolyline = cached;
     } else if (raw.length >= 2 && raw.length <= 80) {
       _loadRoadPolyline(raw);
+    }
+  }
+
+  Future<LiveMapSnapshot?> _captureLiveSnapshot() async {
+    final controller = _controller;
+    if (!mounted || controller == null || !_styleLoaded) return null;
+    if (ModalRoute.of(context)?.isCurrent == false) return null;
+    final box = _mapContainerKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return null;
+    try {
+      if (kIsWeb) {
+        await ensureWebMapResized(controller);
+      }
+      final bytes = await controller.takeSnapshot();
+      if (bytes.isEmpty) return null;
+      ({double north, double south, double east, double west})? visibleBounds;
+      try {
+        final bearing = controller.cameraPosition?.bearing ?? 0.0;
+        if (bearing.abs() < 1.0 || (bearing.abs() - 360.0).abs() < 1.0) {
+          final region = await controller.getVisibleRegion();
+          visibleBounds = (
+            north: region.northeast.latitude,
+            south: region.southwest.latitude,
+            east: region.northeast.longitude,
+            west: region.southwest.longitude,
+          );
+        }
+      } catch (_) {
+        // Keep screenshot even if bounds lookup fails transiently.
+      }
+      final camPos = controller.cameraPosition;
+      return LiveMapSnapshot(
+        globalRect: box.localToGlobal(Offset.zero) & box.size,
+        bytes: bytes,
+        borderRadius: BorderRadius.zero,
+        visibleBounds: visibleBounds,
+        cameraCenter: camPos == null
+            ? null
+            : GeoPoint(camPos.target.latitude, camPos.target.longitude),
+        cameraZoom: camPos?.zoom,
+      );
+    } catch (_) {
+      return null;
     }
   }
 
@@ -196,6 +245,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   @override
   void dispose() {
+    _snapshotRegistry.unregister(_snapshotToken);
     _positionSub?.cancel();
     _controller = null;
     super.dispose();
@@ -661,7 +711,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
             IconButton(
               tooltip: isBn ? 'সংশোধনের পরামর্শ দিন' : 'Report a fix',
               icon: const Icon(Icons.edit_location_alt_rounded),
-              onPressed: () {
+              onPressed: () async {
                 final base = widget.args.feedbackContext!;
                 final camPos = _controller?.cameraPosition;
                 final enriched = FeedbackContext(
@@ -684,7 +734,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
                         ),
                   initialCameraZoom: camPos?.zoom,
                 );
-                showReportFixSheet(context, enriched);
+                await showReportFixSheet(context, enriched);
               },
             ),
           IconButton(

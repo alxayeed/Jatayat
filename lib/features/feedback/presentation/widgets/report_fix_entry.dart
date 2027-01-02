@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_router.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../domain/entities/feedback_submission.dart';
+import '../providers/feedback_providers.dart';
 
 /// Opens the guided feedback type picker bottom sheet pre-filled with [ctx].
 Future<void> showReportFixSheet(
@@ -11,9 +13,18 @@ Future<void> showReportFixSheet(
   FeedbackContext feedbackContext,
 ) async {
   if (feedbackContext.initialType != null) {
+    final initial = feedbackContext.initialType!;
+    if ((initial == FeedbackType.other ||
+            initial == FeedbackType.wrongFareOrProof) &&
+        !feedbackContext.startAtForm &&
+        ProviderScope.containerOf(context, listen: false)
+            .read(feedbackScreenCaptureHostProvider)
+            .startLiveAnnotation(feedbackContext, initial)) {
+      return;
+    }
     await context.push(
       AppRoutes.feedbackReport,
-      extra: (context: feedbackContext, type: feedbackContext.initialType!),
+      extra: (context: feedbackContext, type: initial),
     );
     return;
   }
@@ -31,6 +42,13 @@ Future<void> showReportFixSheet(
   );
 
   if (selected == null || !context.mounted) return;
+  if (selected == FeedbackType.other ||
+      selected == FeedbackType.wrongFareOrProof) {
+    final handled = ProviderScope.containerOf(context, listen: false)
+        .read(feedbackScreenCaptureHostProvider)
+        .startLiveAnnotation(feedbackContext, selected);
+    if (handled) return;
+  }
   await context.push(
     AppRoutes.feedbackReport,
     extra: (context: feedbackContext, type: selected),
@@ -127,13 +145,9 @@ class _FeedbackTypePickerSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isBn = Localizations.localeOf(context).languageCode == 'bn';
-    final hasStops = feedbackContext.routeStops.isNotEmpty;
-    final hasAnyCapture = feedbackContext.preCapturedScreenshot != null;
-    final isRouteExplorerCapture =
-        hasAnyCapture && feedbackContext.sourceScreen == 'route_explorer';
-    final hasScreenCapture =
-        hasAnyCapture && !feedbackContext.hasRouteContext;
 
+    // Always present the exact same 5 options in the same order on every
+    // screen, with "Mark issue on this screen" available everywhere.
     final options = <({
       FeedbackType type,
       IconData icon,
@@ -141,16 +155,17 @@ class _FeedbackTypePickerSheet extends StatelessWidget {
       String subtitle,
       Color accent,
     })>[
-      if (isRouteExplorerCapture)
-        (
-          type: FeedbackType.other,
-          icon: Icons.draw_rounded,
-          title: isBn ? 'এই স্ক্রিনেই দাগ দিয়ে জানান' : 'Mark issue on this screen',
-          subtitle: isBn
-              ? 'বর্তমান ম্যাপ ও রুট ভিউ ঠিক রেখেই দাগ দিয়ে রিপোর্ট করুন'
-              : 'Highlight directly on this exact map view without reloading',
-          accent: Colors.deepOrange,
-        ),
+      (
+        type: FeedbackType.other,
+        icon: Icons.draw_rounded,
+        title: isBn
+            ? 'এই স্ক্রিনেই দাগ দিয়ে জানান'
+            : 'Mark issue on this screen',
+        subtitle: isBn
+            ? 'স্ক্রিন সরিয়ে ও জুম করে সরাসরি দাগ দিয়ে জানান'
+            : 'Interact with this screen and mark the issue directly',
+        accent: Colors.deepOrange,
+      ),
       (
         type: FeedbackType.missingStop,
         icon: Icons.add_location_alt_rounded,
@@ -160,59 +175,33 @@ class _FeedbackTypePickerSheet extends StatelessWidget {
             : 'Point where it is on the map and add its name',
         accent: AppColors.success,
       ),
-      if (!hasScreenCapture && hasStops)
-        (
-          type: FeedbackType.wrongStopLocation,
-          icon: Icons.wrong_location_rounded,
-          title: isBn ? 'স্টপের ভুল লোকেশন' : 'Wrong stop location',
-          subtitle: isBn
-              ? 'স্টপটি নির্বাচন করে সঠিক জায়গায় পিন নিন'
-              : 'Pick the stop and move the pin to the right spot',
-          accent: AppColors.tertiary,
-        ),
-      if (!hasScreenCapture &&
-          (feedbackContext.sourceScreen != 'route_explorer' ||
-              feedbackContext.hasRouteContext))
-        (
-          type: FeedbackType.wrongRoutePath,
-          icon: Icons.gesture_rounded,
-          title: isBn ? 'ভুল রাস্তার পথ' : 'Wrong road path',
-          subtitle: isBn
-              ? 'ম্যাপের উপর আঙুল দিয়ে সঠিক পথ এঁকে দেখান'
-              : 'Draw the correct bus path directly on the map',
-          accent: Colors.deepOrange,
-        ),
+      (
+        type: FeedbackType.wrongStopLocation,
+        icon: Icons.wrong_location_rounded,
+        title: isBn ? 'স্টপের ভুল লোকেশন' : 'Wrong stop location',
+        subtitle: isBn
+            ? 'ম্যাপে সঠিক জায়গায় পিন নিয়ে যান'
+            : 'Pick a stop and move the pin to the right spot',
+        accent: AppColors.tertiary,
+      ),
+      (
+        type: FeedbackType.wrongRoutePath,
+        icon: Icons.gesture_rounded,
+        title: isBn ? 'ভুল রাস্তার পথ' : 'Wrong road path',
+        subtitle: isBn
+            ? 'ম্যাপের উপর আঙুল দিয়ে সঠিক পথ এঁকে দেখান'
+            : 'Draw the correct bus path directly on the map',
+        accent: Colors.deepOrange,
+      ),
       (
         type: FeedbackType.wrongFareOrProof,
         icon: Icons.receipt_long_rounded,
         title: isBn ? 'ভাড়া বা রুট তথ্য ভুল' : 'Wrong fare or route info',
-        subtitle: hasAnyCapture
-            ? (isBn
-                ? 'ক্যাপচার করা স্ক্রিনে দাগ দিয়ে ভুল ভাড়া বা তথ্য জানান'
-                : 'Highlight the mismatched fare or route info on this screen')
-            : (isBn
-                ? 'ভাড়া, স্টপের ক্রম বা বাসের তথ্য জানান'
-                : 'Flag mismatched fare, stop order, or route details'),
+        subtitle: isBn
+            ? 'স্ক্রিনেই দাগ দিয়ে ভুল ভাড়া বা তথ্য জানান'
+            : 'Highlight the mismatched fare or route info directly on screen',
         accent: theme.colorScheme.primary,
       ),
-      if (!isRouteExplorerCapture)
-        (
-          type: FeedbackType.other,
-          icon: hasScreenCapture
-              ? Icons.draw_rounded
-              : Icons.chat_bubble_outline_rounded,
-          title: isBn ? 'অন্যান্য মতামত' : 'Other suggestion',
-          subtitle: hasScreenCapture
-              ? (isBn
-                  ? 'স্ক্রিনশটে দাগ দিয়ে বা লিখে যেকোনো পরামর্শ জানান'
-                  : 'Highlight this screen or share any idea or issue')
-              : (isBn
-                  ? 'যেকোনো পরামর্শ বা সমস্যার কথা লিখুন'
-                  : 'Share any idea or issue with us'),
-          accent: hasScreenCapture
-              ? Colors.deepOrange
-              : theme.colorScheme.onSurfaceVariant,
-        ),
     ];
 
     return SafeArea(

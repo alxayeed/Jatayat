@@ -133,6 +133,81 @@ final liveMapSnapshotRegistryProvider = Provider<LiveMapSnapshotRegistry>((ref) 
   return LiveMapSnapshotRegistry();
 });
 
+/// Result of capturing the current screen (optionally composited with the
+/// active embedded MapLibre snapshot and its geo projection).
+typedef CapturedFeedbackScreen = ({
+  Uint8List? bytes,
+  ScreenshotMapProjection? projection,
+  GeoPoint? cameraCenter,
+  double? cameraZoom,
+});
+
+/// Exposes [GlobalFeedbackHost]'s root `RepaintBoundary` capture method and
+/// in-place live screen annotation overlay so inline entry points
+/// (`ReportFixCard`, `RouteMapScreen` app bar) share the exact same flow as
+/// the global feedback button.
+class FeedbackScreenCaptureHost {
+  Future<CapturedFeedbackScreen> Function({required bool compositeLiveMap})?
+      _capturer;
+  void Function(FeedbackContext context, FeedbackType type)?
+      _liveAnnotationStarter;
+
+  void attach(
+    Future<CapturedFeedbackScreen> Function({required bool compositeLiveMap})
+        capturer,
+  ) {
+    _capturer = capturer;
+  }
+
+  void detach(
+    Future<CapturedFeedbackScreen> Function({required bool compositeLiveMap})
+        capturer,
+  ) {
+    if (identical(_capturer, capturer)) {
+      _capturer = null;
+    }
+  }
+
+  void attachLiveAnnotation(
+    void Function(FeedbackContext context, FeedbackType type) starter,
+  ) {
+    _liveAnnotationStarter = starter;
+  }
+
+  void detachLiveAnnotation(
+    void Function(FeedbackContext context, FeedbackType type) starter,
+  ) {
+    if (identical(_liveAnnotationStarter, starter)) {
+      _liveAnnotationStarter = null;
+    }
+  }
+
+  bool startLiveAnnotation(FeedbackContext context, FeedbackType type) {
+    final starter = _liveAnnotationStarter;
+    if (starter == null) return false;
+    starter(context, type);
+    return true;
+  }
+
+  Future<CapturedFeedbackScreen> capture({bool compositeLiveMap = false}) {
+    final fn = _capturer;
+    if (fn == null) {
+      return Future.value((
+        bytes: null,
+        projection: null,
+        cameraCenter: null,
+        cameraZoom: null,
+      ));
+    }
+    return fn(compositeLiveMap: compositeLiveMap);
+  }
+}
+
+final feedbackScreenCaptureHostProvider =
+    Provider<FeedbackScreenCaptureHost>((ref) {
+  return FeedbackScreenCaptureHost();
+});
+
 /// Registers a [FeedbackContext] resolver for the lifetime of its subtree.
 class FeedbackContextScope extends ConsumerStatefulWidget {
   final FeedbackContext? Function() resolver;

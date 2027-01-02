@@ -80,6 +80,17 @@ class FeedbackContext {
   /// Optional camera zoom paired with [initialCameraCenter].
   final double? initialCameraZoom;
 
+  /// When true, `GuidedFeedbackScreen` opens directly on the details/submit
+  /// form (used after the in-place live screen annotation overlay already
+  /// captured and annotated the screen).
+  final bool startAtForm;
+
+  /// Whether the user drew strokes during live screen annotation.
+  final bool hasAnnotatedStrokes;
+
+  /// Pre-projected GeoJSON strokes captured while annotating over a live map.
+  final List<List<GeoPoint>> initialGeoStrokes;
+
   const FeedbackContext({
     required this.sourceScreen,
     required this.region,
@@ -97,6 +108,9 @@ class FeedbackContext {
     this.screenshotMapProjection,
     this.initialCameraCenter,
     this.initialCameraZoom,
+    this.startAtForm = false,
+    this.hasAnnotatedStrokes = false,
+    this.initialGeoStrokes = const [],
   });
 
   bool get hasRouteContext =>
@@ -110,6 +124,9 @@ class FeedbackContext {
     ScreenshotMapProjection? screenshotMapProjection,
     GeoPoint? initialCameraCenter,
     double? initialCameraZoom,
+    bool? startAtForm,
+    bool? hasAnnotatedStrokes,
+    List<List<GeoPoint>>? initialGeoStrokes,
   }) {
     return FeedbackContext(
       sourceScreen: sourceScreen ?? this.sourceScreen,
@@ -130,6 +147,9 @@ class FeedbackContext {
           screenshotMapProjection ?? this.screenshotMapProjection,
       initialCameraCenter: initialCameraCenter ?? this.initialCameraCenter,
       initialCameraZoom: initialCameraZoom ?? this.initialCameraZoom,
+      startAtForm: startAtForm ?? this.startAtForm,
+      hasAnnotatedStrokes: hasAnnotatedStrokes ?? this.hasAnnotatedStrokes,
+      initialGeoStrokes: initialGeoStrokes ?? this.initialGeoStrokes,
     );
   }
 

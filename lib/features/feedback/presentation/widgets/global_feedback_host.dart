@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image/image.dart' as img;
 
 import '../../../../core/geo/geo_point.dart';
 import '../../../../core/providers/settings_provider.dart';
@@ -15,19 +16,22 @@ import '../../../../core/ui/widgets/responsive_content.dart';
 import '../../../route_explorer/presentation/providers/route_network_provider.dart';
 import '../../domain/entities/feedback_submission.dart';
 import '../providers/feedback_providers.dart';
+import 'feedback_annotation_widgets.dart';
 import 'report_fix_entry.dart';
 
-/// Hosts a fixed (non-draggable) global feedback button above the entire
-/// navigator and its overlays.
+/// Hosts a fixed (non-draggable) global feedback button and an in-place live
+/// screen annotation overlay directly above the navigator and its overlays.
 ///
 /// Key UX guarantees:
-/// - Wraps the navigator subtree in a [RepaintBoundary] so tapping the button
-///   captures the exact current frame — including open `OverlayPortal` stop
-///   suggestions, dialogs, and snackbars.
-/// - Button uses `canRequestFocus: false` and sits above the route tree, so
-///   tapping it never unfocuses a search field or dismisses open suggestions.
-/// - Excludes itself from the captured screenshot because it is a sibling
-///   outside the [RepaintBoundary].
+/// - Wraps the navigator subtree in a [RepaintBoundary] so capturing the frame
+///   preserves open `OverlayPortal` suggestions, dialogs, snackbars, and live
+///   MapLibre snapshots verbatim.
+/// - "Mark issue on this screen" and "Wrong fare or route info" annotate
+///   **directly over the real live screen** (no screenshot page, no grey
+///   frame, zero map reload). When the brush is off, all touches pass straight
+///   through so users can pan, zoom, and scroll the actual screen.
+/// - Button uses `canRequestFocus: false` so tapping it never unfocuses a
+///   search field or dismisses open suggestions.
 class GlobalFeedbackHost extends ConsumerStatefulWidget {
   final Widget child;
   final GoRouter router;
@@ -42,16 +46,30 @@ class GlobalFeedbackHost extends ConsumerStatefulWidget {
   ConsumerState<GlobalFeedbackHost> createState() => _GlobalFeedbackHostState();
 }
 
-class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
+class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost>
+    with WidgetsBindingObserver {
   final GlobalKey _captureKey = GlobalKey();
   bool _isOpening = false;
   String _currentPath = '';
   bool? _lastAllowedLandscape;
 
+  // In-place live screen annotation state.
+  ({FeedbackContext context, FeedbackType type})? _annotationSession;
+  bool _isAnnotationDrawMode = false;
+  bool _isFinishingAnnotation = false;
+  final List<List<Offset>> _annotationStrokes = [];
+  final ValueNotifier<int> _annotationStrokeRevision = ValueNotifier<int>(0);
+
+  late FeedbackScreenCaptureHost _captureHost;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _syncCurrentPath();
+    _captureHost = ref.read(feedbackScreenCaptureHostProvider);
+    _captureHost.attach(_captureCurrentScreen);
+    _captureHost.attachLiveAnnotation(_startLiveAnnotation);
     widget.router.routerDelegate.addListener(_onRouteChanged);
   }
 
@@ -67,8 +85,21 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _captureHost.detach(_captureCurrentScreen);
+    _captureHost.detachLiveAnnotation(_startLiveAnnotation);
+    _annotationStrokeRevision.dispose();
     widget.router.routerDelegate.removeListener(_onRouteChanged);
     super.dispose();
+  }
+
+  @override
+  Future<bool> didPopRoute() async {
+    if (_annotationSession != null) {
+      _cancelLiveAnnotation();
+      return true;
+    }
+    return false;
   }
 
   void _onRouteChanged() {
@@ -113,13 +144,25 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
         _currentPath == AppRoutes.bookmarks;
   }
 
-  Future<({
-    Uint8List? bytes,
-    ScreenshotMapProjection? projection,
-    GeoPoint? cameraCenter,
-    double? cameraZoom,
-  })>
-  _captureCurrentScreen({required bool compositeLiveMap}) async {
+  bool _shouldCompositeLiveMap(String currentPath) {
+    final mediaSize = MediaQuery.sizeOf(context);
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final isDesktopWide =
+        mediaSize.width >= kDesktopBreakpoint &&
+        (kIsWeb || mediaSize.height >= 520);
+    final isMobileLandscape = !kIsWeb && isLandscape && !isDesktopWide;
+    final showRouteExplorerMap =
+        ref.read(routeExplorerShowMapProvider) ??
+        (isDesktopWide || isMobileLandscape);
+    final isRouteExplorerMap =
+        currentPath == AppRoutes.routeExplorer && showRouteExplorerMap;
+    return isRouteExplorerMap || currentPath == AppRoutes.routeMap;
+  }
+
+  Future<CapturedFeedbackScreen> _captureCurrentScreen({
+    required bool compositeLiveMap,
+  }) async {
     ui.Image? uiImage;
     ui.Codec? mapCodec;
     ui.Image? mapImage;
@@ -155,7 +198,6 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
           .read(liveMapSnapshotRegistryProvider)
           .captureTop();
       if (mapSnap == null) {
-        // Avoid returning a screenshot containing a blank WebGL/PlatformView box.
         return (
           bytes: null,
           projection: null,
@@ -262,8 +304,145 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
     return clean.replaceAll('-', '_').replaceAll('/', '_');
   }
 
+  void _startLiveAnnotation(FeedbackContext ctx, FeedbackType type) {
+    if (!mounted) return;
+    _annotationStrokes.clear();
+    _annotationStrokeRevision.value++;
+    setState(() {
+      _annotationSession = (context: ctx, type: type);
+      _isAnnotationDrawMode = false;
+      _isFinishingAnnotation = false;
+    });
+  }
+
+  void _cancelLiveAnnotation() {
+    if (!mounted) return;
+    _annotationStrokes.clear();
+    _annotationStrokeRevision.value++;
+    setState(() {
+      _annotationSession = null;
+      _isAnnotationDrawMode = false;
+      _isFinishingAnnotation = false;
+    });
+  }
+
+  void _onAnnotationDrawStart(DragStartDetails details) {
+    final wasEmpty = _annotationStrokes.isEmpty;
+    _annotationStrokes.add([details.localPosition]);
+    _annotationStrokeRevision.value++;
+    if (wasEmpty && mounted) setState(() {});
+  }
+
+  void _onAnnotationDrawUpdate(DragUpdateDetails details) {
+    if (_annotationStrokes.isEmpty) return;
+    final stroke = _annotationStrokes.last;
+    if (stroke.isNotEmpty &&
+        (stroke.last - details.localPosition).distance < 5) {
+      return;
+    }
+    stroke.add(details.localPosition);
+    _annotationStrokeRevision.value++;
+  }
+
+  Future<void> _finishLiveAnnotation() async {
+    final session = _annotationSession;
+    if (session == null || _isFinishingAnnotation) return;
+    setState(() => _isFinishingAnnotation = true);
+
+    try {
+      final currentPath = _readPath();
+      final compositeLiveMap = _shouldCompositeLiveMap(currentPath);
+      final capture = await _captureCurrentScreen(
+        compositeLiveMap: compositeLiveMap,
+      );
+
+      final strokesSnapshot = _annotationStrokes
+          .map((s) => List<Offset>.of(s))
+          .toList(growable: false);
+      final hasStrokes = strokesSnapshot.isNotEmpty;
+      final renderObject = _captureKey.currentContext?.findRenderObject();
+      final boxSize = renderObject is RenderBox && renderObject.hasSize
+          ? renderObject.size
+          : null;
+
+      Uint8List? annotatedBytes = capture.bytes;
+      if (capture.bytes != null) {
+        final decoded = img.decodeImage(capture.bytes!);
+        if (decoded != null) {
+          if (boxSize != null &&
+              boxSize.width > 0 &&
+              boxSize.height > 0 &&
+              hasStrokes) {
+            final scaleX = decoded.width / boxSize.width;
+            final scaleY = decoded.height / boxSize.height;
+            drawFeedbackStrokesOnImage(
+              decoded,
+              strokesSnapshot,
+              scaleX,
+              scaleY,
+            );
+          }
+          final resized =
+              decoded.width > 1080 ? img.copyResize(decoded, width: 1080) : decoded;
+          annotatedBytes = Uint8List.fromList(img.encodeJpg(resized, quality: 78));
+        }
+      }
+
+      final projectedStrokes = <List<GeoPoint>>[];
+      final projection = capture.projection;
+      if (projection != null &&
+          boxSize != null &&
+          boxSize.width > 0 &&
+          boxSize.height > 0) {
+        for (final stroke in strokesSnapshot) {
+          final geo = <GeoPoint>[];
+          for (final pt in stroke) {
+            final gp = projection.toGeoPoint(
+              pt.dx / boxSize.width,
+              pt.dy / boxSize.height,
+            );
+            if (gp != null) geo.add(gp);
+          }
+          if (geo.length >= 2) projectedStrokes.add(geo);
+        }
+      }
+
+      final enriched = session.context.copyWith(
+        preCapturedScreenshot: annotatedBytes,
+        screenshotMapProjection: capture.projection,
+        initialCameraCenter:
+            session.context.initialCameraCenter ?? capture.cameraCenter,
+        initialCameraZoom:
+            session.context.initialCameraZoom ?? capture.cameraZoom,
+        startAtForm: true,
+        hasAnnotatedStrokes: hasStrokes,
+        initialGeoStrokes: projectedStrokes,
+      );
+
+      if (!mounted) return;
+      _annotationStrokes.clear();
+      _annotationStrokeRevision.value++;
+      setState(() {
+        _annotationSession = null;
+        _isAnnotationDrawMode = false;
+        _isFinishingAnnotation = false;
+      });
+
+      final navContext = rootNavigatorKey.currentContext;
+      if (navContext == null || !navContext.mounted) return;
+      await navContext.push(
+        AppRoutes.feedbackReport,
+        extra: (context: enriched, type: session.type),
+      );
+    } finally {
+      if (mounted && _isFinishingAnnotation) {
+        setState(() => _isFinishingAnnotation = false);
+      }
+    }
+  }
+
   Future<void> _onFeedbackPressed() async {
-    if (_isOpening) return;
+    if (_isOpening || _annotationSession != null) return;
     setState(() => _isOpening = true);
 
     try {
@@ -271,36 +450,15 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
       if (navContext == null) return;
 
       final currentPath = _readPath();
-      final mediaSize = MediaQuery.sizeOf(context);
-      final isLandscape =
-          MediaQuery.orientationOf(context) == Orientation.landscape;
-      final isDesktopWide =
-          mediaSize.width >= kDesktopBreakpoint &&
-          (kIsWeb || mediaSize.height >= 520);
-      final isMobileLandscape = !kIsWeb && isLandscape && !isDesktopWide;
-      final showRouteExplorerMap =
-          ref.read(routeExplorerShowMapProvider) ??
-          (isDesktopWide || isMobileLandscape);
+      final compositeLiveMap = _shouldCompositeLiveMap(currentPath);
 
-      final isRouteExplorerMap =
-          currentPath == AppRoutes.routeExplorer && showRouteExplorerMap;
-
-      // Full-screen map routes with floating Flutter overlays still rely on
-      // GuidedFeedbackScreen's live MapLibre view; Route Explorer composites
-      // the live WebGL/PlatformView snapshot directly into the exact screen.
-      final skipScreenCapture = currentPath == AppRoutes.routeMap ||
-          currentPath == AppRoutes.mapStopPicker;
-
-      // Capture synchronously BEFORE opening any sheet so open search
-      // suggestions / overlays / exact map zoom & routes are preserved verbatim.
-      final capture = skipScreenCapture
-          ? (
-              bytes: null,
-              projection: null,
-              cameraCenter: null,
-              cameraZoom: null,
-            )
-          : await _captureCurrentScreen(compositeLiveMap: isRouteExplorerMap);
+      // Capture camera center/zoom on live map screens so spatial options
+      // (Missing stop / Wrong stop location / Wrong road path) open at the
+      // exact turn being inspected. Non-map screens open the picker instantly
+      // and capture only when Continue is tapped in live annotation mode.
+      final capture = compositeLiveMap
+          ? await _captureCurrentScreen(compositeLiveMap: true)
+          : null;
 
       final registry = ref.read(feedbackContextRegistryProvider);
       final registered = registry.resolveCurrent();
@@ -318,12 +476,14 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
             region: region,
           );
 
-      final enriched = baseContext.copyWith(
-        preCapturedScreenshot: skipScreenCapture ? null : capture.bytes,
-        screenshotMapProjection: skipScreenCapture ? null : capture.projection,
-        initialCameraCenter: skipScreenCapture ? null : capture.cameraCenter,
-        initialCameraZoom: skipScreenCapture ? null : capture.cameraZoom,
-      );
+      final enriched = capture == null
+          ? baseContext
+          : baseContext.copyWith(
+              initialCameraCenter:
+                  baseContext.initialCameraCenter ?? capture.cameraCenter,
+              initialCameraZoom:
+                  baseContext.initialCameraZoom ?? capture.cameraZoom,
+            );
 
       if (!navContext.mounted) return;
       await showReportFixSheet(navContext, enriched);
@@ -350,6 +510,187 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
     });
   }
 
+  Widget _buildLiveAnnotationOverlay(BuildContext context) {
+    final theme = Theme.of(context);
+    final isBn = Localizations.localeOf(context).languageCode == 'bn';
+    final hasStrokes = _annotationStrokes.isNotEmpty;
+
+    return Stack(
+      children: [
+        // Full-screen transparent drawing surface directly over the real live
+        // screen. When Brush is off, all touches pass straight through to the
+        // underlying map, list, or form.
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: !_isAnnotationDrawMode,
+            child: RepaintBoundary(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: _onAnnotationDrawStart,
+                onPanUpdate: _onAnnotationDrawUpdate,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _annotationStrokeRevision,
+                  builder: (_, _, _) => CustomPaint(
+                    painter: FeedbackStrokePainter(
+                      strokes: _annotationStrokes,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        // Fixed-height top icon bar (outside _captureKey so it is excluded
+        // from the saved screenshot).
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: Material(
+            color: theme.colorScheme.surfaceContainerLowest
+                .withValues(alpha: 0.94),
+            elevation: 2,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    FeedbackToolbarIconButton(
+                      icon: Icons.close_rounded,
+                      tooltip: isBn ? 'বাতিল করুন' : 'Cancel',
+                      onPressed:
+                          _isFinishingAnnotation ? null : _cancelLiveAnnotation,
+                    ),
+                    const SizedBox(width: 8),
+                    FeedbackToolbarIconButton(
+                      icon: Icons.brush_rounded,
+                      tooltip: _isAnnotationDrawMode
+                          ? (isBn
+                              ? 'আঁকার মোড চালু (বন্ধ করে স্ক্রিন সরান)'
+                              : 'Drawing on (tap to interact)')
+                          : (isBn ? 'স্ক্রিনে দাগ দিন' : 'Draw on screen'),
+                      active: _isAnnotationDrawMode,
+                      onPressed: _isFinishingAnnotation
+                          ? null
+                          : () => setState(
+                              () => _isAnnotationDrawMode =
+                                  !_isAnnotationDrawMode,
+                            ),
+                    ),
+                    const Spacer(),
+                    if (hasStrokes) ...[
+                      FeedbackToolbarIconButton(
+                        icon: Icons.undo_rounded,
+                        tooltip: isBn ? 'পূর্বাবস্থা' : 'Undo',
+                        onPressed: _isFinishingAnnotation
+                            ? null
+                            : () {
+                                final hadOne = _annotationStrokes.length == 1;
+                                _annotationStrokes.removeLast();
+                                _annotationStrokeRevision.value++;
+                                if (hadOne) setState(() {});
+                              },
+                      ),
+                      const SizedBox(width: 8),
+                      FeedbackToolbarIconButton(
+                        icon: Icons.delete_outline_rounded,
+                        tooltip: isBn ? 'সব মুছুন' : 'Clear',
+                        onPressed: _isFinishingAnnotation
+                            ? null
+                            : () {
+                                _annotationStrokes.clear();
+                                _annotationStrokeRevision.value++;
+                                setState(() {});
+                              },
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        // Bottom hint + Continue bar (outside _captureKey so it is excluded
+        // from the saved screenshot).
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Material(
+            color: theme.colorScheme.surfaceContainerLowest
+                .withValues(alpha: 0.94),
+            elevation: 4,
+            child: SafeArea(
+              top: false,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: theme.colorScheme.outlineVariant),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 36,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _isAnnotationDrawMode
+                              ? (isBn
+                                  ? 'স্ক্রিনের উপর দাগ দিন। সরাতে বা জুম করতে আবার ব্রাশ আইকন চাপুন।'
+                                  : 'Highlight the issue directly on screen. Tap the brush icon to interact.')
+                              : (isBn
+                                  ? 'স্ক্রিন সরিয়ে ও জুম করে নিন, তারপর ব্রাশ আইকনে চেপে দাগ দিন (ঐচ্ছিক)।'
+                                  : 'Pan, scroll, or zoom freely, then tap the brush icon to mark (optional).'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontFamily: isBn ? 'HindSiliguri' : null,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _isFinishingAnnotation
+                            ? null
+                            : _finishLiveAnnotation,
+                        icon: _isFinishingAnnotation
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.arrow_forward_rounded),
+                        label: Text(isBn ? 'পরবর্তী ধাপ' : 'Continue'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final showRouteMapOverride = ref.watch(routeExplorerShowMapProvider);
@@ -373,10 +714,9 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
         (showRouteMapOverride ?? true);
     final hasBottomNav = _isShellRoute && !isDesktopWide && !hideBottomNav;
 
-    // Stay hidden while the soft keyboard is open so the button never jumps
-    // up over text inputs, suggestions, or action buttons.
-    final showButton = !_isHiddenRoute && !_isOpening && keyboardInset == 0;
-    // Standard Flutter FAB endFloat margin (`kFloatingActionButtonMargin` = 16).
+    final isAnnotating = _annotationSession != null;
+    final showButton =
+        !_isHiddenRoute && !_isOpening && !isAnnotating && keyboardInset == 0;
     final double bottomOffset = switch (_currentPath) {
       AppRoutes.pdfViewer => bottomInset + 148.0,
       AppRoutes.routeMap => bottomInset + 112.0,
@@ -393,6 +733,10 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
             child: widget.child,
           ),
         ),
+        if (isAnnotating)
+          Positioned.fill(
+            child: _buildLiveAnnotationOverlay(context),
+          ),
         AnimatedPositioned(
           duration: kIsWeb ? Duration.zero : const Duration(milliseconds: 280),
           curve: Curves.easeInOutCubic,
@@ -435,8 +779,6 @@ class _GlobalFeedbackButton extends StatelessWidget {
     final bgColor = isDark ? AppColors.tertiaryFixed : AppColors.tertiary;
     final fgColor = isDark ? const Color(0xFF1F1A07) : Colors.white;
 
-    // Never request focus so tapping this button does not unfocus active text
-    // fields or dismiss open stop-suggestion dropdowns.
     return Focus(
       canRequestFocus: false,
       descendantsAreFocusable: false,
