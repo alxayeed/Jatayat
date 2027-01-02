@@ -70,6 +70,24 @@ void main() {
       }
     });
 
+    test('round-trips negative lat and lng deltas accurately (web-safe codec)', () {
+      // Kalshi -> Mirpur-12 (positive lat, negative lng) -> Kanchpur (negative lat, positive lng)
+      final original = [
+        const GeoPoint(23.82316, 90.37845),
+        const GeoPoint(23.82832, 90.36410),
+        const GeoPoint(23.81906, 90.36523),
+        const GeoPoint(23.70586, 90.52174),
+        const GeoPoint(23.70585, 90.52173), // -1e-5 step in both axes
+      ];
+      final decoded = decodePolyline(encodePolyline(original));
+
+      expect(decoded.length, equals(original.length));
+      for (var i = 0; i < original.length; i++) {
+        expect(decoded[i].lat, closeTo(original[i].lat, 1e-5));
+        expect(decoded[i].lng, closeTo(original[i].lng, 1e-5));
+      }
+    });
+
     test('handles empty input gracefully', () {
       expect(encodePolyline(const []), isEmpty);
       expect(decodePolyline(''), isEmpty);

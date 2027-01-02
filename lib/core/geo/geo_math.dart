@@ -155,10 +155,11 @@ String encodePolyline(List<GeoPoint> points) {
 }
 
 void _writeEncodedValue(int value, StringBuffer buffer) {
-  var v = value < 0 ? ~(value << 1) : (value << 1);
+  // Pure arithmetic avoids JS 32-bit unsigned bitwise semantics on Flutter Web.
+  var v = value < 0 ? (-value * 2) - 1 : value * 2;
   while (v >= 0x20) {
-    buffer.writeCharCode((0x20 | (v & 0x1f)) + 63);
-    v >>= 5;
+    buffer.writeCharCode((0x20 | (v % 32)) + 63);
+    v ~/= 32;
   }
   buffer.writeCharCode(v + 63);
 }
@@ -188,15 +189,18 @@ List<GeoPoint> decodePolyline(String encoded) {
 ({int value, int nextIndex}) _readEncodedValue(String encoded, int startIndex) {
   var index = startIndex;
   var result = 0;
-  var shift = 0;
+  var multiplier = 1;
 
   while (index < encoded.length) {
     final b = encoded.codeUnitAt(index++) - 63;
-    result |= (b & 0x1f) << shift;
-    shift += 5;
+    result += (b & 0x1f) * multiplier;
+    multiplier *= 32;
     if (b < 0x20) break;
   }
 
-  final value = (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
+  // Pure arithmetic avoids Dart Web's unsigned 32-bit `~` turning negative
+  // deltas into +4,294,967,295 (which shifts polylines to lat=90°).
+  final half = result ~/ 2;
+  final value = result.isOdd ? -(half + 1) : half;
   return (value: value, nextIndex: index);
 }

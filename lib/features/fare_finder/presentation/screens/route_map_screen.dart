@@ -201,125 +201,133 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   Future<void> _onStyleLoaded() async {
     _styleLoaded = true;
-    await _fitRouteBounds();
+    final controller = _controller;
+    if (controller != null) {
+      await ensureWebMapResized(controller);
+    }
     await _redrawOverlay();
+    await _fitRouteBounds();
   }
 
   Future<void> _redrawOverlay() async {
     final controller = _controller;
-    if (controller == null) return;
+    if (controller == null || !_styleLoaded) return;
 
-    await controller.clearLines();
-    await controller.clearCircles();
+    try {
+      await controller.clearLines();
+      await controller.clearCircles();
 
-    final pts = _activePoints;
-    final stops = _activeStops;
-    final segment = resolveTravelledSegment(
-      fullPolyline: pts,
-      stops: stops,
-      startStopId: widget.args.startStopId,
-      endStopId: widget.args.endStopId,
-    );
+      final pts = _activePoints;
+      final stops = _activeStops;
+      final segment = resolveTravelledSegment(
+        fullPolyline: pts,
+        stops: stops,
+        startStopId: widget.args.startStopId,
+        endStopId: widget.args.endStopId,
+      );
 
-    if (pts.length >= 2) {
-      final fullGeometry = pts.map((p) => LatLng(p.lat, p.lng)).toList();
-      if (segment != null) {
-        // Draw the complete official route muted underneath so commuters can
-        // verify the bus's exact route while focusing on their travelled path.
-        await controller.addLine(
-          LineOptions(
-            geometry: fullGeometry,
-            lineColor: '#6E7F73',
-            lineWidth: 4.5,
-            lineOpacity: 0.55,
-            lineJoin: 'round',
-          ),
-        );
-        final segGeometry =
-            segment.polyline.map((p) => LatLng(p.lat, p.lng)).toList();
-        await controller.addLine(
-          LineOptions(
-            geometry: segGeometry,
-            lineColor: '#00330A',
-            lineWidth: 9.0,
-            lineOpacity: 0.36,
-            lineJoin: 'round',
-          ),
-        );
-        await controller.addLine(
-          LineOptions(
-            geometry: segGeometry,
-            lineColor: '#0F7B2D',
-            lineWidth: 5.5,
-            lineOpacity: 0.98,
-            lineJoin: 'round',
-          ),
-        );
-      } else {
-        await controller.addLine(
-          LineOptions(
-            geometry: fullGeometry,
-            lineColor: '#00330A',
-            lineWidth: 9.0,
-            lineOpacity: 0.36,
-            lineJoin: 'round',
-          ),
-        );
-        await controller.addLine(
-          LineOptions(
-            geometry: fullGeometry,
-            lineColor: '#0F7B2D',
-            lineWidth: 5.5,
-            lineOpacity: 0.98,
-            lineJoin: 'round',
+      if (pts.length >= 2) {
+        final fullGeometry = pts.map((p) => LatLng(p.lat, p.lng)).toList();
+        if (segment != null) {
+          // Draw the complete official route muted underneath so commuters can
+          // verify the bus's exact route while focusing on their travelled path.
+          await controller.addLine(
+            LineOptions(
+              geometry: fullGeometry,
+              lineColor: '#6E7F73',
+              lineWidth: 4.5,
+              lineOpacity: 0.55,
+              lineJoin: 'round',
+            ),
+          );
+          final segGeometry =
+              segment.polyline.map((p) => LatLng(p.lat, p.lng)).toList();
+          await controller.addLine(
+            LineOptions(
+              geometry: segGeometry,
+              lineColor: '#00330A',
+              lineWidth: 9.0,
+              lineOpacity: 0.36,
+              lineJoin: 'round',
+            ),
+          );
+          await controller.addLine(
+            LineOptions(
+              geometry: segGeometry,
+              lineColor: '#0F7B2D',
+              lineWidth: 5.5,
+              lineOpacity: 0.98,
+              lineJoin: 'round',
+            ),
+          );
+        } else {
+          await controller.addLine(
+            LineOptions(
+              geometry: fullGeometry,
+              lineColor: '#00330A',
+              lineWidth: 9.0,
+              lineOpacity: 0.36,
+              lineJoin: 'round',
+            ),
+          );
+          await controller.addLine(
+            LineOptions(
+              geometry: fullGeometry,
+              lineColor: '#0F7B2D',
+              lineWidth: 5.5,
+              lineOpacity: 0.98,
+              lineJoin: 'round',
+            ),
+          );
+        }
+      }
+
+      for (var i = 0; i < stops.length; i++) {
+        final stop = stops[i];
+        final isTerminal = i == 0 || i == stops.length - 1;
+        final isInSegment = segment == null || segment.containsStopIndex(i);
+        final isStartStop = segment != null
+            ? stop.stopId == widget.args.startStopId
+            : i == 0;
+        final isEndStop = segment != null
+            ? stop.stopId == widget.args.endStopId
+            : i == stops.length - 1;
+        final isTripEndpoint = isStartStop || isEndStop;
+        final isUnofficial = !stop.isOfficial;
+        final isOfficialEst = stop.isOfficial && !stop.hasOfficialFare;
+
+        final color = isTripEndpoint
+            ? (isStartStop ? '#0F7B2D' : '#D93025')
+            : (!isInSegment
+                ? '#9AA69E'
+                : (isUnofficial
+                    ? '#FFD600'
+                    : (isOfficialEst ? '#FFFFFF' : '#0F7B2D')));
+        final strokeColor = isTripEndpoint
+            ? (isUnofficial ? '#FFD600' : '#FFFFFF')
+            : (!isInSegment
+                ? '#FFFFFF'
+                : (isUnofficial
+                    ? '#8B6F00'
+                    : (isOfficialEst ? '#0F7B2D' : '#FFFFFF')));
+        final radius = isTripEndpoint
+            ? 8.5
+            : (!isInSegment
+                ? (isTerminal ? 5.5 : 4.2)
+                : (isUnofficial ? 6.0 : 5.5));
+
+        await controller.addCircle(
+          CircleOptions(
+            geometry: LatLng(stop.point.lat, stop.point.lng),
+            circleRadius: radius,
+            circleColor: color,
+            circleStrokeColor: strokeColor,
+            circleStrokeWidth: isTripEndpoint ? 2.8 : (isInSegment ? 2.0 : 1.5),
           ),
         );
       }
-    }
-
-    for (var i = 0; i < stops.length; i++) {
-      final stop = stops[i];
-      final isTerminal = i == 0 || i == stops.length - 1;
-      final isInSegment = segment == null || segment.containsStopIndex(i);
-      final isStartStop = segment != null
-          ? stop.stopId == widget.args.startStopId
-          : i == 0;
-      final isEndStop = segment != null
-          ? stop.stopId == widget.args.endStopId
-          : i == stops.length - 1;
-      final isTripEndpoint = isStartStop || isEndStop;
-      final isUnofficial = !stop.isOfficial;
-      final isOfficialEst = stop.isOfficial && !stop.hasOfficialFare;
-
-      final color = isTripEndpoint
-          ? (isStartStop ? '#0F7B2D' : '#D93025')
-          : (!isInSegment
-              ? '#9AA69E'
-              : (isUnofficial
-                  ? '#FFD600'
-                  : (isOfficialEst ? '#FFFFFF' : '#0F7B2D')));
-      final strokeColor = isTripEndpoint
-          ? (isUnofficial ? '#FFD600' : '#FFFFFF')
-          : (!isInSegment
-              ? '#FFFFFF'
-              : (isUnofficial
-                  ? '#8B6F00'
-                  : (isOfficialEst ? '#0F7B2D' : '#FFFFFF')));
-      final radius = isTripEndpoint
-          ? 8.5
-          : (!isInSegment
-              ? (isTerminal ? 5.5 : 4.2)
-              : (isUnofficial ? 6.0 : 5.5));
-
-      await controller.addCircle(
-        CircleOptions(
-          geometry: LatLng(stop.point.lat, stop.point.lng),
-          circleRadius: radius,
-          circleColor: color,
-          circleStrokeColor: strokeColor,
-          circleStrokeWidth: isTripEndpoint ? 2.8 : (isInSegment ? 2.0 : 1.5),
-        ),
-      );
+    } catch (_) {
+      // Ignore transient map teardown errors when user navigates away.
     }
   }
 
