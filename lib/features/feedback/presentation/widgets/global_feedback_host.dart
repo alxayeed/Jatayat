@@ -1,14 +1,17 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/styles/app_colors.dart';
+import '../../../../core/ui/widgets/responsive_content.dart';
+import '../../../route_explorer/presentation/providers/route_network_provider.dart';
 import '../../domain/entities/feedback_submission.dart';
 import '../providers/feedback_providers.dart';
 import 'report_fix_entry.dart';
@@ -42,6 +45,7 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
   final GlobalKey _captureKey = GlobalKey();
   bool _isOpening = false;
   String _currentPath = '';
+  bool? _lastAllowedLandscape;
 
   @override
   void initState() {
@@ -168,18 +172,54 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
     }
   }
 
+  void _syncOrientationPolicy({required bool allowLandscape}) {
+    if (kIsWeb || _lastAllowedLandscape == allowLandscape) return;
+    _lastAllowedLandscape = allowLandscape;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _lastAllowedLandscape != allowLandscape) return;
+      SystemChrome.setPreferredOrientations(
+        allowLandscape
+            ? DeviceOrientation.values
+            : const [
+                DeviceOrientation.portraitUp,
+                DeviceOrientation.portraitDown,
+              ],
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final showButton = !_isHiddenRoute && !_isOpening;
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final showRouteMapOverride = ref.watch(routeExplorerShowMapProvider);
+    final allowLandscape = !kIsWeb &&
+        _currentPath == AppRoutes.routeExplorer &&
+        showRouteMapOverride != false;
+    _syncOrientationPolicy(allowLandscape: allowLandscape);
+
+    final viewPadding = MediaQuery.viewPaddingOf(context);
+    final bottomInset = viewPadding.bottom;
+    final rightInset = viewPadding.right;
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
-    final baseBottom = switch (_currentPath) {
-      AppRoutes.pdfViewer => 148.0,
-      _ when _isShellRoute => 102.0,
-      _ => 92.0,
+    final mediaSize = MediaQuery.sizeOf(context);
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final isDesktopWide = mediaSize.width >= kDesktopBreakpoint &&
+        (kIsWeb || mediaSize.height >= 520);
+    final hideBottomNav = !kIsWeb &&
+        isLandscape &&
+        _currentPath == AppRoutes.routeExplorer &&
+        (showRouteMapOverride ?? true);
+    final hasBottomNav = _isShellRoute && !isDesktopWide && !hideBottomNav;
+
+    // Stay hidden while the soft keyboard is open so the button never jumps
+    // up over text inputs, suggestions, or action buttons.
+    final showButton = !_isHiddenRoute && !_isOpening && keyboardInset == 0;
+    // Standard Flutter FAB endFloat margin (`kFloatingActionButtonMargin` = 16).
+    final double bottomOffset = switch (_currentPath) {
+      AppRoutes.pdfViewer => bottomInset + 148.0,
+      _ when hasBottomNav => 85.0 + kFloatingActionButtonMargin,
+      _ => bottomInset + kFloatingActionButtonMargin,
     };
-    final bottomOffset =
-        (keyboardInset > 0 ? keyboardInset + 16.0 : bottomInset + baseBottom);
 
     return Stack(
       children: [
@@ -192,7 +232,7 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
         ),
         if (showButton)
           Positioned(
-            right: 16,
+            right: rightInset + kFloatingActionButtonMargin,
             bottom: bottomOffset,
             child: _GlobalFeedbackButton(onPressed: _onFeedbackPressed),
           ),

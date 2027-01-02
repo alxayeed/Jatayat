@@ -20,6 +20,7 @@ import '../../../feedback/presentation/providers/feedback_providers.dart';
 import '../../../feedback/presentation/widgets/report_fix_entry.dart';
 import '../../domain/entities/bus_route/bus_route.dart';
 import '../providers/route_explorer_provider.dart';
+import '../providers/route_network_provider.dart';
 import '../widgets/route_card.dart';
 import '../widgets/route_details_shimmer.dart';
 
@@ -110,6 +111,19 @@ class RouteDetailsScreen extends ConsumerWidget {
         CustomAppBar(
           title: '${l10n.routePrefix} $routeCode',
           actions: [
+            IconButton(
+              tooltip: isBn ? 'সম্পূর্ণ নেটওয়ার্ক' : 'Full Network',
+              icon: Icon(
+                Icons.hub_outlined,
+                color: theme.colorScheme.onSurface,
+              ),
+              onPressed: () {
+                ref.read(selectedNetworkRouteIdProvider.notifier).state =
+                    route.id;
+                ref.read(routeExplorerShowMapProvider.notifier).state = true;
+                context.go(AppRoutes.routeExplorer);
+              },
+            ),
             IconButton(
               icon: Icon(
                 isSaved

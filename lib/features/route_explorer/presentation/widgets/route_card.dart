@@ -10,8 +10,20 @@ import '../../domain/entities/bus_route/bus_route.dart';
 class RouteCard extends ConsumerWidget {
   final BusRoute route;
   final bool isClickable;
+  final Color? accentColor;
+  final bool isSelected;
+  final VoidCallback? onTap;
+  final VoidCallback? onViewDetails;
 
-  const RouteCard({super.key, required this.route, this.isClickable = true});
+  const RouteCard({
+    super.key,
+    required this.route,
+    this.isClickable = true,
+    this.accentColor,
+    this.isSelected = false,
+    this.onTap,
+    this.onViewDetails,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,24 +33,32 @@ class RouteCard extends ConsumerWidget {
       settingsProvider.select((s) => s.showUnofficialStops),
     );
     final stopCount = route.stopCountFor(showUnofficial: showUnofficial);
+    final badgeColor = accentColor ?? theme.colorScheme.primary;
 
     return InkWell(
       onTap: isClickable
-          ? () {
-              context.push(
-                '${AppRoutes.routeDetails}/${route.id}?code=${route.routeCode}',
-              );
-            }
+          ? (onTap ??
+                () {
+                  context.push(
+                    '${AppRoutes.routeDetails}/${route.id}?code=${route.routeCode}',
+                  );
+                })
           : null,
       borderRadius: BorderRadius.circular(24),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(24),
+          color: isSelected
+              ? badgeColor.withValues(alpha: 0.08)
+              : theme.colorScheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: theme.colorScheme.primary.withValues(alpha: 0.1),
+            color: isSelected
+                ? badgeColor
+                : theme.colorScheme.primary.withValues(alpha: 0.1),
+            width: isSelected ? 1.8 : 1.0,
           ),
         ),
         child: Column(
@@ -46,7 +66,7 @@ class RouteCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                _buildRouteBadge(route.routeCode, theme),
+                _buildRouteBadge(route.routeCode, theme, badgeColor),
                 const Spacer(),
                 Icon(
                   Icons.picture_as_pdf,
@@ -60,9 +80,24 @@ class RouteCard extends ConsumerWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+                if (onViewDetails != null) ...[
+                  const SizedBox(width: 8),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: onViewDetails,
+                    child: Text(
+                      l10n.localeName == 'bn' ? 'বিস্তারিত →' : 'Details →',
+                    ),
+                  ),
+                ],
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Text(
               l10n.localeName == 'bn' ? route.nameBn : (route.nameEn ?? route.nameBn),
               style: theme.textTheme.titleMedium?.copyWith(
@@ -141,11 +176,11 @@ class RouteCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildRouteBadge(String code, ThemeData theme) {
+  Widget _buildRouteBadge(String code, ThemeData theme, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary,
+        color: color,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(

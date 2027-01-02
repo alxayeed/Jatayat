@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../features/feedback_admin/presentation/providers/feedback_admin_providers.dart';
+import '../../../features/route_explorer/presentation/providers/route_network_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../constants/transit_region.dart';
 import '../../providers/settings_provider.dart';
@@ -24,6 +25,9 @@ class MainScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final String location = GoRouterState.of(context).uri.path;
     final theme = Theme.of(context);
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final showRouteMapOverride = ref.watch(routeExplorerShowMapProvider);
 
     ref.listen<AsyncValue<bool>>(appUpgradeProvider, (previous, next) {
       next.whenOrNull(
@@ -43,7 +47,10 @@ class MainScreen extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= kDesktopBreakpoint;
+        // Short landscape phones (e.g. Samsung S23 ~915×412) must not trigger
+        // the wide desktop sidebar shell.
+        final isDesktop = constraints.maxWidth >= kDesktopBreakpoint &&
+            (kIsWeb || constraints.maxHeight >= 520);
         if (isDesktop) {
           return Scaffold(
             backgroundColor: theme.scaffoldBackgroundColor,
@@ -61,9 +68,18 @@ class MainScreen extends ConsumerWidget {
           );
         }
 
+        // Hide bottom nav on mobile landscape when viewing Route Explorer map
+        // so both the map and the right route list get full vertical height.
+        final hideBottomNav = !kIsWeb &&
+            isLandscape &&
+            location == AppRoutes.routeExplorer &&
+            (showRouteMapOverride ?? true);
+
         return Scaffold(
           body: child,
-          bottomNavigationBar: Container(
+          bottomNavigationBar: hideBottomNav
+              ? null
+              : Container(
             height: 85,
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,

@@ -156,12 +156,12 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
           await controller.addCircle(
             CircleOptions(
               geometry: LatLng(pts[i].lat, pts[i].lng),
-              circleRadius: isOfficial ? 3.8 : 4.2,
+              circleRadius: isOfficial ? 4.8 : 5.2,
               circleColor: !isOfficial
                   ? '#FFD600'
                   : (isOfficialInPdf ? '#0F7B2D' : '#FFFFFF'),
               circleStrokeColor: !isOfficial ? '#8B6F00' : '#0F7B2D',
-              circleStrokeWidth: 2.0,
+              circleStrokeWidth: 2.2,
             ),
           );
         }
@@ -181,7 +181,7 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
       await controller.addCircle(
         CircleOptions(
           geometry: LatLng(startPt.lat, startPt.lng),
-          circleRadius: 7.5,
+          circleRadius: 8.5,
           circleColor: '#0F7B2D',
           circleStrokeColor: startOfficial ? '#FFFFFF' : '#FFD600',
           circleStrokeWidth: 2.8,
@@ -193,7 +193,7 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
         await controller.addCircle(
           CircleOptions(
             geometry: LatLng(endPt.lat, endPt.lng),
-            circleRadius: 7.5,
+            circleRadius: 8.5,
             circleColor: '#D93025',
             circleStrokeColor: endOfficial ? '#FFFFFF' : '#FFD600',
             circleStrokeWidth: 2.8,
