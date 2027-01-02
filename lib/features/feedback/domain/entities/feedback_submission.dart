@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 
 import 'package:image/image.dart' as img;
 
@@ -67,6 +68,11 @@ class FeedbackContext {
   /// search suggestions). Never persisted directly in the context payload.
   final Uint8List? preCapturedScreenshot;
 
+  /// Optional in-memory Web Mercator projection mapping normalized `[0..1]`
+  /// coordinates on [preCapturedScreenshot] back to real `(lat, lng)` points
+  /// when the screenshot contains a live north-up MapLibre map.
+  final ScreenshotMapProjection? screenshotMapProjection;
+
   const FeedbackContext({
     required this.sourceScreen,
     required this.region,
@@ -81,6 +87,7 @@ class FeedbackContext {
     this.polylinePoints = const [],
     this.initialType,
     this.preCapturedScreenshot,
+    this.screenshotMapProjection,
   });
 
   bool get hasRouteContext =>
@@ -91,6 +98,7 @@ class FeedbackContext {
     String? region,
     FeedbackType? initialType,
     Uint8List? preCapturedScreenshot,
+    ScreenshotMapProjection? screenshotMapProjection,
   }) {
     return FeedbackContext(
       sourceScreen: sourceScreen ?? this.sourceScreen,
@@ -107,6 +115,8 @@ class FeedbackContext {
       initialType: initialType ?? this.initialType,
       preCapturedScreenshot:
           preCapturedScreenshot ?? this.preCapturedScreenshot,
+      screenshotMapProjection:
+          screenshotMapProjection ?? this.screenshotMapProjection,
     );
   }
 
@@ -311,4 +321,53 @@ Uint8List? compressFeedbackScreenshot(
       ? img.copyResize(decoded, width: maxWidth)
       : decoded;
   return Uint8List.fromList(img.encodeJpg(resized, quality: quality));
+}
+
+/// Projects normalized `[0..1]` screenshot coordinates inside a north-up
+/// embedded map rectangle back to real `(lat, lng)` coordinates using Web
+/// Mercator bounds (independent of tile size, DPR, and JPEG resize width).
+class ScreenshotMapProjection {
+  final Rect normalizedMapRect;
+  final double north;
+  final double south;
+  final double east;
+  final double west;
+
+  const ScreenshotMapProjection({
+    required this.normalizedMapRect,
+    required this.north,
+    required this.south,
+    required this.east,
+    required this.west,
+  });
+
+  /// Converts a normalized screenshot point `(nx, ny)` in `[0..1]` into a
+  /// [GeoPoint], returning `null` if the point lies outside the map rectangle.
+  GeoPoint? toGeoPoint(double nx, double ny) {
+    if (normalizedMapRect.width <= 0 || normalizedMapRect.height <= 0) {
+      return null;
+    }
+    final u = (nx - normalizedMapRect.left) / normalizedMapRect.width;
+    final v = (ny - normalizedMapRect.top) / normalizedMapRect.height;
+    if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) return null;
+
+    final lng = west + u * (east - west);
+    final northMerc = _latToMercatorY(north);
+    final southMerc = _latToMercatorY(south);
+    final mercY = northMerc + v * (southMerc - northMerc);
+    final lat = _mercatorYToLat(mercY);
+    final point = GeoPoint(lat, lng);
+    return point.isValid ? point : null;
+  }
+
+  static double _latToMercatorY(double latDeg) {
+    final clamped = latDeg.clamp(-85.05112878, 85.05112878);
+    final rad = clamped * math.pi / 180.0;
+    return math.log(math.tan(math.pi / 4.0 + rad / 2.0));
+  }
+
+  static double _mercatorYToLat(double mercY) {
+    final expVal = math.exp(mercY);
+    return (2.0 * math.atan(expVal) - math.pi / 2.0) * 180.0 / math.pi;
+  }
 }

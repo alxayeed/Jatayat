@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/routing/route_polyline_loader.dart';
 import '../../../../core/styles/app_colors.dart';
+import '../../../feedback/presentation/providers/feedback_providers.dart';
 import '../providers/route_network_provider.dart';
 
 /// Embeddable interactive full-network route map panel used inside
@@ -64,12 +66,69 @@ class _RouteNetworkMapPanelState extends ConsumerState<RouteNetworkMapPanel> {
   static const _stopsSourceId = 'network-selected-stops-source';
   static const _stopsLayerId = 'network-selected-stops-layer';
 
+  final GlobalKey _mapKey = GlobalKey();
+  final Object _snapshotToken = Object();
+  late LiveMapSnapshotRegistry _snapshotRegistry;
+
   MapLibreMapController? _controller;
   bool _styleLoaded = false;
   bool _layersAdded = false;
   bool _internalHideUnselected = false;
+  bool _hydratingMissing = false;
   List<GeoPoint>? _selectedSnappedPolyline;
   String? _snappedForRouteId;
+
+  @override
+  void initState() {
+    super.initState();
+    _snapshotRegistry = ref.read(liveMapSnapshotRegistryProvider);
+    _snapshotRegistry.register(_snapshotToken, _captureLiveSnapshot);
+  }
+
+  Future<LiveMapSnapshot?> _captureLiveSnapshot() async {
+    final controller = _controller;
+    if (!mounted || controller == null || !_styleLoaded) return null;
+    if (ModalRoute.of(context)?.isCurrent == false) return null;
+    final box = _mapKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return null;
+    try {
+      if (kIsWeb) {
+        await ensureWebMapResized(controller);
+      }
+      final bytes = await controller.takeSnapshot();
+      if (bytes.isEmpty) return null;
+      ({double north, double south, double east, double west})? visibleBounds;
+      try {
+        final bearing = controller.cameraPosition?.bearing ?? 0.0;
+        // Only emit axis-aligned bounds when north-up so projected GeoJSON
+        // strokes match the rendered map without rotation skew.
+        if (bearing.abs() < 1.0 || (bearing.abs() - 360.0).abs() < 1.0) {
+          final region = await controller.getVisibleRegion();
+          visibleBounds = (
+            north: region.northeast.latitude,
+            south: region.southwest.latitude,
+            east: region.northeast.longitude,
+            west: region.southwest.longitude,
+          );
+        }
+      } catch (_) {
+        // Keep screenshot even if bounds lookup fails transiently.
+      }
+      final borderRadius = widget.framed
+          ? (widget.showToolbar
+                ? const BorderRadius.vertical(top: Radius.circular(17))
+                : BorderRadius.circular(17))
+          : BorderRadius.zero;
+      return LiveMapSnapshot(
+        globalRect: box.localToGlobal(Offset.zero) & box.size,
+        bytes: bytes,
+        borderRadius: borderRadius,
+        visibleBounds: visibleBounds,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   bool get _hideUnselected => widget.hideUnselected ?? _internalHideUnselected;
 
@@ -130,6 +189,7 @@ class _RouteNetworkMapPanelState extends ConsumerState<RouteNetworkMapPanel> {
 
   @override
   void dispose() {
+    _snapshotRegistry.unregister(_snapshotToken);
     _controller?.onFeatureTapped.remove(_onFeatureTapped);
     _controller = null;
     super.dispose();
@@ -148,12 +208,17 @@ class _RouteNetworkMapPanelState extends ConsumerState<RouteNetworkMapPanel> {
     if (controller != null) {
       await ensureWebMapResized(controller);
     }
+    // Load precomputed road-snapped polylines before first paint so the
+    // combined network view and individual selected route match immediately.
+    await RoutePolylineLoader.shared.ensureBundledLoaded();
+    if (!mounted) return;
     await _syncLayers();
     final sel = _selectedRoute;
     if (sel != null) {
       await _loadSnappedPolyline(sel);
     }
     await _fitSelectedOrAll();
+    _hydrateMissingPolylines(widget.routes);
   }
 
   Map<String, dynamic> _buildRoutesGeoJson(List<RouteNetworkItem> items) {
@@ -172,7 +237,10 @@ class _RouteNetworkMapPanelState extends ConsumerState<RouteNetworkMapPanel> {
             'geometry': {
               'type': 'LineString',
               'coordinates': [
-                for (final s in r.stops) [s.lng, s.lat],
+                for (final p
+                    in (RoutePolylineLoader.shared.getCached(r.points) ??
+                        r.points))
+                  [p.lng, p.lat],
               ],
             },
           },
@@ -187,7 +255,7 @@ class _RouteNetworkMapPanelState extends ConsumerState<RouteNetworkMapPanel> {
     final pts =
         (_snappedForRouteId == route.id && _selectedSnappedPolyline != null)
         ? _selectedSnappedPolyline!
-        : route.points;
+        : (RoutePolylineLoader.shared.getCached(route.points) ?? route.points);
     if (pts.length < 2) {
       return {'type': 'FeatureCollection', 'features': const []};
     }
@@ -390,7 +458,68 @@ class _RouteNetworkMapPanelState extends ConsumerState<RouteNetworkMapPanel> {
     }
     _snappedForRouteId = route.id;
     _selectedSnappedPolyline = road;
+    // Keep the combined network layer in sync with the newly snapped route.
+    await _refreshRoutesSource();
     await _applySelectionStyle();
+  }
+
+  Future<void> _refreshRoutesSource() async {
+    final controller = _controller;
+    if (controller == null || !_styleLoaded || !_layersAdded || !mounted) {
+      return;
+    }
+    try {
+      await controller.setGeoJsonSource(
+        _routesSourceId,
+        _buildRoutesGeoJson(widget.routes),
+      );
+    } catch (_) {
+      // Ignore transient teardown errors.
+    }
+  }
+
+  /// Lazily snaps any routes whose stop coordinates changed since the bundled
+  /// asset was generated (usually 0 routes), keeping the combined view accurate
+  /// automatically whenever DB routes are updated.
+  Future<void> _hydrateMissingPolylines(List<RouteNetworkItem> routes) async {
+    if (_hydratingMissing || routes.isEmpty) return;
+    final missing = routes
+        .where(
+          (r) =>
+              r.points.length >= 2 &&
+              RoutePolylineLoader.shared.getCached(r.points) == null,
+        )
+        .toList(growable: false);
+    if (missing.isEmpty) return;
+
+    _hydratingMissing = true;
+    try {
+      var updatedAny = false;
+      for (final route in missing) {
+        if (!mounted || !_styleLoaded || !_layersAdded) return;
+        final road = await RoutePolylineLoader.shared.loadRoadPolyline(
+          route.points,
+        );
+        if (!identical(road, route.points)) {
+          updatedAny = true;
+          if (widget.selectedRouteId == route.id) {
+            _snappedForRouteId = route.id;
+            _selectedSnappedPolyline = road;
+          }
+        }
+        // Gentle pacing avoids rate-limiting the public OSRM host when several
+        // routes change at once before the bundled asset is regenerated.
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      if (updatedAny && mounted && _styleLoaded && _layersAdded) {
+        await _refreshRoutesSource();
+        if (widget.selectedRouteId != null) {
+          await _applySelectionStyle();
+        }
+      }
+    } finally {
+      _hydratingMissing = false;
+    }
   }
 
   void _onFeatureTapped(
@@ -490,16 +619,20 @@ class _RouteNetworkMapPanelState extends ConsumerState<RouteNetworkMapPanel> {
     final isBn = ref.watch(settingsProvider).locale.languageCode == 'bn';
     final selected = _selectedRoute;
 
-    final mapView = MapLibreMap(
-      styleString: resolveMapStyleString(),
-      initialCameraPosition: initialCameraPositionForPoints(
-        _initialPoints(),
-        viewportSize: MediaQuery.maybeSizeOf(context),
-        padding: EdgeInsets.fromLTRB(32, 36, 32, widget.bottomMapPadding),
+    final mapView = KeyedSubtree(
+      key: _mapKey,
+      child: MapLibreMap(
+        styleString: resolveMapStyleString(),
+        initialCameraPosition: initialCameraPositionForPoints(
+          _initialPoints(),
+          viewportSize: MediaQuery.maybeSizeOf(context),
+          padding: EdgeInsets.fromLTRB(32, 36, 32, widget.bottomMapPadding),
+        ),
+        onMapCreated: _onMapCreated,
+        onStyleLoadedCallback: _onStyleLoaded,
+        onMapClick: _onMapClick,
+        trackCameraPosition: true,
       ),
-      onMapCreated: _onMapCreated,
-      onStyleLoadedCallback: _onStyleLoaded,
-      onMapClick: _onMapClick,
     );
 
     if (!widget.showToolbar && !widget.framed) {

@@ -128,9 +128,11 @@ class _FeedbackTypePickerSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final isBn = Localizations.localeOf(context).languageCode == 'bn';
     final hasStops = feedbackContext.routeStops.isNotEmpty;
+    final hasAnyCapture = feedbackContext.preCapturedScreenshot != null;
+    final isRouteExplorerCapture =
+        hasAnyCapture && feedbackContext.sourceScreen == 'route_explorer';
     final hasScreenCapture =
-        feedbackContext.preCapturedScreenshot != null &&
-        !feedbackContext.hasRouteContext;
+        hasAnyCapture && !feedbackContext.hasRouteContext;
 
     final options = <({
       FeedbackType type,
@@ -139,6 +141,16 @@ class _FeedbackTypePickerSheet extends StatelessWidget {
       String subtitle,
       Color accent,
     })>[
+      if (isRouteExplorerCapture)
+        (
+          type: FeedbackType.other,
+          icon: Icons.draw_rounded,
+          title: isBn ? 'এই স্ক্রিনেই দাগ দিয়ে জানান' : 'Mark issue on this screen',
+          subtitle: isBn
+              ? 'বর্তমান ম্যাপ ও রুট ভিউ ঠিক রেখেই দাগ দিয়ে রিপোর্ট করুন'
+              : 'Highlight directly on this exact map view without reloading',
+          accent: Colors.deepOrange,
+        ),
       (
         type: FeedbackType.missingStop,
         icon: Icons.add_location_alt_rounded,
@@ -158,7 +170,9 @@ class _FeedbackTypePickerSheet extends StatelessWidget {
               : 'Pick the stop and move the pin to the right spot',
           accent: AppColors.tertiary,
         ),
-      if (!hasScreenCapture)
+      if (!hasScreenCapture &&
+          (feedbackContext.sourceScreen != 'route_explorer' ||
+              feedbackContext.hasRouteContext))
         (
           type: FeedbackType.wrongRoutePath,
           icon: Icons.gesture_rounded,
@@ -172,7 +186,7 @@ class _FeedbackTypePickerSheet extends StatelessWidget {
         type: FeedbackType.wrongFareOrProof,
         icon: Icons.receipt_long_rounded,
         title: isBn ? 'ভাড়া বা রুট তথ্য ভুল' : 'Wrong fare or route info',
-        subtitle: hasScreenCapture
+        subtitle: hasAnyCapture
             ? (isBn
                 ? 'ক্যাপচার করা স্ক্রিনে দাগ দিয়ে ভুল ভাড়া বা তথ্য জানান'
                 : 'Highlight the mismatched fare or route info on this screen')
@@ -181,23 +195,24 @@ class _FeedbackTypePickerSheet extends StatelessWidget {
                 : 'Flag mismatched fare, stop order, or route details'),
         accent: theme.colorScheme.primary,
       ),
-      (
-        type: FeedbackType.other,
-        icon: hasScreenCapture
-            ? Icons.draw_rounded
-            : Icons.chat_bubble_outline_rounded,
-        title: isBn ? 'অন্যান্য মতামত' : 'Other suggestion',
-        subtitle: hasScreenCapture
-            ? (isBn
-                ? 'স্ক্রিনশটে দাগ দিয়ে বা লিখে যেকোনো পরামর্শ জানান'
-                : 'Highlight this screen or share any idea or issue')
-            : (isBn
-                ? 'যেকোনো পরামর্শ বা সমস্যার কথা লিখুন'
-                : 'Share any idea or issue with us'),
-        accent: hasScreenCapture
-            ? Colors.deepOrange
-            : theme.colorScheme.onSurfaceVariant,
-      ),
+      if (!isRouteExplorerCapture)
+        (
+          type: FeedbackType.other,
+          icon: hasScreenCapture
+              ? Icons.draw_rounded
+              : Icons.chat_bubble_outline_rounded,
+          title: isBn ? 'অন্যান্য মতামত' : 'Other suggestion',
+          subtitle: hasScreenCapture
+              ? (isBn
+                  ? 'স্ক্রিনশটে দাগ দিয়ে বা লিখে যেকোনো পরামর্শ জানান'
+                  : 'Highlight this screen or share any idea or issue')
+              : (isBn
+                  ? 'যেকোনো পরামর্শ বা সমস্যার কথা লিখুন'
+                  : 'Share any idea or issue with us'),
+          accent: hasScreenCapture
+              ? Colors.deepOrange
+              : theme.colorScheme.onSurfaceVariant,
+        ),
     ];
 
     return SafeArea(

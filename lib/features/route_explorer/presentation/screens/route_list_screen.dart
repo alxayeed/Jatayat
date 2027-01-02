@@ -10,6 +10,8 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../core/ui/widgets/responsive_content.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../feedback/domain/entities/feedback_submission.dart';
+import '../../../feedback/presentation/providers/feedback_providers.dart';
 import '../../domain/entities/bus_route/bus_route.dart';
 import '../providers/route_explorer_provider.dart';
 import '../providers/route_network_provider.dart';
@@ -166,6 +168,32 @@ class _RouteListScreenState extends ConsumerState<RouteListScreen> {
     final colorByRouteId = <String, Color>{
       for (final item in allNetworkItems) item.id: item.color,
     };
+    final selectedNetworkItem = selectedRouteId == null
+        ? null
+        : allNetworkItems.where((r) => r.id == selectedRouteId).firstOrNull;
+    final feedbackContext = FeedbackContext(
+      sourceScreen: 'route_explorer',
+      region: region,
+      routeId: selectedNetworkItem?.id,
+      routeCode: selectedNetworkItem?.routeCode,
+      routeNameBn: selectedNetworkItem?.nameBn,
+      routeNameEn: selectedNetworkItem?.nameEn,
+      routeStops: selectedNetworkItem == null
+          ? const []
+          : selectedNetworkItem.stops
+                .map(
+                  (s) => FeedbackStopOption(
+                    stopId: s.stopId,
+                    nameBn: s.nameBn,
+                    nameEn: s.nameEn,
+                    lat: s.lat,
+                    lng: s.lng,
+                    isOfficial: s.isOfficial,
+                  ),
+                )
+                .toList(growable: false),
+      polylinePoints: selectedNetworkItem?.points ?? const [],
+    );
 
     Widget buildSearchField({
       EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(12, 0, 12, 10),
@@ -497,12 +525,14 @@ class _RouteListScreenState extends ConsumerState<RouteListScreen> {
         ref.read(routeExplorerShowMapProvider.notifier).state = false;
       }
 
-      return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) exitToNormalMode();
-        },
-        child: Scaffold(
+      return FeedbackContextScope(
+        resolver: () => feedbackContext,
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) exitToNormalMode();
+          },
+          child: Scaffold(
           body: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -695,7 +725,8 @@ class _RouteListScreenState extends ConsumerState<RouteListScreen> {
             ],
           ),
         ),
-      );
+      ),
+    );
     }
 
     Widget buildMobileSheetMapView(BoxConstraints constraints) {
@@ -939,7 +970,9 @@ class _RouteListScreenState extends ConsumerState<RouteListScreen> {
       );
     }
 
-    return Scaffold(
+    return FeedbackContextScope(
+      resolver: () => feedbackContext,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(
           l10n.routeExplorer,
@@ -1050,6 +1083,7 @@ class _RouteListScreenState extends ConsumerState<RouteListScreen> {
           );
         },
       ),
+    ),
     );
   }
 

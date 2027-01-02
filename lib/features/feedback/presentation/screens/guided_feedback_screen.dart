@@ -348,10 +348,10 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
           img.decodeImage(widget.feedbackContext.preCapturedScreenshot!);
       final box =
           _screenshotBoxKey.currentContext?.findRenderObject() as RenderBox?;
+      final widgetSize = box?.size;
       Uint8List? result;
       if (base != null) {
         final copy = base.clone();
-        final widgetSize = box?.size;
         if (widgetSize != null &&
             widgetSize.width > 0 &&
             widgetSize.height > 0 &&
@@ -364,8 +364,33 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
             copy.width > 1080 ? img.copyResize(copy, width: 1080) : copy;
         result = Uint8List.fromList(img.encodeJpg(resized, quality: 78));
       }
+
+      // Project freehand strokes over a live-captured map screenshot into real
+      // GeoJSON (lat, lng) coordinates so reviews have exact geographic points.
+      final projection = widget.feedbackContext.screenshotMapProjection;
+      final projectedStrokes = <List<GeoPoint>>[];
+      if (projection != null &&
+          widgetSize != null &&
+          widgetSize.width > 0 &&
+          widgetSize.height > 0) {
+        for (final stroke in _screenshotStrokes) {
+          final geo = <GeoPoint>[];
+          for (final pt in stroke) {
+            final gp = projection.toGeoPoint(
+              pt.dx / widgetSize.width,
+              pt.dy / widgetSize.height,
+            );
+            if (gp != null) geo.add(gp);
+          }
+          if (geo.length >= 2) projectedStrokes.add(geo);
+        }
+      }
+
       if (!mounted) return;
       setState(() {
+        _geoStrokes
+          ..clear()
+          ..addAll(projectedStrokes);
         _capturedScreenshot = result ?? widget.feedbackContext.preCapturedScreenshot;
         _isFormStep = true;
       });
@@ -597,7 +622,8 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
         currentLng: selected?.lng,
         suggestedLat: isPinMode ? _pinCenter.lat : null,
         suggestedLng: isPinMode ? _pinCenter.lng : null,
-        drawnPathGeoJson: widget.type == FeedbackType.wrongRoutePath
+        drawnPathGeoJson: (widget.type == FeedbackType.wrongRoutePath ||
+                _geoStrokes.isNotEmpty)
             ? buildDrawnPathGeoJson(_geoStrokes)
             : null,
         screenshotBytes: _capturedScreenshot,
@@ -789,11 +815,9 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final hint = Text(
                   isBn
                       ? 'সমস্যার জায়গাটিতে আঙুল দিয়ে দাগ দিন (ঐচ্ছিক), তারপর পরবর্তী ধাপে যান।'
                       : 'Highlight the issue on this screenshot (optional), then continue.',
@@ -801,25 +825,41 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
                     fontFamily: isBn ? 'HindSiliguri' : null,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _isCapturing
-                        ? null
-                        : _captureScreenshotAnnotationAndProceed,
-                    icon: _isCapturing
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.arrow_forward_rounded),
-                    label: Text(isBn ? 'পরবর্তী ধাপ' : 'Continue'),
-                  ),
-                ),
-              ],
+                );
+                final continueButton = FilledButton.icon(
+                  onPressed: _isCapturing
+                      ? null
+                      : _captureScreenshotAnnotationAndProceed,
+                  icon: _isCapturing
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.arrow_forward_rounded),
+                  label: Text(isBn ? 'পরবর্তী ধাপ' : 'Continue'),
+                );
+
+                if (constraints.maxWidth >= 600) {
+                  return Row(
+                    children: [
+                      Expanded(child: hint),
+                      const SizedBox(width: 16),
+                      continueButton,
+                    ],
+                  );
+                }
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    hint,
+                    const SizedBox(height: 10),
+                    SizedBox(width: double.infinity, child: continueButton),
+                  ],
+                );
+              },
             ),
           ),
         ),

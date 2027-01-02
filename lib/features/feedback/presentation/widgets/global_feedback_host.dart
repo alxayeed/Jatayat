@@ -112,19 +112,115 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
         _currentPath == AppRoutes.bookmarks;
   }
 
-  Future<Uint8List?> _captureCurrentScreen() async {
+  Future<({Uint8List? bytes, ScreenshotMapProjection? projection})>
+  _captureCurrentScreen({required bool compositeLiveMap}) async {
+    ui.Image? uiImage;
+    ui.Codec? mapCodec;
+    ui.Image? mapImage;
+    ui.Picture? picture;
+    ui.Image? composed;
     try {
       final renderObject = _captureKey.currentContext?.findRenderObject();
-      if (renderObject is! RenderRepaintBoundary) return null;
+      if (renderObject is! RenderRepaintBoundary) {
+        return (bytes: null, projection: null);
+      }
       final width = renderObject.size.width;
+      final height = renderObject.size.height;
       final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
       final targetRatio = width > 0 ? (1080.0 / width).clamp(1.0, dpr) : 1.5;
-      final image = await renderObject.toImage(pixelRatio: targetRatio);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      return data?.buffer.asUint8List();
+      uiImage = await renderObject.toImage(pixelRatio: targetRatio);
+
+      if (!compositeLiveMap) {
+        final data = await uiImage.toByteData(format: ui.ImageByteFormat.png);
+        return (bytes: data?.buffer.asUint8List(), projection: null);
+      }
+
+      final mapSnap = await ref
+          .read(liveMapSnapshotRegistryProvider)
+          .captureTop();
+      if (mapSnap == null) {
+        // Avoid returning a screenshot containing a blank WebGL/PlatformView box.
+        return (bytes: null, projection: null);
+      }
+
+      mapCodec = await ui.instantiateImageCodec(mapSnap.bytes);
+      final frame = await mapCodec.getNextFrame();
+      mapImage = frame.image;
+
+      final topLeft = renderObject.globalToLocal(mapSnap.globalRect.topLeft);
+      final dstRect = Rect.fromLTWH(
+        topLeft.dx * targetRatio,
+        topLeft.dy * targetRatio,
+        mapSnap.globalRect.width * targetRatio,
+        mapSnap.globalRect.height * targetRatio,
+      );
+      final scaledRadius = BorderRadius.only(
+        topLeft: Radius.elliptical(
+          mapSnap.borderRadius.topLeft.x * targetRatio,
+          mapSnap.borderRadius.topLeft.y * targetRatio,
+        ),
+        topRight: Radius.elliptical(
+          mapSnap.borderRadius.topRight.x * targetRatio,
+          mapSnap.borderRadius.topRight.y * targetRatio,
+        ),
+        bottomLeft: Radius.elliptical(
+          mapSnap.borderRadius.bottomLeft.x * targetRatio,
+          mapSnap.borderRadius.bottomLeft.y * targetRatio,
+        ),
+        bottomRight: Radius.elliptical(
+          mapSnap.borderRadius.bottomRight.x * targetRatio,
+          mapSnap.borderRadius.bottomRight.y * targetRatio,
+        ),
+      );
+
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawImage(uiImage, Offset.zero, Paint());
+      canvas.save();
+      canvas.clipRRect(scaledRadius.toRRect(dstRect));
+      canvas.drawImageRect(
+        mapImage,
+        Rect.fromLTWH(
+          0,
+          0,
+          mapImage.width.toDouble(),
+          mapImage.height.toDouble(),
+        ),
+        dstRect,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+      canvas.restore();
+
+      picture = recorder.endRecording();
+      composed = await picture.toImage(uiImage.width, uiImage.height);
+      final data = await composed.toByteData(format: ui.ImageByteFormat.png);
+
+      ScreenshotMapProjection? projection;
+      final bounds = mapSnap.visibleBounds;
+      if (bounds != null && width > 0 && height > 0) {
+        projection = ScreenshotMapProjection(
+          normalizedMapRect: Rect.fromLTWH(
+            topLeft.dx / width,
+            topLeft.dy / height,
+            mapSnap.globalRect.width / width,
+            mapSnap.globalRect.height / height,
+          ),
+          north: bounds.north,
+          south: bounds.south,
+          east: bounds.east,
+          west: bounds.west,
+        );
+      }
+
+      return (bytes: data?.buffer.asUint8List(), projection: projection);
     } catch (_) {
-      return null;
+      return (bytes: null, projection: null);
+    } finally {
+      composed?.dispose();
+      picture?.dispose();
+      mapImage?.dispose();
+      mapCodec?.dispose();
+      uiImage?.dispose();
     }
   }
 
@@ -143,27 +239,52 @@ class _GlobalFeedbackHostState extends ConsumerState<GlobalFeedbackHost> {
       final navContext = rootNavigatorKey.currentContext;
       if (navContext == null) return;
 
+      final currentPath = _readPath();
+      final mediaSize = MediaQuery.sizeOf(context);
+      final isLandscape =
+          MediaQuery.orientationOf(context) == Orientation.landscape;
+      final isDesktopWide =
+          mediaSize.width >= kDesktopBreakpoint &&
+          (kIsWeb || mediaSize.height >= 520);
+      final isMobileLandscape = !kIsWeb && isLandscape && !isDesktopWide;
+      final showRouteExplorerMap =
+          ref.read(routeExplorerShowMapProvider) ??
+          (isDesktopWide || isMobileLandscape);
+
+      final isRouteExplorerMap =
+          currentPath == AppRoutes.routeExplorer && showRouteExplorerMap;
+
+      // Full-screen map routes with floating Flutter overlays still rely on
+      // GuidedFeedbackScreen's live MapLibre view; Route Explorer composites
+      // the live WebGL/PlatformView snapshot directly into the exact screen.
+      final skipScreenCapture = currentPath == AppRoutes.routeMap ||
+          currentPath == AppRoutes.mapStopPicker;
+
       // Capture synchronously BEFORE opening any sheet so open search
-      // suggestions / overlays are preserved verbatim in the screenshot.
-      final capturedBytes = await _captureCurrentScreen();
+      // suggestions / overlays / exact map zoom & routes are preserved verbatim.
+      final capture = skipScreenCapture
+          ? (bytes: null, projection: null)
+          : await _captureCurrentScreen(compositeLiveMap: isRouteExplorerMap);
 
       final registry = ref.read(feedbackContextRegistryProvider);
       final registered = registry.resolveCurrent();
+      final effectiveRegistered =
+          (registered != null &&
+              registered.sourceScreen == 'route_explorer' &&
+              currentPath != AppRoutes.routeExplorer)
+          ? null
+          : registered;
       final region = ref.read(settingsProvider).selectedRegion.value;
 
-      final currentPath = _readPath();
-      final baseContext = registered ??
+      final baseContext = effectiveRegistered ??
           FeedbackContext(
             sourceScreen: _screenLabelFromPath(currentPath),
             region: region,
           );
 
-      // Avoid passing a blank PlatformView capture for full-screen map routes;
-      // GuidedFeedbackScreen uses MapLibreMapController.takeSnapshot() there.
-      final isLiveMapRoute = currentPath == AppRoutes.routeMap ||
-          currentPath == AppRoutes.mapStopPicker;
       final enriched = baseContext.copyWith(
-        preCapturedScreenshot: isLiveMapRoute ? null : capturedBytes,
+        preCapturedScreenshot: skipScreenCapture ? null : capture.bytes,
+        screenshotMapProjection: skipScreenCapture ? null : capture.projection,
       );
 
       if (!navContext.mounted) return;

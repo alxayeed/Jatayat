@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -71,6 +73,59 @@ class _ContextEntry {
 
 final feedbackContextRegistryProvider = Provider<FeedbackContextRegistry>((ref) {
   return FeedbackContextRegistry();
+});
+
+/// Snapshot captured from a live embedded MapLibre canvas so global feedback
+/// can composite the exact rendered map view into the screen screenshot and
+/// project freehand screenshot strokes back to real `(lat, lng)` coordinates.
+class LiveMapSnapshot {
+  final Rect globalRect;
+  final Uint8List bytes;
+  final BorderRadius borderRadius;
+  final ({double north, double south, double east, double west})? visibleBounds;
+
+  const LiveMapSnapshot({
+    required this.globalRect,
+    required this.bytes,
+    this.borderRadius = BorderRadius.zero,
+    this.visibleBounds,
+  });
+}
+
+/// Registry of active embedded MapLibre widgets that can supply a live WebGL /
+/// PlatformView snapshot for pixel-accurate feedback screenshots.
+class LiveMapSnapshotRegistry {
+  final List<_MapSnapshotEntry> _entries = [];
+
+  void register(
+    Object token,
+    Future<LiveMapSnapshot?> Function() capturer,
+  ) {
+    _entries.removeWhere((e) => identical(e.token, token));
+    _entries.add(_MapSnapshotEntry(token, capturer));
+  }
+
+  void unregister(Object token) {
+    _entries.removeWhere((e) => identical(e.token, token));
+  }
+
+  Future<LiveMapSnapshot?> captureTop() async {
+    for (var i = _entries.length - 1; i >= 0; i--) {
+      final result = await _entries[i].capturer();
+      if (result != null) return result;
+    }
+    return null;
+  }
+}
+
+class _MapSnapshotEntry {
+  final Object token;
+  final Future<LiveMapSnapshot?> Function() capturer;
+  const _MapSnapshotEntry(this.token, this.capturer);
+}
+
+final liveMapSnapshotRegistryProvider = Provider<LiveMapSnapshotRegistry>((ref) {
+  return LiveMapSnapshotRegistry();
 });
 
 /// Registers a [FeedbackContext] resolver for the lifetime of its subtree.
