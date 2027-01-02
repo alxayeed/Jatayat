@@ -8,6 +8,7 @@ import '../../../../core/config/map_config.dart';
 import '../../../../core/geo/geo_math.dart';
 import '../../../../core/geo/geo_point.dart';
 import '../../../../core/geo/location_helper.dart';
+import '../../../../core/geo/map_camera_bounds.dart';
 import '../../../../core/routing/route_geometry.dart';
 import '../../../../core/routing/route_polyline_loader.dart';
 import '../../../../core/styles/app_colors.dart';
@@ -195,12 +196,13 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
   Future<void> _onMapCreated(MapLibreMapController controller) async {
     _controller = controller;
+    await ensureWebMapResized(controller);
   }
 
   Future<void> _onStyleLoaded() async {
     _styleLoaded = true;
-    await _redrawOverlay();
     await _fitRouteBounds();
+    await _redrawOverlay();
   }
 
   Future<void> _redrawOverlay() async {
@@ -326,35 +328,13 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     final pts = _activePoints;
     if (controller == null || pts.isEmpty) return;
 
-    if (pts.length == 1) {
-      await controller.animateCamera(
-        CameraUpdate.newLatLngZoom(LatLng(pts.first.lat, pts.first.lng), 14),
-      );
-      return;
-    }
-
-    var minLat = pts.first.lat;
-    var maxLat = pts.first.lat;
-    var minLng = pts.first.lng;
-    var maxLng = pts.first.lng;
-    for (final p in pts) {
-      if (p.lat < minLat) minLat = p.lat;
-      if (p.lat > maxLat) maxLat = p.lat;
-      if (p.lng < minLng) minLng = p.lng;
-      if (p.lng > maxLng) maxLng = p.lng;
-    }
-
-    await controller.animateCamera(
-      CameraUpdate.newLatLngBounds(
-        LatLngBounds(
-          southwest: LatLng(minLat, minLng),
-          northeast: LatLng(maxLat, maxLng),
-        ),
-        left: 48,
-        right: 48,
-        top: 64,
-        bottom: 64,
-      ),
+    final box = context.findRenderObject() as RenderBox?;
+    await fitMapToPoints(
+      controller,
+      pts,
+      viewportSize: box?.hasSize == true ? box!.size : MediaQuery.maybeSizeOf(context),
+      padding: const EdgeInsets.fromLTRB(48, 64, 48, 64),
+      animate: false,
     );
   }
 
@@ -455,9 +435,6 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       startStopId: widget.args.startStopId,
       endStopId: widget.args.endStopId,
     );
-    final initialPoint = _activePoints.isNotEmpty
-        ? _activePoints.first
-        : const GeoPoint(23.7574, 90.3899);
 
     final remainingStops = stops.isEmpty
         ? 0
@@ -565,9 +542,10 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
               children: [
                 MapLibreMap(
                   styleString: resolveMapStyleString(),
-                  initialCameraPosition: CameraPosition(
-                    target: LatLng(initialPoint.lat, initialPoint.lng),
-                    zoom: 12.5,
+                  initialCameraPosition: initialCameraPositionForPoints(
+                    _activePoints,
+                    viewportSize: MediaQuery.maybeSizeOf(context),
+                    padding: const EdgeInsets.fromLTRB(48, 64, 48, 64),
                   ),
                   myLocationEnabled: _isTracking,
                   myLocationTrackingMode: _isTracking

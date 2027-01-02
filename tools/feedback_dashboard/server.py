@@ -31,7 +31,7 @@ SCREENSHOTS_DIR = HERE.parent / "output" / "feedback_review" / "screenshots"
 DB_CONTAINER = "supabase_db_jatayat_local_db"
 STORAGE_CONTAINER = "supabase_storage_jatayat_local_db"
 STORAGE_URL = "http://127.0.0.1:54321/storage/v1/object/feedback-screenshots"
-ALLOWED_STATUSES = {"open", "in_review", "fixed", "wont_fix", "duplicate"}
+ALLOWED_STATUSES = {"open", "in_review", "fixed", "archived", "wont_fix", "duplicate"}
 UUID_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
     re.IGNORECASE,
@@ -253,11 +253,12 @@ def update_feedback_status(
     resolution_note: str | None = None,
 ) -> dict:
     clean_note = (resolution_note or "").strip()[:500] or None
-    resolved_expr = (
-        "timezone('utc'::text, now())"
-        if status in {"fixed", "wont_fix", "duplicate"}
-        else "NULL"
-    )
+    if status == "archived":
+        resolved_expr = "COALESCE(resolved_at, timezone('utc'::text, now()))"
+    elif status in {"fixed", "wont_fix", "duplicate"}:
+        resolved_expr = "timezone('utc'::text, now())"
+    else:
+        resolved_expr = "NULL"
     sql = f"""
     WITH updated AS (
       UPDATE public.feedback
@@ -278,12 +279,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: object) -> None:
         sys.stderr.write(f"[feedback-dashboard] {fmt % args}\n")
 
+    def _send_cors_headers(self) -> None:
+        origin = self.headers.get("Origin", "")
+        if origin.startswith(("http://127.0.0.1", "http://localhost")):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        else:
+            self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._send_cors_headers()
+        self.end_headers()
+
     def _send_json(self, payload: object, code: int = HTTPStatus.OK) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self._send_cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
@@ -362,6 +379,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(raw)))
                 self.send_header("Cache-Control", "no-store")
+                self._send_cors_headers()
                 self.end_headers()
                 self.wfile.write(raw)
                 return

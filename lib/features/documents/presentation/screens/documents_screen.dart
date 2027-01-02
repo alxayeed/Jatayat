@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/error/error_handler.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/ui/widgets/responsive_content.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/documents_provider.dart';
 import '../widgets/document_card.dart';
@@ -43,8 +44,10 @@ class DocumentsScreen extends ConsumerWidget {
           const SizedBox(width: 16),
         ],
       ),
-      body: Column(
-        children: [
+      body: ResponsiveContent(
+        maxWidth: 960,
+        child: Column(
+          children: [
           // Elegant Search Input Box
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -155,6 +158,7 @@ class DocumentsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/local_database.dart';
@@ -17,6 +18,7 @@ class AppUpgradeNotifier extends AsyncNotifier<bool> {
 
   @override
   Future<bool> build() async {
+    if (kIsWeb) return false;
     final upgradeService = ref.read(upgradeServiceProvider);
     final bool needsUpdate = await upgradeService.shouldShowUpdate();
 

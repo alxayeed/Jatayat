@@ -9,6 +9,7 @@ import '../../../../core/geo/geo_point.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/ui/widgets/reference_action_button.dart';
+import '../../../../core/ui/widgets/responsive_content.dart';
 import '../../../../core/ui/widgets/route_timeline.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../bookmarks/presentation/providers/bookmarks_provider.dart';
@@ -39,10 +40,13 @@ class RouteDetailsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      body: asyncDetailedRoute.when(
-        loading: () => const RouteDetailsShimmer(),
-        error: (error, stackTrace) => _buildErrorView(ref, error, l10n, theme),
-        data: (route) => _buildRouteContent(context, ref, route, l10n, theme),
+      body: ResponsiveContent(
+        maxWidth: 1040,
+        child: asyncDetailedRoute.when(
+          loading: () => const RouteDetailsShimmer(),
+          error: (error, stackTrace) => _buildErrorView(ref, error, l10n, theme),
+          data: (route) => _buildRouteContent(context, ref, route, l10n, theme),
+        ),
       ),
     );
   }

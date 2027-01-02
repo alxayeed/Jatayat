@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
@@ -10,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/config/map_config.dart';
 import '../../../../core/geo/geo_math.dart';
 import '../../../../core/geo/geo_point.dart';
+import '../../../../core/geo/map_camera_bounds.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../domain/entities/feedback_submission.dart';
 import '../providers/feedback_providers.dart';
@@ -131,15 +133,16 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
 
   Future<void> _onMapCreated(MapLibreMapController controller) async {
     _mapController = controller;
+    await ensureWebMapResized(controller);
   }
 
   Future<void> _onStyleLoaded() async {
     _styleLoaded = true;
-    await _redrawMapContext();
     if (widget.type == FeedbackType.wrongRoutePath &&
         widget.feedbackContext.polylinePoints.length >= 2) {
       await _fitInitialPolyline();
     }
+    await _redrawMapContext();
   }
 
   Future<void> _redrawMapContext() async {
@@ -187,28 +190,15 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
     final controller = _mapController;
     final pts = widget.feedbackContext.polylinePoints;
     if (controller == null || pts.length < 2) return;
-    var minLat = pts.first.lat;
-    var maxLat = pts.first.lat;
-    var minLng = pts.first.lng;
-    var maxLng = pts.first.lng;
-    for (final p in pts) {
-      if (p.lat < minLat) minLat = p.lat;
-      if (p.lat > maxLat) maxLat = p.lat;
-      if (p.lng < minLng) minLng = p.lng;
-      if (p.lng > maxLng) maxLng = p.lng;
-    }
+    final box = _mapBoxKey.currentContext?.findRenderObject() as RenderBox?;
     try {
-      await controller.animateCamera(
-        CameraUpdate.newLatLngBounds(
-          LatLngBounds(
-            southwest: LatLng(minLat, minLng),
-            northeast: LatLng(maxLat, maxLng),
-          ),
-          left: 44,
-          right: 44,
-          top: 56,
-          bottom: 56,
-        ),
+      await fitMapToPoints(
+        controller,
+        pts,
+        viewportSize:
+            box?.hasSize == true ? box!.size : MediaQuery.maybeSizeOf(context),
+        padding: const EdgeInsets.fromLTRB(44, 56, 44, 56),
+        animate: false,
       );
     } catch (_) {}
   }
@@ -288,20 +278,29 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
       final controller = _mapController;
       if (controller != null) {
         try {
+          if (kIsWeb) {
+            await ensureWebMapResized(controller);
+          }
           final raw = await controller.takeSnapshot();
           final box =
               _mapBoxKey.currentContext?.findRenderObject() as RenderBox?;
-          final projectedPolyline = await _projectPointsToScreen(
-            controller,
-            widget.feedbackContext.polylinePoints,
-          );
+          // On Web, `takeSnapshot()` already captures WebGL lines and circles,
+          // so only composite them on mobile (where native snapshots omit them).
+          final projectedPolyline = kIsWeb
+              ? const <Offset>[]
+              : await _projectPointsToScreen(
+                  controller,
+                  widget.feedbackContext.polylinePoints,
+                );
           final mappedStops = widget.feedbackContext.routeStops
               .where((s) => s.hasCoordinates)
               .toList();
-          final projectedStops = await _projectPointsToScreen(
-            controller,
-            mappedStops.map((s) => GeoPoint(s.lat!, s.lng!)).toList(),
-          );
+          final projectedStops = kIsWeb
+              ? const <Offset>[]
+              : await _projectPointsToScreen(
+                  controller,
+                  mappedStops.map((s) => GeoPoint(s.lat!, s.lng!)).toList(),
+                );
           snapshot = _annotateAndCompressSnapshot(
             raw,
             widgetSize: box?.size,
@@ -875,10 +874,22 @@ class _GuidedFeedbackScreenState extends ConsumerState<GuidedFeedbackScreen> {
             children: [
               MapLibreMap(
                 styleString: resolveMapStyleString(),
-                initialCameraPosition: CameraPosition(
-                  target: LatLng(_pinCenter.lat, _pinCenter.lng),
-                  zoom: widget.type == FeedbackType.wrongRoutePath ? 13.5 : 15.2,
-                ),
+                initialCameraPosition:
+                    widget.type == FeedbackType.wrongRoutePath &&
+                            widget.feedbackContext.polylinePoints.length >= 2
+                        ? initialCameraPositionForPoints(
+                            widget.feedbackContext.polylinePoints,
+                            fallbackCenter: _pinCenter,
+                            fallbackZoom: 13.5,
+                            viewportSize: MediaQuery.maybeSizeOf(context),
+                            padding: const EdgeInsets.fromLTRB(44, 56, 44, 56),
+                          )
+                        : CameraPosition(
+                            target: LatLng(_pinCenter.lat, _pinCenter.lng),
+                            zoom: widget.type == FeedbackType.wrongRoutePath
+                                ? 13.5
+                                : 15.2,
+                          ),
                 trackCameraPosition: true,
                 scrollGesturesEnabled:
                     !(widget.type == FeedbackType.wrongRoutePath && _isDrawMode),

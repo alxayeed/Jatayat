@@ -1,14 +1,15 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'network_error_io.dart'
+    if (dart.library.js_interop) 'network_error_web.dart';
 
 class AppErrorHandler {
   /// Maps a technical exception/error to a safe, user-friendly, localized message.
   static String getFriendlyMessage(Object error, AppLocalizations l10n) {
-    if (error is SocketException) {
+    if (isPlatformNetworkError(error)) {
       return l10n.errorNetwork;
     }
 
@@ -28,10 +29,6 @@ class AppErrorHandler {
       }
       // Hide internal query details by returning a generic server error
       return l10n.errorServer;
-    }
-
-    if (error is HttpException) {
-      return l10n.errorNetwork;
     }
 
     // Secondary pass: Check general exception message string indicators to capture standard HTTP status codes

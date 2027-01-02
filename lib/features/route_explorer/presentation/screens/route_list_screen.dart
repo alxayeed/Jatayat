@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/error_handler.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/ui/widgets/responsive_content.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/route_explorer_provider.dart';
 import '../widgets/route_card.dart';
@@ -36,8 +37,10 @@ class RouteListScreen extends ConsumerWidget {
           const SizedBox(width: 16),
         ],
       ),
-      body: Column(
-        children: [
+      body: ResponsiveContent(
+        maxWidth: 960,
+        child: Column(
+          children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: TextField(
@@ -97,6 +100,7 @@ class RouteListScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

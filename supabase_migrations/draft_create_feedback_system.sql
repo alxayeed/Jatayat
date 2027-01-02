@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS public.feedback (
     )
   ),
   status text NOT NULL DEFAULT 'open' CHECK (
-    status IN ('open', 'in_review', 'fixed', 'wont_fix', 'duplicate')
+    status IN ('open', 'in_review', 'fixed', 'archived', 'wont_fix', 'duplicate')
   ),
   source_screen text NOT NULL DEFAULT 'unknown' CHECK (char_length(source_screen) <= 64),
   region text NOT NULL CHECK (char_length(region) <= 32),

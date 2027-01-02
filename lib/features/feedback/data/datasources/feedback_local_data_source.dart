@@ -1,13 +1,12 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/database/local_database.dart';
 import '../../domain/entities/feedback_submission.dart';
+import 'feedback_file_store_io.dart'
+    if (dart.library.js_interop) 'feedback_file_store_web.dart';
 
 class QueuedFeedbackRecord {
   final String id;
@@ -58,7 +57,7 @@ class FeedbackLocalDataSource {
   Future<void> enqueue(FeedbackSubmission submission) async {
     String? screenshotPath;
     if (submission.screenshotBytes != null && submission.screenshotBytes!.isNotEmpty) {
-      screenshotPath = await _persistScreenshot(
+      screenshotPath = await persistFeedbackScreenshot(
         submission.id,
         submission.screenshotBytes!,
       );
@@ -108,14 +107,7 @@ class FeedbackLocalDataSource {
   Future<void> remove(String id, {String? screenshotFilePath}) async {
     final db = await _localDB.database;
     await db.delete('pending_feedback', where: 'id = ?', whereArgs: [id]);
-    if (screenshotFilePath != null && screenshotFilePath.isNotEmpty) {
-      try {
-        final file = File(screenshotFilePath);
-        if (await file.exists()) await file.delete();
-      } catch (_) {
-        // Best-effort cleanup of temp file.
-      }
-    }
+    await deleteFeedbackScreenshot(screenshotFilePath);
   }
 
   Future<void> incrementRetry(String id, int currentRetryCount) async {
@@ -128,30 +120,8 @@ class FeedbackLocalDataSource {
     );
   }
 
-  Future<Uint8List?> readScreenshot(String? filePath) async {
-    if (filePath == null || filePath.isEmpty) return null;
-    try {
-      final file = File(filePath);
-      if (!await file.exists()) return null;
-      return await file.readAsBytes();
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<String?> _persistScreenshot(String id, Uint8List bytes) async {
-    try {
-      final dir = await getApplicationSupportDirectory();
-      final queueDir = Directory(p.join(dir.path, 'feedback_queue'));
-      if (!await queueDir.exists()) {
-        await queueDir.create(recursive: true);
-      }
-      final file = File(p.join(queueDir.path, '$id.jpg'));
-      await file.writeAsBytes(bytes, flush: true);
-      return file.path;
-    } catch (_) {
-      return null;
-    }
+  Future<Uint8List?> readScreenshot(String? filePath) {
+    return readFeedbackScreenshot(filePath);
   }
 
   String? _cleanEmail(String? raw) {

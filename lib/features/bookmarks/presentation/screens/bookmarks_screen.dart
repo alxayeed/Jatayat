@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
+import '../../../../core/ui/widgets/responsive_content.dart';
 import '../../../fare_finder/domain/entities/fair_result_entity/fare_result_entity.dart';
 import '../../../fare_finder/presentation/widgets/fare_card.dart';
 import '../../../route_explorer/domain/entities/bus_route/bus_route.dart';
@@ -30,8 +31,10 @@ class BookmarksScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        body: NestedScrollView(
-          headerSliverBuilder: (context, innerBoxIsScrolled) {
+        body: ResponsiveContent(
+          maxWidth: 960,
+          child: NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) {
             return [
               CustomAppBar(title: screenTitle),
               SliverToBoxAdapter(
@@ -90,6 +93,7 @@ class BookmarksScreen extends ConsumerWidget {
               );
             },
           ),
+        ),
         ),
       ),
     );

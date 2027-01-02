@@ -3,6 +3,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/config/map_config.dart';
 import '../../../../core/geo/geo_point.dart';
+import '../../../../core/geo/map_camera_bounds.dart';
 import '../../../../core/routing/route_polyline_loader.dart';
 
 /// Compact rounded card displaying a real zoomed-out MapLibre preview fitted
@@ -89,36 +90,24 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
   }
 
   CameraPosition _initialCameraPosition() {
-    if (widget.points.isEmpty) {
-      return const CameraPosition(
-        target: LatLng(23.7574, 90.3899),
-        zoom: 12,
-      );
-    }
-
-    var minLat = widget.points.first.lat;
-    var maxLat = widget.points.first.lat;
-    var minLng = widget.points.first.lng;
-    var maxLng = widget.points.first.lng;
-    for (final p in widget.points) {
-      if (p.lat < minLat) minLat = p.lat;
-      if (p.lat > maxLat) maxLat = p.lat;
-      if (p.lng < minLng) minLng = p.lng;
-      if (p.lng > maxLng) maxLng = p.lng;
-    }
-
-    return CameraPosition(
-      target: LatLng((minLat + maxLat) / 2, (minLng + maxLng) / 2),
-      zoom: 12,
+    return initialCameraPositionForPoints(
+      widget.points,
+      padding: const EdgeInsets.fromLTRB(36, 32, 36, 32),
+      viewportSize: const Size(640, 188),
     );
   }
 
   void _onMapCreated(MapLibreMapController controller) {
     _controller = controller;
+    ensureWebMapResized(controller);
   }
 
   Future<void> _onStyleLoaded() async {
     _styleLoaded = true;
+    final controller = _controller;
+    if (controller != null) {
+      await ensureWebMapResized(controller);
+    }
     await _renderRoutePreview();
   }
 
@@ -222,38 +211,14 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
     MapLibreMapController controller,
     List<GeoPoint> pts,
   ) async {
-    var minLat = pts.first.lat;
-    var maxLat = pts.first.lat;
-    var minLng = pts.first.lng;
-    var maxLng = pts.first.lng;
-    for (final p in pts) {
-      if (p.lat < minLat) minLat = p.lat;
-      if (p.lat > maxLat) maxLat = p.lat;
-      if (p.lng < minLng) minLng = p.lng;
-      if (p.lng > maxLng) maxLng = p.lng;
-    }
-
-    if ((maxLat - minLat).abs() < 0.0005 && (maxLng - minLng).abs() < 0.0005) {
-      await controller.moveCamera(
-        CameraUpdate.newCameraPosition(
-          CameraPosition(target: LatLng(minLat, minLng), zoom: 14.5),
-        ),
-      );
-      return;
-    }
-
-    final bounds = LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
-    await controller.moveCamera(
-      CameraUpdate.newLatLngBounds(
-        bounds,
-        left: 36,
-        right: 36,
-        top: 32,
-        bottom: 32,
-      ),
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    await fitMapToPoints(
+      controller,
+      pts,
+      viewportSize: box?.hasSize == true ? Size(box!.size.width, 188) : null,
+      padding: const EdgeInsets.fromLTRB(36, 32, 36, 32),
+      animate: false,
     );
   }
 
@@ -270,9 +235,10 @@ class _RouteMapPreviewCardState extends State<RouteMapPreviewCard> {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          SizedBox(
+          Container(
             height: 188,
             width: double.infinity,
+            color: theme.colorScheme.surfaceContainerLow,
             child: Stack(
               fit: StackFit.expand,
               children: [

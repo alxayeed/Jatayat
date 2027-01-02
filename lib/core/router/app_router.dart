@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +14,7 @@ import '../../features/fare_finder/presentation/screens/map_stop_picker_screen.d
 import '../../features/fare_finder/presentation/screens/route_map_screen.dart';
 import '../../features/feedback/domain/entities/feedback_submission.dart';
 import '../../features/feedback/presentation/screens/guided_feedback_screen.dart';
+import '../../features/feedback_admin/presentation/screens/feedback_admin_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/route_explorer/presentation/screens/route_details_screen.dart';
 import '../../features/route_explorer/presentation/screens/route_list_screen.dart';
@@ -35,10 +37,21 @@ class AppRoutes {
   static const String routeDetails = '/route-details';
   static const String pdfViewer = '/pdf-viewer';
   static const String feedbackReport = '/feedback-report';
+  static const String feedbackAdmin = '/feedback-admin';
 }
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
+
+/// Uses instant transitions on Web so HTML/WebGL views (e.g. MapLibre) never
+/// pop or flicker during Material slide/fade animations; keeps native Material
+/// transitions unchanged on mobile.
+Page<void> _buildAppPage(GoRouterState state, Widget child) {
+  if (kIsWeb) {
+    return NoTransitionPage<void>(key: state.pageKey, child: child);
+  }
+  return MaterialPage<void>(key: state.pageKey, child: child);
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   final settings = ref.read(settingsProvider);
@@ -52,106 +65,133 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: AppRoutes.fareSearch,
-            builder: (context, state) => const FareFinderScreen(),
+            pageBuilder: (context, state) =>
+                _buildAppPage(state, const FareFinderScreen()),
           ),
           GoRoute(
             path: AppRoutes.routeExplorer,
-            builder: (context, state) => const RouteListScreen(),
+            pageBuilder: (context, state) =>
+                _buildAppPage(state, const RouteListScreen()),
           ),
           GoRoute(
             path: AppRoutes.documents,
-            builder: (context, state) => const DocumentsScreen(),
+            pageBuilder: (context, state) =>
+                _buildAppPage(state, const DocumentsScreen()),
           ),
           GoRoute(
             path: AppRoutes.bookmarks,
-            builder: (context, state) => const BookmarksScreen(),
+            pageBuilder: (context, state) =>
+                _buildAppPage(state, const BookmarksScreen()),
           ),
+          if (kIsWeb)
+            GoRoute(
+              path: AppRoutes.feedbackAdmin,
+              pageBuilder: (context, state) =>
+                  _buildAppPage(state, const FeedbackAdminScreen()),
+            ),
         ],
       ),
 
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.onboarding,
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) =>
+            _buildAppPage(state, const OnboardingScreen()),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.fareDetails,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final fare = state.extra as FareResultEntity;
-          return FareDetailsScreen(fare: fare);
+          return _buildAppPage(state, FareDetailsScreen(fare: fare));
         },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.estimatedFareDetails,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final estimate = state.extra as EstimatedFareResult;
-          return EstimatedFareDetailsScreen(estimate: estimate);
+          return _buildAppPage(
+            state,
+            EstimatedFareDetailsScreen(estimate: estimate),
+          );
         },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.routeMap,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final args = state.extra as RouteMapArgs;
-          return RouteMapScreen(args: args);
+          return _buildAppPage(state, RouteMapScreen(args: args));
         },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.mapStopPicker,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final data = state.extra as Map<String, dynamic>;
-          return MapStopPickerScreen(
-            title: data['title'] as String,
-            region: data['region'] as String,
-            autoLocate: data['autoLocate'] == true,
+          return _buildAppPage(
+            state,
+            MapStopPickerScreen(
+              title: data['title'] as String,
+              region: data['region'] as String,
+              autoLocate: data['autoLocate'] == true,
+            ),
           );
         },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: '${AppRoutes.routeDetails}/:id',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final routeId = state.pathParameters['id']!;
           final routeCode =
               state.uri.queryParameters['code'] ?? 'Route Details';
-          return RouteDetailsScreen(routeId: routeId, routeCode: routeCode);
+          return _buildAppPage(
+            state,
+            RouteDetailsScreen(routeId: routeId, routeCode: routeCode),
+          );
         },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.pdfViewer,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final data = state.extra as Map<String, dynamic>;
-          return AppPdfViewer(
-            pdfUrl: data['url'],
-            initialPage: data['page'],
-            title: data['title'] ?? 'Document',
-            origin: data['origin'],
-            destination: data['destination'],
+          return _buildAppPage(
+            state,
+            AppPdfViewer(
+              pdfUrl: data['url'],
+              initialPage: data['page'],
+              title: data['title'] ?? 'Document',
+              origin: data['origin'],
+              destination: data['destination'],
+            ),
           );
         },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.feedbackReport,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final payload = state.extra as ({
             FeedbackContext context,
             FeedbackType type,
           });
-          return GuidedFeedbackScreen(
-            feedbackContext: payload.context,
-            type: payload.type,
+          return _buildAppPage(
+            state,
+            GuidedFeedbackScreen(
+              feedbackContext: payload.context,
+              type: payload.type,
+            ),
           );
         },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.settings,
-        builder: (context, state) => const SettingsScreen(),
+        pageBuilder: (context, state) =>
+            _buildAppPage(state, const SettingsScreen()),
       ),
     ],
   );

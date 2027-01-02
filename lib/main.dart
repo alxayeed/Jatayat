@@ -33,17 +33,19 @@ void main() async {
     await dotenv.load(fileName: envFile);
     debugPrint('🚀 Environment initialized successfully from: $envFile');
 
-    await Firebase.initializeApp();
-    NotificationService.instance.initialize();
+    if (!kIsWeb) {
+      await Firebase.initializeApp();
+      NotificationService.instance.initialize();
 
-    FlutterError.onError = (errorDetails) {
-      FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-    };
-    // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
+      FlutterError.onError = (errorDetails) {
+        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+      };
+      // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    }
 
     await Supabase.initialize(
       url: dotenv.env['SUPABASE_URL']!,
@@ -55,7 +57,9 @@ void main() async {
     debugPrint('Initialization failed for environment $envFile: $e');
   }
 
-  await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+  if (!kIsWeb) {
+    await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+  }
 
   // Pre-initialize the local database (triggers migration if needed)
   final localDb = LocalDatabase.instance;
@@ -129,7 +133,7 @@ class JatayatApp extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
 
     return MaterialApp.router(
-      title: "Jatayat",
+      title: kIsWeb ? 'Jatayat — Dhaka & CTG Transit' : 'Jatayat',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
 

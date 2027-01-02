@@ -1,6 +1,10 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+
+import 'db_factory_stub.dart'
+    if (dart.library.js_interop) 'db_factory_web.dart';
 
 class LocalDatabase {
   static final LocalDatabase instance = LocalDatabase._init();
@@ -15,8 +19,8 @@ class LocalDatabase {
   }
 
   Future<Database> _initDB(String filePath) async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, filePath);
+    configureDatabaseFactory();
+    final path = kIsWeb ? filePath : join(await getDatabasesPath(), filePath);
 
     return await openDatabase(
       path,

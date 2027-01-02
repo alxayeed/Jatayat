@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
 /// Reads which Shorebird patch (if any) the running app has installed.
@@ -13,6 +14,7 @@ class ShorebirdPatchInfoReader implements PatchInfoReader {
 
   @override
   Future<int?> currentPatchNumber() async {
+    if (kIsWeb) return null;
     // Not available in debug builds or builds not created with Shorebird.
     if (!_updater.isAvailable) return null;
     try {

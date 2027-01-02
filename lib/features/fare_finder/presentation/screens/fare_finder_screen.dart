@@ -7,6 +7,7 @@ import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/ui/widgets/app_switch_button.dart';
 import '../../../../core/ui/widgets/custom_app_bar.dart';
+import '../../../../core/ui/widgets/responsive_content.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/stop_entity/stop_entity.dart';
 import '../providers/fare_search_provider.dart';
@@ -161,8 +162,10 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
         notifier.closeDestinationDropdown();
       },
       child: Scaffold(
-        body: CustomScrollView(
-          slivers: [
+        body: ResponsiveContent(
+          maxWidth: 920,
+          child: CustomScrollView(
+            slivers: [
             CustomAppBar(title: l10n.appName),
             SliverToBoxAdapter(
               child: Padding(
@@ -249,6 +252,7 @@ class _FareFinderPageState extends ConsumerState<FareFinderScreen> {
             else
               _buildFareResults(state, l10n, theme),
           ],
+        ),
         ),
       ),
     );

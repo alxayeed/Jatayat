@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -9,6 +10,7 @@ import '../../di/core_providers.dart';
 import '../../utils/version_label.dart';
 import '../widgets/app_switch_button.dart';
 import '../widgets/custom_app_bar.dart';
+import '../widgets/responsive_content.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -21,8 +23,10 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: cs.surface,
-      body: CustomScrollView(
-        slivers: [
+      body: ResponsiveContent(
+        maxWidth: 820,
+        child: CustomScrollView(
+          slivers: [
           CustomAppBar(title: l10n.settings),
           SliverToBoxAdapter(
             child: Padding(
@@ -53,7 +57,7 @@ class SettingsScreen extends ConsumerWidget {
                       context,
                       icon: Icons.privacy_tip_outlined,
                       title: l10n.privacyPolicy,
-                      onTap: () {},
+                      onTap: () => _openPrivacyPolicy(context),
                     ),
                     _buildDivider(context),
                     _buildTappableTile(
@@ -164,7 +168,27 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ],
       ),
+      ),
     );
+  }
+
+  static const String _privacyPolicyUrl =
+      'https://apps.alxayeed.com/jatayat/privacy-policy/';
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    final uri = Uri.parse(_privacyPolicyUrl);
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
+    );
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not open the privacy policy page.'),
+        ),
+      );
+    }
   }
 
   Widget _buildSettingsGroup(
